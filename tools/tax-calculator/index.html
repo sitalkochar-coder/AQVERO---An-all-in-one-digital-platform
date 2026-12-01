@@ -81,7 +81,7 @@ else if(x<=17443){const y=(x-12096)/10000;tax=(932.30*y+1400)*y;}
 else if(x<=68480){const z=(x-17443)/10000;tax=(176.64*z+2397)*z+1015.13;}
 else if(x<=277825)tax=.42*x-10911.92;
 else tax=.45*x-19246.67;
-tax=Math.max(0,Math.floor(tax));const rate=x>277825?.45:x>68480?.42:x>17443?.42:x>12096?.14:0;
+tax=Math.max(0,Math.floor(tax));const y=(x-12096)/10000,z=(x-17443)/10000;const rate=x>277825?.45:x>68480?.42:x>17443?(2*176.64*z+2397)/10000:x>12096?(2*932.30*y+1400)/10000:0;
 return{tax,taxable:x,rate,extra:'Simplified German 2025 basic income tax formula. Basic tax-free allowance: €12,096.',caveat:'Solidarity surcharge, church tax, social insurance, joint assessment, special expenses and other deductions are excluded. This simplified formula should be checked against the official calculator.'};
 }},
 NL:{symbol:'€',locale:'nl-NL',label:'Netherlands 2025 · Box 1, below AOW age',calc(income){
