@@ -13,7 +13,7 @@
 </head>
 <body><div class="wrap">
 <header class="top"><a class="brand" href="../../"><b>A</b>AQVERO</a><a class="back" href="../../">← Back to all tools</a></header>
-<section class="intro"><div class="eyebrow">AQVERO · MONEY TOOLS</div><h1>Income Tax Calculator<span style="color:var(--mint)">.</span></h1><p>Estimate personal income tax using a country-specific reference model. Choose your country, enter annual income and review your estimated tax and take-home amount.</p></section>
+<section class="intro"><div class="eyebrow">AQVERO · MONEY TOOLS</div><h1>Income Tax Calculator<span style="color:var(--mint)">.</span></h1><p>This page is currently a simplified demonstration, not a complete personal tax computation. A full country-specific engine with separate income schedules, deductions, reliefs and credits is being developed.</p></section>
 <div class="layout">
 <section class="panel">
 <h2>Your income details</h2>
@@ -42,7 +42,7 @@
 <div class="details" id="breakdown"></div>
 </aside>
 </div>
-<section class="panel"><h2>Important assumptions & official references</h2><p class="details">Tax rules are country-specific and can change. The current calculator uses the reference tax periods stated above, simplified individual income assumptions, and excludes several credits, deductions, local taxes or social contributions. It is not suitable for filing a return or making a payment decision. Check the rules that apply to your residency, income type and tax year with the relevant tax authority or a qualified professional.</p>
+<section class="panel"><h2>Development status, assumptions & official references</h2><p class="details">Tax rules are country-specific and can change. The current calculator uses the reference tax periods stated above, simplified individual income assumptions, and excludes several credits, deductions, local taxes or social contributions. This version does not calculate all income heads, deductions, credits, losses, special rates, local taxes or filing-status rules. It is not suitable for filing a return or making a payment decision. Check the rules that apply to your residency, income type and tax year with the relevant tax authority or a qualified professional.</p>
 <div class="source-list">
 <a href="https://www.incometax.gov.in/" target="_blank" rel="noopener">India · Income Tax Dept</a>
 <a href="https://www.irs.gov/" target="_blank" rel="noopener">United States · IRS</a>
@@ -96,7 +96,7 @@ return{tax,taxable:income,rate,extra:'Progressive resident individual rates for 
 function fmt(n,c){const o=cfg[c];return o.symbol+new Intl.NumberFormat(o.locale,{maximumFractionDigits:2}).format(Math.max(0,n))}
 function calculate(){
 const c=$('country').value,conf=cfg[c],raw=Math.max(0,Number($('income').value)||0),income=raw*Number($('period').value),r=conf.calc(income),effective=income?r.tax/income*100:0;
-$('tax').textContent=fmt(r.tax,c);$('takehome').textContent=fmt(Math.max(0,income-r.tax),c);$('effective').textContent=effective.toFixed(2)+'%';$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';$('taxBar').style.width=Math.min(100,effective)+'%';$('periodLabel').textContent=conf.label+' · annualized';$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';$('caveat').textContent=r.caveat+' This is an indicative estimate, not tax advice.';
+$('tax').textContent=fmt(r.tax,c);$('takehome').textContent=fmt(Math.max(0,income-r.tax),c);$('effective').textContent=effective.toFixed(2)+'%';$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';$('taxBar').style.width=Math.min(100,effective)+'%';$('periodLabel').textContent=conf.label+' · annualized';$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';$('caveat').textContent=r.caveat+' This is a simplified demonstration only, not a complete tax computation.';
 }
 function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':'sgOptions').hidden=false;$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='IN'?'1000000':c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';calculate()}
 $('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('deductions').addEventListener('input',calculate);$('year').textContent=new Date().getFullYear();updateCountry();
