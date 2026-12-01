@@ -1,0 +1,1 @@
+# AQVERO---An-all-in-one-digital-platform
