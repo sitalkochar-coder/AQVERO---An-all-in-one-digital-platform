@@ -6,35 +6,40 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 
 ## Architecture and standards
 
-- One parent website; tools live at independently shareable routes under `/tools/<tool-name>/`.
+- One parent website; master toolkits live at independently shareable routes under `/tools/<tool-name>/`.
+- Group related functions inside a master toolkit instead of creating a separate page for every small calculator or operation.
+- Keep genuinely independent or complex products separate (for example, Income Tax Calculator and BeforeYouShare).
 - One main Cloudflare Pages project. Do not create a separate project/domain for every tool.
 - Mobile-first, consistent AQVERO design.
 - Free-first hosting and browser-side processing wherever practical.
 - No login for simple stateless utilities. Add secure accounts only when tools need private saved records.
 - Keep tools genuinely functional; label prototypes and limitations honestly.
-- Build in small tested batches and maintain this inventory.
+- Build in small batches and maintain this inventory.
 
-## Tool inventory
+## Master toolkits
 
-### Image & Privacy
-- `tools/image-toolkit/index.html` — resize, compress and convert images in the browser.
-- `tools/before-you-share/index.html` — manual screenshot redaction with solid masks; automatic sensitive-data detection is not implemented.
+### Image & Design
+- `tools/image-master/index.html` — Image Master: batch resize, compress, convert to WebP/JPG/PNG, rotate and flip. Local browser processing; ZIP batch export uses JSZip from a CDN.
+- Legacy `tools/image-toolkit/index.html` route redirects to Image Master.
 
 ### PDF & Documents
-- `tools/pdf-suite/index.html` — merge PDFs, extract pages, create PDFs from JPG/PNG images, and re-save with basic object-stream optimisation. Uses pdf-lib from a CDN; optimisation is not guaranteed to shrink image-heavy files.
+- `tools/pdf-suite/index.html` — PDF Master: merge, extract selected pages, split by page ranges, rotate pages, add page numbers, add text watermarks, create A4 PDFs from JPG/PNG images, and re-save PDFs with object streams.
+- Uses pdf-lib from a CDN. Re-saving is not true image compression and is not guaranteed to reduce file size. PDF-to-image conversion and OCR are not implemented yet.
+
+### Finance & Tax
+- `tools/finance-master/index.html` — Finance Calculator Master: GST arithmetic, EMI, compound interest, percentage, discount and tip/bill split calculators.
+- Legacy GST, EMI, compound-interest, percentage, discount and tip calculator routes redirect to the relevant tab in Finance Master.
+- `tools/tax-calculator/index.html` — separate individual income-tax prototype; estimates only, not a complete/current tax engine or for filing/payment decisions. See `tools/tax-calculator/ENGINE-ROADMAP.md`.
+- `tools/crypto-profitability/index.html` — estimates mining profitability from user-entered assumptions; it does not mine cryptocurrency.
+
+### Privacy & Security
+- `tools/before-you-share/index.html` — manual screenshot redaction with solid masks; automatic sensitive-data detection is not implemented.
 
 ### QR & Barcode
 - `tools/qr-generator/index.html` — create QR codes and download PNGs in the browser.
 
 ### Social & Media
 - `tools/instagram-downloader/index.html` — development-status page only; a reliable downloader is not implemented.
-
-### Finance & Tax
-- `tools/tax-calculator/index.html` — simplified prototype estimates; not a complete or current tax engine and not for filing/payment decisions. See `tools/tax-calculator/ENGINE-ROADMAP.md`.
-- `tools/crypto-profitability/index.html` — estimates mining profitability from user-entered assumptions; it does not mine cryptocurrency.
-- `tools/gst-calculator/index.html` — simple GST inclusive/exclusive estimate with editable rate; not a GST return tool.
-- `tools/emi-calculator/index.html` — loan EMI, interest and repayment estimate.
-- `tools/compound-interest-calculator/index.html` — compound-growth estimate without recurring contributions.
 
 ### Productivity & Text
 - `tools/word-counter/index.html` — word, character, sentence, paragraph and estimated reading-time counts.
@@ -44,9 +49,6 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 ### Everyday Utilities
 - `tools/age-calculator/index.html` — calendar age between two dates.
 - `tools/unit-converter/index.html` — length, weight and temperature conversions.
-- `tools/percentage-calculator/index.html` — percentage, proportion and percentage-change calculations.
-- `tools/discount-calculator/index.html` — discounted price, savings and optional additional fee.
-- `tools/tip-calculator/index.html` — tip, total bill and per-person split.
 
 ## Privacy
 
