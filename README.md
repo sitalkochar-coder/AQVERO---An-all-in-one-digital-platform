@@ -7,13 +7,15 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 ## Current status
 
 - Landing page: available
-- BeforeYouShare: planned first tool; currently in development
+- BeforeYouShare v1: available — manual solid-mask redaction in the browser
+- Automatic sensitive-data detection: not yet implemented
 
 ## Project structure
 
 - `index.html` — homepage
 - `styles.css` — responsive visual design
 - `script.js` — navigation interactions
+- `tools/before-you-share/index.html` — local screenshot redaction tool
 
 ## Run locally
 
@@ -25,6 +27,6 @@ This is a static site and can be hosted on Cloudflare Pages using the GitHub rep
 - Build command: leave blank
 - Build output directory: `/` (repository root)
 
-## Privacy direction
+## Privacy
 
-BeforeYouShare is intended to process screenshots in the browser rather than upload private images to a server. Its first usable version will make its capabilities and limitations clear.
+BeforeYouShare v1 processes the selected image in the browser. It does not upload the image to an AQVERO server. Users manually place solid masks and should inspect the exported image carefully before sharing.
