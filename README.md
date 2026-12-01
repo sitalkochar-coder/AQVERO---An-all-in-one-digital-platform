@@ -25,9 +25,7 @@ Open `index.html` in a browser. No build step or package installation is require
 
 ## Deploy
 
-This is a static site and can be hosted on Cloudflare Pages using the GitHub repository:
-- Build command: leave blank
-- Build output directory: `/` (repository root)
+This repository supports a separate Cloudflare Pages project for the main platform and for each tool. Use the same GitHub repository and `main` branch, with the relevant tool folder as the output directory. See [DEPLOYMENT.md](DEPLOYMENT.md) for exact settings and future custom-domain guidance.
 
 ## Privacy
 
