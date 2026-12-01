@@ -4,52 +4,58 @@
 
 AQVERO is a growing collection of practical digital tools designed to be simple, accessible, and useful.
 
-## Current status
+## Architecture and standards
 
-- Landing page: available
-- BeforeYouShare v1: available — manual solid-mask redaction in the browser
-- Image Toolkit v1: available — browser-based image resizing, compression and format conversion
-- Income Tax Calculator v1: available — simplified 2025/2025–26 reference estimates for India, United States, Germany, Netherlands, Singapore and the United Kingdom; not for filing or payment decisions\n- Crypto Mining Profitability Calculator v1: available — estimates mining revenue, pool fees and electricity costs from user-entered assumptions; it does not perform mining
-- Automatic sensitive-data detection: not yet implemented
+- One parent website; tools live at independently shareable routes under `/tools/<tool-name>/`.
+- One main Cloudflare Pages project. Do not create a separate project/domain for every tool.
+- Mobile-first, consistent AQVERO design.
+- Free-first hosting and browser-side processing wherever practical.
+- No login for simple stateless utilities. Add secure accounts only when tools need private saved records.
+- Keep tools genuinely functional; label prototypes and limitations honestly.
+- Build in small tested batches and maintain this inventory.
 
-## Project structure
+## Tool inventory
 
-- `index.html` — homepage
-- `styles.css` — responsive visual design
-- `script.js` — navigation interactions
-- `tools/before-you-share/index.html` — local screenshot redaction tool
-- `tools/image-toolkit/index.html` — local image resize/compress/convert tool\n- `tools/tax-calculator/index.html` — multi-country personal income tax estimate tool
+### Image & Privacy
+- `tools/image-toolkit/index.html` — resize, compress and convert images in the browser.
+- `tools/before-you-share/index.html` — manual screenshot redaction with solid masks; automatic sensitive-data detection is not implemented.
 
-## Run locally
+### PDF & Documents
+- `tools/pdf-suite/index.html` — merge PDFs, extract pages, create PDFs from JPG/PNG images, and re-save with basic object-stream optimisation. Uses pdf-lib from a CDN; optimisation is not guaranteed to shrink image-heavy files.
 
-Open `index.html` in a browser. No build step or package installation is required.
+### QR & Barcode
+- `tools/qr-generator/index.html` — create QR codes and download PNGs in the browser.
 
-## Deploy
+### Social & Media
+- `tools/instagram-downloader/index.html` — development-status page only; a reliable downloader is not implemented.
 
-This repository supports a separate Cloudflare Pages project for the main platform and for each tool. Use the same GitHub repository and `main` branch, with the relevant tool folder as the output directory. See [DEPLOYMENT.md](DEPLOYMENT.md) for exact settings and future custom-domain guidance.
+### Finance & Tax
+- `tools/tax-calculator/index.html` — simplified prototype estimates; not a complete or current tax engine and not for filing/payment decisions. See `tools/tax-calculator/ENGINE-ROADMAP.md`.
+- `tools/crypto-profitability/index.html` — estimates mining profitability from user-entered assumptions; it does not mine cryptocurrency.
+- `tools/gst-calculator/index.html` — simple GST inclusive/exclusive estimate with editable rate; not a GST return tool.
+- `tools/emi-calculator/index.html` — loan EMI, interest and repayment estimate.
+- `tools/compound-interest-calculator/index.html` — compound-growth estimate without recurring contributions.
+
+### Productivity & Text
+- `tools/word-counter/index.html` — word, character, sentence, paragraph and estimated reading-time counts.
+- `tools/text-case-converter/index.html` — uppercase, lowercase, title, sentence and alternating case.
+- `tools/password-generator/index.html` — browser Web Crypto password generation; no password storage.
+
+### Everyday Utilities
+- `tools/age-calculator/index.html` — calendar age between two dates.
+- `tools/unit-converter/index.html` — length, weight and temperature conversions.
+- `tools/percentage-calculator/index.html` — percentage, proportion and percentage-change calculations.
+- `tools/discount-calculator/index.html` — discounted price, savings and optional additional fee.
+- `tools/tip-calculator/index.html` — tip, total bill and per-person split.
 
 ## Privacy
 
-BeforeYouShare v1 processes the selected image in the browser. It does not upload the image to an AQVERO server. Users manually place solid masks and should inspect the exported image carefully before sharing.
+Tools described as browser-based process entered text/files locally and do not send that content to AQVERO servers. Some tools load third-party libraries from CDNs, which require an internet connection. Review each tool's notice and keep originals of important files.
 
+## Run locally
 
-## Tool categories and new tools
+Open `index.html` in a browser. No build step is required.
 
-- QR & Barcode: `tools/qr-generator/index.html` — QR generation and PNG download in the browser (uses a CDN-hosted QR library).
-- PDF & Documents: `tools/pdf-suite/index.html` — merge PDFs, extract selected pages, create PDFs from JPG/PNG images, and re-save with basic object-stream optimisation. Uses pdf-lib from a CDN; optimisation is structural and is not guaranteed to shrink image-heavy PDFs.
-- Social & Media: `tools/instagram-downloader/index.html` — development-status page only. A reliable downloader is not implemented yet; Instagram access restrictions and permission requirements must be respected.
-- Homepage now groups tools into category navigation and directory sections.
+## Deployment
 
-File processing in the QR and PDF tools runs in the visitor's browser; selected files are not uploaded to AQVERO by these pages. External CDN libraries require an internet connection.
-
-
-## Everyday tools batch 1
-
-Added five standalone, mobile-friendly browser tools under the parent AQVERO site:
-- `tools/word-counter/index.html` — word, character, sentence, paragraph and estimated reading-time counts.
-- `tools/text-case-converter/index.html` — uppercase, lowercase, title, sentence and alternating case; copy output.
-- `tools/password-generator/index.html` — configurable random password generator using the browser Web Crypto API; no password storage.
-- `tools/age-calculator/index.html` — calendar age between date of birth and selected date.
-- `tools/unit-converter/index.html` — common length, weight and temperature conversions.
-
-All five are client-side and do not require accounts or send entered data to AQVERO. Homepage now lists them under Productivity & Text and Everyday Utilities. Continue adding small tested batches; avoid duplicate tools and keep every tool independently addressable under `/tools/<tool-name>/`.
+See [DEPLOYMENT.md](DEPLOYMENT.md). A successful GitHub commit does not itself prove that Cloudflare Pages has deployed or that every tool has been tested on a live device.
