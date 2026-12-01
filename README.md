@@ -41,3 +41,15 @@ BeforeYouShare v1 processes the selected image in the browser. It does not uploa
 - Homepage now groups tools into category navigation and directory sections.
 
 File processing in the QR and PDF tools runs in the visitor's browser; selected files are not uploaded to AQVERO by these pages. External CDN libraries require an internet connection.
+
+
+## Everyday tools batch 1
+
+Added five standalone, mobile-friendly browser tools under the parent AQVERO site:
+- `tools/word-counter/index.html` — word, character, sentence, paragraph and estimated reading-time counts.
+- `tools/text-case-converter/index.html` — uppercase, lowercase, title, sentence and alternating case; copy output.
+- `tools/password-generator/index.html` — configurable random password generator using the browser Web Crypto API; no password storage.
+- `tools/age-calculator/index.html` — calendar age between date of birth and selected date.
+- `tools/unit-converter/index.html` — common length, weight and temperature conversions.
+
+All five are client-side and do not require accounts or send entered data to AQVERO. Homepage now lists them under Productivity & Text and Everyday Utilities. Continue adding small tested batches; avoid duplicate tools and keep every tool independently addressable under `/tools/<tool-name>/`.
