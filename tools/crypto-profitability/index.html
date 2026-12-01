@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><meta name="description" content="Estimate crypto mining revenue, electricity costs and profitability with AQVERO's free calculator.">
+<title>Crypto Mining Profitability Calculator — AQVERO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--text:#f4f6ff;--muted:#a4aec4;--line:rgba(255,255,255,.12);--violet:#9b8cff;--cyan:#6de0d2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}.top{max-width:1000px;margin:auto;padding:22px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:2px}.brand b{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:9px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--cyan));color:#111629}.back{color:var(--muted);font-size:13px}.wrap{max-width:1000px;margin:50px auto;padding:0 20px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-2px;margin:12px 0}h1 span{color:var(--cyan)}.intro{max-width:680px;color:var(--muted)}.notice{margin:25px 0;padding:14px 16px;border:1px solid rgba(109,224,210,.25);border-radius:12px;background:rgba(109,224,210,.06);color:#c9f4ed;font-size:13px}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:25px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.panel h2{font-size:18px;margin:0 0 18px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input{width:100%;background:#0b1222;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:inherit;min-width:0}input:focus{outline:2px solid var(--violet);outline-offset:1px}.hint{font-size:10px;color:#8490a8}.results{display:grid;gap:12px}.metric{padding:15px;border:1px solid var(--line);border-radius:12px;background:#0d1527}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:24px;margin-top:3px;overflow-wrap:anywhere}.metric.primary{border-color:rgba(109,224,210,.35)}.positive{color:var(--cyan)}.negative{color:#ff9b9b}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fine{color:var(--muted);font-size:12px;margin-top:16px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}button{border:0;border-radius:9px;padding:11px 15px;background:var(--text);color:#111629;font-weight:700;cursor:pointer}button.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}footer{max-width:1000px;margin:45px auto 0;padding:22px 20px;border-top:1px solid var(--line);color:#8490a8;font-size:11px}@media(max-width:720px){.wrap{margin:35px auto}.layout{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.panel{padding:18px}}@media(max-width:420px){.fields,.subgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html"><b>A</b>AQVERO</a><a class="back" href="../../index.html">← All tools</a></header>
+<main class="wrap">
+<div class="eyebrow">FREE CRYPTO TOOL</div><h1>Mining profitability<br><span>calculator.</span></h1>
+<p class="intro">Estimate potential mining revenue against electricity and pool fees. Change every input to match your own hardware and current network data.</p>
+<div class="notice"><strong>Important:</strong> This is a calculator only — it does not mine cryptocurrency or generate rewards. The prefilled figures are illustrative examples, not live market data or a prediction of earnings.</div>
+<div class="layout">
+<section class="panel"><h2>Mining assumptions</h2>
+<div class="fields">
+<div class="field"><label for="coinPrice">Coin price (₹)</label><input id="coinPrice" type="number" min="0" step="any" value="8000000"></div>
+<div class="field"><label for="networkHash">Network hash rate (TH/s)</label><input id="networkHash" type="number" min="0.000001" step="any" value="850000000"></div>
+<div class="field"><label for="minerHash">Your miner hash rate (TH/s)</label><input id="minerHash" type="number" min="0" step="any" value="100"></div>
+<div class="field"><label for="blockReward">Block reward (coins)</label><input id="blockReward" type="number" min="0" step="any" value="3.125"></div>
+<div class="field"><label for="blocksDay">Network blocks per day</label><input id="blocksDay" type="number" min="0" step="any" value="144"></div>
+<div class="field"><label for="power">Miner power (watts)</label><input id="power" type="number" min="0" step="any" value="3500"></div>
+<div class="field"><label for="electricity">Electricity rate (₹/kWh)</label><input id="electricity" type="number" min="0" step="any" value="8"></div>
+<div class="field"><label for="poolFee">Pool fee (%)</label><input id="poolFee" type="number" min="0" max="100" step="any" value="2"></div>
+</div>
+<div class="actions"><button id="reset" type="button">Reset example</button><button id="clear" class="secondary" type="button">Clear inputs</button></div>
+<p class="fine">Assumes constant network hash rate, block reward, coin price and 24-hour operation. Actual rewards vary with difficulty, pool luck, uptime, fees and hardware efficiency.</p>
+</section>
+<section class="panel"><h2>Estimated results</h2>
+<div class="results">
+<div class="metric primary"><small>Estimated net profit / day</small><strong id="daily" aria-live="polite">—</strong></div>
+<div class="subgrid"><div class="metric"><small>Gross revenue / day</small><strong id="gross">—</strong></div><div class="metric"><small>Electricity / day</small><strong id="powerCost">—</strong></div><div class="metric"><small>After pool fee / day</small><strong id="afterFee">—</strong></div><div class="metric"><small>Estimated coins / day</small><strong id="coins">—</strong></div><div class="metric"><small>Net profit / month</small><strong id="monthly">—</strong></div><div class="metric"><small>Net profit / year</small><strong id="yearly">—</strong></div></div>
+</div>
+<p class="fine" id="status">Enter your hardware and network details to calculate. Negative profit means estimated electricity costs exceed mining revenue.</p>
+</section>
+</div>
+</main>
+<footer>© <span id="year"></span> AQVERO · Estimates are educational only, not financial advice. Hardware purchase cost, cooling, maintenance, taxes and downtime are not included.</footer>
+<script>
+const ids=['coinPrice','networkHash','minerHash','blockReward','blocksDay','power','electricity','poolFee'];
+const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+function calculate(){const v={};for(const id of ids)v[id]=Number(document.getElementById(id).value);const valid=ids.every(id=>Number.isFinite(v[id])&&v[id]>=0)&&v.networkHash>0&&v.poolFee<=100;
+if(!valid){['daily','gross','powerCost','afterFee','coins','monthly','yearly'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('status').textContent='Please enter valid non-negative numbers. Network hash rate must be greater than zero and pool fee cannot exceed 100%.';return;}
+const coins=v.minerHash/v.networkHash*v.blockReward*v.blocksDay;const gross=coins*v.coinPrice;const fee=gross*v.poolFee/100;const after=gross-fee;const energy=v.power/1000*24*v.electricity;const net=after-energy;
+const vals={daily:net,gross,powerCost:energy,afterFee:after,monthly:net*30,yearly:net*365};
+for(const [id,n] of Object.entries(vals)){const el=document.getElementById(id);el.textContent=fmt(n);if(id==='daily'||id==='monthly'||id==='yearly')el.className=n>=0?'positive':'negative';}
+document.getElementById('coins').textContent=coins.toLocaleString('en-IN',{maximumFractionDigits:10});
+document.getElementById('status').textContent=net>=0?'These assumptions show a positive estimated operating margin before hardware and other costs.': 'These assumptions show an operating loss: estimated electricity costs exceed revenue after the pool fee.';
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',calculate));
+document.getElementById('reset').addEventListener('click',()=>{const d={coinPrice:8000000,networkHash:850000000,minerHash:100,blockReward:3.125,blocksDay:144,power:3500,electricity:8,poolFee:2};for(const [k,val] of Object.entries(d))document.getElementById(k).value=val;calculate();});
+document.getElementById('clear').addEventListener('click',()=>{ids.forEach(id=>document.getElementById(id).value='');calculate();});
+document.getElementById('year').textContent=new Date().getFullYear();calculate();
+</script>
+</body></html>
