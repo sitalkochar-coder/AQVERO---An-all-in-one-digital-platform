@@ -20,9 +20,16 @@
 <div class="field"><label for="country">Country / tax system</label><select id="country">
 <option value="IN">India 🇮🇳</option><option value="US">United States 🇺🇸</option><option value="DE">Germany 🇩🇪</option><option value="NL">Netherlands 🇳🇱</option><option value="SG">Singapore 🇸🇬</option><option value="UK">United Kingdom 🇬🇧 (England, Wales & Northern Ireland)</option>
 </select></div>
-<div class="two"><div class="field"><label for="income">Annual gross income</label><input id="income" type="number" min="0" step="any" value="1000000" inputmode="decimal"></div><div class="field"><label for="period">Income frequency</label><select id="period"><option value="1">Annual</option><option value="12">Monthly</option></select></div></div>
+<div class="two" id="commonIncomeRow"><div class="field"><label for="income">Annual gross income</label><input id="income" type="number" min="0" step="any" value="1000000" inputmode="decimal"></div><div class="field"><label for="period">Income frequency</label><select id="period"><option value="1">Annual</option><option value="12">Monthly</option></select></div></div>
 <div id="indiaOptions">
-<div class="field"><label for="regime">India tax regime (FY 2025–26)</label><select id="regime"><option value="new">New tax regime</option><option value="old">Old tax regime</option></select></div>
+<h3 style="font-size:14px;margin:18px 0 8px">India · Income heads</h3>
+<p class="hint">Enter annual figures in ₹. Enter net taxable amounts where applicable; use negative values only for eligible losses. This is the first input-schedule build, not yet the final five-head computation.</p>
+<div class="field"><label for="inSalary">1. Salary income (before standard deduction)</label><input id="inSalary" type="number" step="any" value="1000000" inputmode="decimal"></div>
+<div class="field"><label for="inHouse">2. Income from house property (net taxable amount)</label><input id="inHouse" type="number" step="any" value="0" inputmode="decimal"></div>
+<div class="field"><label for="inBusiness">3. Business / professional income (net taxable profit)</label><input id="inBusiness" type="number" step="any" value="0" inputmode="decimal"></div>
+<div class="field"><label for="inCapital">4. Capital gains (total gain before special-rate treatment)</label><input id="inCapital" type="number" min="0" step="any" value="0" inputmode="decimal"></div>
+<div class="field"><label for="inOther">5. Income from other sources</label><input id="inOther" type="number" step="any" value="0" inputmode="decimal"></div>
+<div class="field"><label for="regime">India tax regime (FY 2025–26 reference)</label><select id="regime"><option value="new">New tax regime</option><option value="old">Old tax regime</option></select></div>
 <div class="field" id="deductionField"><label for="deductions">Eligible deductions (₹) — old regime only</label><input id="deductions" type="number" min="0" step="any" value="150000" inputmode="decimal"><div class="hint">Enter eligible deductions such as 80C/80D and other applicable deductions. Do not include the standard deduction here.</div></div>
 </div>
 <div id="usOptions" hidden><div class="hint">US reference: 2025 federal income tax, single filer, standard deduction. State and local taxes are not included.</div></div>
@@ -57,12 +64,14 @@
 const $=id=>document.getElementById(id);
 const cfg={
 IN:{symbol:'₹',locale:'en-IN',label:'India FY 2025–26',calc(income){
-const regime=$('regime').value,standard=regime==='new'?75000:50000,ded=regime==='old'?Math.max(0,Number($('deductions').value)||0):0,taxable=Math.max(0,income-standard-ded);
+const regime=$('regime').value,standard=regime==='new'?75000:50000,ded=regime==='old'?Math.max(0,Number($('deductions').value)||0):0;
+const heads={salary:Number($('inSalary').value)||0,house:Number($('inHouse').value)||0,business:Number($('inBusiness').value)||0,capital:Number($('inCapital').value)||0,other:Number($('inOther').value)||0};
+const normalIncome=Math.max(0,heads.salary+heads.house+heads.business+heads.other),taxable=Math.max(0,normalIncome-standard-ded);
 const slabs=regime==='new'?[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
 let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
 let rebate=0;if(regime==='new'&&taxable<=1200000)rebate=Math.min(tax,60000);if(regime==='old'&&taxable<=500000)rebate=Math.min(tax,12500);
 if(regime==='new'&&taxable>1200000&&tax-rebate>taxable-1200000)rebate=tax-(taxable-1200000);
-tax=Math.max(0,tax-rebate);const cess=tax*.04;return{tax:tax+cess,taxable,rate,extra: 'Standard deduction: '+fmt(standard,'IN')+'. '+(ded?'Other entered deductions: '+fmt(ded,'IN')+'. ':'')+'Health and education cess: 4%. Rebate under section 87A applied where eligible.',caveat:taxable>5000000?'High-income surcharge and marginal relief are not included. This estimate may materially understate tax.':'The estimate assumes eligible salary income and the selected regime. HRA exemptions, capital gains, special-rate income and several other rules are not modelled.'};
+tax=Math.max(0,tax-rebate);const cess=tax*.04;return{tax:tax+cess,taxable,rate,extra:'Income heads entered — salary: '+fmt(heads.salary,'IN')+'; house property: '+fmt(heads.house,'IN')+'; business/profession: '+fmt(heads.business,'IN')+'; capital gains entered: '+fmt(heads.capital,'IN')+' (excluded from this preliminary slab estimate pending separate gain-type/rate rules); other sources: '+fmt(heads.other,'IN')+'. Standard deduction: '+fmt(standard,'IN')+'. '+(ded?'Other entered deductions: '+fmt(ded,'IN')+'. ':'')+'Health and education cess: 4%.',caveat:'Preliminary India input prototype: capital gains are not included in the tax figure because their rates/exemptions depend on asset type and dates. House-property loss limits, exemptions, business provisions, special-rate income, surcharge/marginal relief and other detailed rules are not fully modelled.'};
 }},
 US:{symbol:'$',locale:'en-US',label:'United States federal 2025 · Single filer',calc(income){
 const taxable=Math.max(0,income-15000),slabs=[[11925,.10],[48350,.12],[103350,.22],[197300,.24],[250525,.32],[626350,.35],[Infinity,.37]];
@@ -95,10 +104,10 @@ return{tax,taxable:income,rate,extra:'Progressive resident individual rates for 
 };
 function fmt(n,c){const o=cfg[c];return o.symbol+new Intl.NumberFormat(o.locale,{maximumFractionDigits:2}).format(Math.max(0,n))}
 function calculate(){
-const c=$('country').value,conf=cfg[c],raw=Math.max(0,Number($('income').value)||0),income=raw*Number($('period').value),r=conf.calc(income),effective=income?r.tax/income*100:0;
+const c=$('country').value,conf=cfg[c],india=c==='IN',raw=india?(['inSalary','inHouse','inBusiness','inCapital','inOther'].reduce((a,id)=>a+(Number($(id).value)||0),0)):Math.max(0,Number($('income').value)||0),income=raw*(india?1:Number($('period').value)),r=conf.calc(income),effective=income?r.tax/income*100:0;
 $('tax').textContent=fmt(r.tax,c);$('takehome').textContent=fmt(Math.max(0,income-r.tax),c);$('effective').textContent=effective.toFixed(2)+'%';$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';$('taxBar').style.width=Math.min(100,effective)+'%';$('periodLabel').textContent=conf.label+' · annualized';$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';$('caveat').textContent=r.caveat+' Indicative estimate only. The 85–90% figure is an intended accuracy target for common, straightforward cases, not a promise or guarantee. Actual tax may vary depending on applicable rules and your circumstances.';
 }
-function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':'sgOptions').hidden=false;$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='IN'?'1000000':c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';calculate()}
-$('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('deductions').addEventListener('input',calculate);$('year').textContent=new Date().getFullYear();updateCountry();
+function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':'sgOptions').hidden=false;$('commonIncomeRow').hidden=c==='IN';$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';calculate()}
+$('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('deductions').addEventListener('input',calculate);['inSalary','inHouse','inBusiness','inCapital','inOther'].forEach(id=>$(id).addEventListener('input',calculate));$('year').textContent=new Date().getFullYear();updateCountry();
 </script>
 </body></html>
