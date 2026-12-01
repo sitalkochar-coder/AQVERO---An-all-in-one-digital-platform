@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Estimate personal income tax for India, the United States, Germany, the Netherlands, Singapore and the United Kingdom with AQVERO's multi-country tax calculator.">
+<title>Income Tax Calculator — AQVERO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141e33;--panel2:#10192c;--line:#2a3854;--text:#f5f7ff;--muted:#a8b2c8;--mint:#70e0d1;--violet:#a797ff;--warn:#f6d38b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#202449 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 0 18px}.brand{font-weight:800;letter-spacing:2px;text-decoration:none;color:inherit}.brand b{display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--violet),var(--mint));color:#101629;border-radius:8px;width:29px;height:29px;margin-right:8px}.back{color:var(--mint);text-decoration:none;font-size:13px}.intro{padding:38px 0 22px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--mint);font-weight:700}.intro h1{font-size:clamp(34px,6vw,54px);letter-spacing:-2px;margin:12px 0}.intro p{color:var(--muted);max-width:720px;line-height:1.7}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;align-items:start}.panel{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 18px}.field{margin:14px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}.field input,.field select{width:100%;padding:13px 14px;border-radius:9px;border:1px solid #3a4968;background:#0d1629;color:var(--text);font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--mint);box-shadow:0 0 0 3px #70e0d122}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{color:var(--muted);font-size:12px;line-height:1.55}.btn{border:0;border-radius:9px;padding:13px 17px;background:linear-gradient(100deg,var(--violet),var(--mint));color:#101629;font-weight:800;cursor:pointer;width:100%;margin-top:8px}.result{position:sticky;top:16px}.result-main{padding:20px;border-radius:12px;background:#0c1728;border:1px solid #31514f}.result-main small{color:var(--muted)}.amount{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-1px;margin:8px 0;color:var(--mint);overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{background:#0d1629;border:1px solid var(--line);border-radius:10px;padding:13px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;margin-top:5px;font-size:17px;overflow-wrap:anywhere}.bar{height:10px;border-radius:20px;background:#27334b;overflow:hidden;margin:15px 0 7px}.bar span{height:100%;display:block;background:linear-gradient(90deg,var(--violet),var(--mint));width:0}.notice{border:1px solid #6c5731;background:#2a2418;color:#f9e5b9;border-radius:10px;padding:13px;font-size:12px;line-height:1.55;margin:14px 0}.details{font-size:13px;color:var(--muted);line-height:1.65}.details strong{color:var(--text)}.source-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.source-list a{color:var(--mint);font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:7px 10px}.foot{border-top:1px solid var(--line);margin-top:25px;padding:20px 0;color:#8290aa;font-size:12px;line-height:1.6}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.result{position:static}.wrap{padding:16px}.panel{padding:17px}.intro{padding-top:28px}}@media(max-width:430px){.two{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px}.back{max-width:120px;text-align:right}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="../../"><b>A</b>AQVERO</a><a class="back" href="../../">← Back to all tools</a></header>
+<section class="intro"><div class="eyebrow">AQVERO · MONEY TOOLS</div><h1>Income Tax Calculator<span style="color:var(--mint)">.</span></h1><p>Estimate personal income tax using a country-specific reference model. Choose your country, enter annual income and review your estimated tax and take-home amount.</p></section>
+<div class="layout">
+<section class="panel">
+<h2>Your income details</h2>
+<div class="field"><label for="country">Country / tax system</label><select id="country">
+<option value="IN">India 🇮🇳</option><option value="US">United States 🇺🇸</option><option value="DE">Germany 🇩🇪</option><option value="NL">Netherlands 🇳🇱</option><option value="SG">Singapore 🇸🇬</option><option value="UK">United Kingdom 🇬🇧 (England, Wales & Northern Ireland)</option>
+</select></div>
+<div class="two"><div class="field"><label for="income">Annual gross income</label><input id="income" type="number" min="0" step="any" value="1000000" inputmode="decimal"></div><div class="field"><label for="period">Income frequency</label><select id="period"><option value="1">Annual</option><option value="12">Monthly</option></select></div></div>
+<div id="indiaOptions">
+<div class="field"><label for="regime">India tax regime (FY 2025–26)</label><select id="regime"><option value="new">New tax regime</option><option value="old">Old tax regime</option></select></div>
+<div class="field" id="deductionField"><label for="deductions">Eligible deductions (₹) — old regime only</label><input id="deductions" type="number" min="0" step="any" value="150000" inputmode="decimal"><div class="hint">Enter eligible deductions such as 80C/80D and other applicable deductions. Do not include the standard deduction here.</div></div>
+</div>
+<div id="usOptions" hidden><div class="hint">US reference: 2025 federal income tax, single filer, standard deduction. State and local taxes are not included.</div></div>
+<div id="ukOptions" hidden><div class="hint">UK reference: 2025–26 tax year, England/Wales/Northern Ireland bands. Scottish non-savings income uses different bands.</div></div>
+<div id="deOptions" hidden><div class="hint">Germany reference: 2025 income tax formula for an individual. Solidarity surcharge, church tax and social insurance are excluded.</div></div>
+<div id="nlOptions" hidden><div class="hint">Netherlands reference: 2025 Box 1 rates for a person below state pension age. Tax credits and personal circumstances are excluded.</div></div>
+<div id="sgOptions" hidden><div class="hint">Singapore reference: resident individual rates for Year of Assessment 2025. Reliefs and rebates are excluded.</div></div>
+<button class="btn" id="calculate">Calculate estimated tax</button>
+<p class="hint" style="margin-top:14px">All amounts are entered and shown in the selected country's currency. This tool does not convert currencies.</p>
+</section>
+<aside class="panel result" aria-live="polite">
+<h2>Your estimate</h2>
+<div class="result-main"><small>Estimated income tax</small><div class="amount" id="tax">₹0</div><small id="periodLabel">Annual estimate</small></div>
+<div class="stats"><div class="stat"><small>Take-home income</small><strong id="takehome">₹0</strong></div><div class="stat"><small>Effective tax rate</small><strong id="effective">0%</strong></div><div class="stat"><small>Taxable income</small><strong id="taxable">₹0</strong></div><div class="stat"><small>Marginal rate</small><strong id="marginal">0%</strong></div></div>
+<div class="bar"><span id="taxBar"></span></div><div class="hint">Estimated tax as a share of gross income</div>
+<div class="notice" id="caveat">This is an estimate, not tax advice or a tax return.</div>
+<div class="details" id="breakdown"></div>
+</aside>
+</div>
+<section class="panel"><h2>Important assumptions & official references</h2><p class="details">Tax rules are country-specific and can change. The current calculator uses the reference tax periods stated above, simplified individual income assumptions, and excludes several credits, deductions, local taxes or social contributions. It is not suitable for filing a return or making a payment decision. Check the rules that apply to your residency, income type and tax year with the relevant tax authority or a qualified professional.</p>
+<div class="source-list">
+<a href="https://www.incometax.gov.in/" target="_blank" rel="noopener">India · Income Tax Dept</a>
+<a href="https://www.irs.gov/" target="_blank" rel="noopener">United States · IRS</a>
+<a href="https://www.bundesfinanzministerium.de/" target="_blank" rel="noopener">Germany · Federal Finance Ministry</a>
+<a href="https://www.belastingdienst.nl/" target="_blank" rel="noopener">Netherlands · Tax Administration</a>
+<a href="https://www.iras.gov.sg/" target="_blank" rel="noopener">Singapore · IRAS</a>
+<a href="https://www.gov.uk/income-tax-rates" target="_blank" rel="noopener">UK · GOV.UK</a>
+</div></section>
+<footer>© <span id="year"></span> AQVERO · Useful tools. One place.<br>Reference tax data shown is not guaranteed to reflect later tax-year changes. Always verify with official sources.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cfg={
+IN:{symbol:'₹',locale:'en-IN',label:'India FY 2025–26',calc(income){
+const regime=$('regime').value,standard=regime==='new'?75000:50000,ded=regime==='old'?Math.max(0,Number($('deductions').value)||0):0,taxable=Math.max(0,income-standard-ded);
+const slabs=regime==='new'?[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
+let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
+let rebate=0;if(regime==='new'&&taxable<=1200000)rebate=Math.min(tax,60000);if(regime==='old'&&taxable<=500000)rebate=Math.min(tax,12500);
+if(regime==='new'&&taxable>1200000&&tax-rebate>taxable-1200000)rebate=tax-(taxable-1200000);
+tax=Math.max(0,tax-rebate);const cess=tax*.04;return{tax:tax+cess,taxable,rate,extra: 'Standard deduction: '+fmt(standard,'IN')+'. '+(ded?'Other entered deductions: '+fmt(ded,'IN')+'. ':'')+'Health and education cess: 4%. Rebate under section 87A applied where eligible.',caveat:taxable>5000000?'High-income surcharge and marginal relief are not included. This estimate may materially understate tax.':'The estimate assumes eligible salary income and the selected regime. HRA exemptions, capital gains, special-rate income and several other rules are not modelled.'};
+}},
+US:{symbol:'$',locale:'en-US',label:'United States federal 2025 · Single filer',calc(income){
+const taxable=Math.max(0,income-15000),slabs=[[11925,.10],[48350,.12],[103350,.22],[197300,.24],[250525,.32],[626350,.35],[Infinity,.37]];
+let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
+return{tax,taxable,rate,extra:'Assumed $15,000 standard deduction for a single filer. Federal income tax only.',caveat:'Does not include state/local income tax, payroll taxes, credits, itemized deductions, filing statuses other than single, or other income types.'};
+}},
+UK:{symbol:'£',locale:'en-GB',label:'United Kingdom 2025–26 · England/Wales/Northern Ireland',calc(income){
+let allowance=12570;if(income>100000)allowance=Math.max(0,allowance-(income-100000)/2);const taxable=Math.max(0,income-allowance);
+const bands=[[37700,.20],[125140-12570,.40],[Infinity,.45]];let tax=0,prev=0,rate=0;for(const [limit,r] of bands){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
+return{tax,taxable,rate,extra:'Personal allowance: '+fmt(allowance,'UK')+'. Assumes non-Scottish employment income.',caveat:'Does not include National Insurance, Scottish tax bands, savings/dividend rates, pension relief, benefits or other allowances.'};
+}},
+DE:{symbol:'€',locale:'de-DE',label:'Germany 2025 · Individual income tax',calc(income){
+const x=Math.floor(Math.max(0,income));let tax=0;
+if(x<=12096)tax=0;
+else if(x<=17443){const y=(x-12096)/10000;tax=(932.30*y+1400)*y;}
+else if(x<=68480){const z=(x-17443)/10000;tax=(176.64*z+2397)*z+1015.13;}
+else if(x<=277825)tax=.42*x-10911.92;
+else tax=.45*x-19246.67;
+tax=Math.max(0,Math.floor(tax));const rate=x>277825?.45:x>68480?.42:x>17443?.42:x>12096?.14:0;
+return{tax,taxable:x,rate,extra:'Simplified German 2025 basic income tax formula. Basic tax-free allowance: €12,096.',caveat:'Solidarity surcharge, church tax, social insurance, joint assessment, special expenses and other deductions are excluded. This simplified formula should be checked against the official calculator.'};
+}},
+NL:{symbol:'€',locale:'nl-NL',label:'Netherlands 2025 · Box 1, below AOW age',calc(income){
+const taxable=Math.max(0,income),slabs=[[38441,.3575],[78426,.3756],[Infinity,.495]];let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
+return{tax,taxable,rate,extra:'Box 1 rates include national insurance contributions for people below state pension age.',caveat:'Tax credits, deductions, 30% ruling, AOW-age variations, Box 2/3 income and other personal circumstances are excluded.'};
+}},
+SG:{symbol:'S$',locale:'en-SG',label:'Singapore YA 2025 · Tax resident',calc(income){
+const slabs=[[20000,0],[30000,.02],[40000,.035],[80000,.07],[120000,.115],[160000,.15],[200000,.18],[240000,.19],[280000,.195],[320000,.20],[Infinity,.22]];let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(income>prev){tax+=(Math.min(income,limit)-prev)*r;rate=r}if(income<=limit)break;prev=limit}
+return{tax,taxable:income,rate,extra:'Progressive resident individual rates for Year of Assessment 2025.',caveat:'Personal reliefs, rebates, non-resident rates, foreign income rules and other special cases are excluded.'};
+}}
+};
+function fmt(n,c){const o=cfg[c];return o.symbol+new Intl.NumberFormat(o.locale,{maximumFractionDigits:2}).format(Math.max(0,n))}
+function calculate(){
+const c=$('country').value,conf=cfg[c],raw=Math.max(0,Number($('income').value)||0),income=raw*Number($('period').value),r=conf.calc(income),effective=income?r.tax/income*100:0;
+$('tax').textContent=fmt(r.tax,c);$('takehome').textContent=fmt(Math.max(0,income-r.tax),c);$('effective').textContent=effective.toFixed(2)+'%';$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';$('taxBar').style.width=Math.min(100,effective)+'%';$('periodLabel').textContent=conf.label+' · annualized';$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';$('caveat').textContent=r.caveat+' This is an indicative estimate, not tax advice.';
+}
+function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':'sgOptions').hidden=false;$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='IN'?'1000000':c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';calculate()}
+$('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('deductions').addEventListener('input',calculate);$('year').textContent=new Date().getFullYear();updateCountry();
+</script>
+</body></html>
