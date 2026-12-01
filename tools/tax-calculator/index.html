@@ -43,7 +43,7 @@
 <aside class="panel result" aria-live="polite">
 <h2>Your estimate</h2>
 <div class="result-main"><small>Estimated income tax</small><div class="amount" id="tax">₹0</div><small id="periodLabel">Annual estimate</small></div>
-<div class="stats"><div class="stat"><small>Take-home income</small><strong id="takehome">₹0</strong></div><div class="stat"><small>Effective tax rate</small><strong id="effective">0%</strong></div><div class="stat"><small>Taxable income</small><strong id="taxable">₹0</strong></div><div class="stat"><small>Marginal rate</small><strong id="marginal">0%</strong></div></div>
+<div class="stats"><div class="stat"><small>Income after estimated tax</small><strong id="takehome">₹0</strong></div><div class="stat"><small>Effective rate on entered income</small><strong id="effective">0%</strong></div><div class="stat"><small>Taxable income</small><strong id="taxable">₹0</strong></div><div class="stat"><small>Marginal rate</small><strong id="marginal">0%</strong></div></div>
 <div class="bar"><span id="taxBar"></span></div><div class="hint">Estimated tax as a share of gross income</div>
 <div class="notice" id="caveat">Estimate only — not a final tax calculation, tax advice or a tax return. Actual liability may vary under applicable rules.</div>
 <div class="details" id="breakdown"></div>
@@ -105,7 +105,16 @@ return{tax,taxable:income,rate,extra:'Progressive resident individual rates for 
 function fmt(n,c){const o=cfg[c];return o.symbol+new Intl.NumberFormat(o.locale,{maximumFractionDigits:2}).format(Math.max(0,n))}
 function calculate(){
 const c=$('country').value,conf=cfg[c],india=c==='IN',raw=india?(['inSalary','inHouse','inBusiness','inCapital','inOther'].reduce((a,id)=>a+(Number($(id).value)||0),0)):Math.max(0,Number($('income').value)||0),income=raw*(india?1:Number($('period').value)),r=conf.calc(income),effective=income?r.tax/income*100:0;
-$('tax').textContent=fmt(r.tax,c);$('takehome').textContent=fmt(Math.max(0,income-r.tax),c);$('effective').textContent=effective.toFixed(2)+'%';$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';$('taxBar').style.width=Math.min(100,effective)+'%';$('periodLabel').textContent=conf.label+' · annualized';$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';$('caveat').textContent=r.caveat+' Indicative estimate only. The 85–90% figure is an intended accuracy target for common, straightforward cases, not a promise or guarantee. Actual tax may vary depending on applicable rules and your circumstances.';
+const hasUnmodelledCapitalGains=india&&(Number($('inCapital').value)||0)>0;
+$('tax').textContent=fmt(r.tax,c);
+$('takehome').textContent=hasUnmodelledCapitalGains?'Not available':fmt(Math.max(0,income-r.tax),c);
+$('effective').textContent=hasUnmodelledCapitalGains?'Not available':effective.toFixed(2)+'%';
+$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';
+$('taxBar').style.width=hasUnmodelledCapitalGains?'0%':Math.min(100,effective)+'%';
+$('periodLabel').textContent=conf.label+' · annualized';
+$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';
+$('caveat').textContent=r.caveat+' Indicative estimate only. The 85–90% figure is an intended accuracy target for common, straightforward cases, not a promise or guarantee. Actual tax may vary depending on applicable rules and your circumstances.';
+if(hasUnmodelledCapitalGains){$('takehome').title='Not shown because capital gains tax is not calculated in this prototype.';$('effective').title='Not shown because the tax estimate excludes capital gains.'}
 }
 function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':'sgOptions').hidden=false;$('commonIncomeRow').hidden=c==='IN';$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';calculate()}
 $('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('deductions').addEventListener('input',calculate);['inSalary','inHouse','inBusiness','inCapital','inOther'].forEach(id=>$(id).addEventListener('input',calculate));$('year').textContent=new Date().getFullYear();updateCountry();
