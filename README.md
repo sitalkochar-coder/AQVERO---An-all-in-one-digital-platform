@@ -9,7 +9,7 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 - Landing page: available
 - BeforeYouShare v1: available — manual solid-mask redaction in the browser
 - Image Toolkit v1: available — browser-based image resizing, compression and format conversion
-- Crypto Mining Profitability Calculator v1: available — estimates mining revenue, pool fees and electricity costs from user-entered assumptions; it does not perform mining
+- Income Tax Calculator v1: available — simplified 2025/2025–26 reference estimates for India, United States, Germany, Netherlands, Singapore and the United Kingdom; not for filing or payment decisions\n- Crypto Mining Profitability Calculator v1: available — estimates mining revenue, pool fees and electricity costs from user-entered assumptions; it does not perform mining
 - Automatic sensitive-data detection: not yet implemented
 
 ## Project structure
@@ -18,7 +18,7 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 - `styles.css` — responsive visual design
 - `script.js` — navigation interactions
 - `tools/before-you-share/index.html` — local screenshot redaction tool
-- `tools/image-toolkit/index.html` — local image resize/compress/convert tool
+- `tools/image-toolkit/index.html` — local image resize/compress/convert tool\n- `tools/tax-calculator/index.html` — multi-country personal income tax estimate tool
 
 ## Run locally
 
