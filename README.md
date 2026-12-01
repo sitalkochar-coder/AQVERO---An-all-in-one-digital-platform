@@ -9,6 +9,7 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 - Landing page: available
 - BeforeYouShare v1: available — manual solid-mask redaction in the browser
 - Image Toolkit v1: available — browser-based image resizing, compression and format conversion
+- Crypto Mining Profitability Calculator v1: available — estimates mining revenue, pool fees and electricity costs from user-entered assumptions; it does not perform mining
 - Automatic sensitive-data detection: not yet implemented
 
 ## Project structure
