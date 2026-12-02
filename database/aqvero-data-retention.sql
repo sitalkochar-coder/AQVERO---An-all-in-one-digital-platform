@@ -106,9 +106,10 @@ set search_path = public
 as $$
 declare deleted_count integer;
 begin
-  -- Delete only after a 30-day notice record has been queued.
+  -- Keep a further 30-day recovery/export grace period after expiry.
+  -- A notice must also have been queued; if scheduling failed, records remain.
   delete from public.aqvero_user_data d
-  where d.expires_at <= now()
+  where d.expires_at <= now() - interval '30 days'
     and exists (
       select 1 from public.aqvero_retention_notices n
       where n.record_id = d.id
