@@ -71,3 +71,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). A successful GitHub commit does not itself p
 ### Education & Calculators
 - `tools/scientific-calculator/index.html` — Scientific calculator with degree/radian modes, trigonometry, logarithms, roots, powers, constants and recent history. Uses Math.js from a CDN.
 
+\n### Shopping & Prices\n- `tools/price-tracker/index.html` — local product watchlist, manually recorded prices, target-price tracking and price history. Does not automatically fetch live retailer prices.\n\n### Education & Student Tools\n- `tools/student-toolkit/index.html` — study planner, weekly timetable, tasks/revision tracker and exam countdown. Data is stored locally in the browser.\n
