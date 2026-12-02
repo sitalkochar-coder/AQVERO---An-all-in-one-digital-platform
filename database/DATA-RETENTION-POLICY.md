@@ -1,0 +1,38 @@
+# AQVERO six-month cloud data retention
+
+## Policy
+
+- Personal cloud-saved tool records expire six months after their most recent save/update.
+- Queue an in-app warning 30 days before expiry.
+- Give the user an export/download option before expiry (JSON initially; CSV/PDF can be added for suitable data types).
+- Delete expired personal records after the warning period.
+- Users can export or delete their cloud records at any time.
+- Browser-local data is not subject to this cloud cleanup policy and remains on the user's device until they clear it.
+- Do not apply this policy to Supabase Auth accounts, shared community course catalogue records, legal/security records, or moderation/audit records. Define separate retention periods for those categories if needed.
+
+## Current AQVERO status
+
+The Student Toolkit currently stores plans, tasks, timetable, exam details and study logs in browser localStorage. Its existing **Download backup** feature exports this data as JSON. Those records are not uploaded to Supabase and must not be deleted by a cloud retention job.
+
+The community course catalogue is shared public reference content, not a user's personal workspace. It must not be purged under this six-month personal-data rule.
+
+The generic personal cloud-data table in `aqvero-data-retention.sql` is a foundation for future authenticated cloud features. It is not active until the Supabase project is created and the SQL is run.
+
+## Setup
+
+1. Create/open the AQVERO Supabase project.
+2. Run `aqvero-data-retention.sql` in SQL Editor.
+3. In Database → Extensions, enable `pg_cron`.
+4. Uncomment and run the two `cron.schedule` statements at the bottom of the SQL file.
+5. Build the Account → Data & Privacy screen to list the signed-in user's saved records and queued expiry notices, and provide a JSON export before expiry.
+6. Test with a temporary test record whose expiry is set to a short interval in a non-production test project. Confirm the notice appears before confirming purge.
+7. Only after the account UI and export flow are deployed should the scheduled purge jobs be enabled in production.
+
+## Important implementation notes
+
+- Never put a Supabase service-role key in browser code.
+- RLS limits users to their own records. The expiry trigger sets expiry server-side to six months after the latest save/update.
+- The notice queue is in-app only; this SQL does not send email or push notifications.
+- The purge function deletes only records for which a notice was queued. A notice queue is not proof that the user saw it, so the Account screen must display pending notices prominently and support export.
+- Database backups and provider-level retention are separate from this user-data expiry policy. Explain that exports are the user's responsibility once downloaded.
+- Do not enable the cron purge jobs until the account export/notice interface is implemented and tested.
