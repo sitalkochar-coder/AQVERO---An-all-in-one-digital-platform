@@ -97,7 +97,7 @@ begin
   if v_room.status <> 'lobby' then raise exception 'This auction has already started'; end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values (v_room.id,auth.uid(),trim(p_team_name))
-  on conflict (room_id,user_id) do update set team_name=excluded.team_name;
+  on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
   return query select v_room.id,v_room.room_code,v_room.status;
 end;
 $$;
