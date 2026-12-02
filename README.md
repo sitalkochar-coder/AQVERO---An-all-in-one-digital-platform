@@ -71,5 +71,3 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). A successful GitHub commit does not itself p
 ### Education & Calculators
 - `tools/scientific-calculator/index.html` — Scientific calculator with degree/radian modes, trigonometry, logarithms, roots, powers, constants and recent history. Uses Math.js from a CDN.
 
-### Entertainment
-- `tools/movie-finder/index.html` — Search and explore movie metadata using TMDB. Requires the user to provide a free TMDB API read-access token, stored locally in the browser. Not endorsed or certified by TMDB.
