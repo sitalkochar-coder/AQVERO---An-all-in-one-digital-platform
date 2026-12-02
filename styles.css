@@ -6,3 +6,5 @@
 
 /* Information and policy links */
 .footer-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.footer-links a{color:#aab7cd;text-decoration:none}.footer-links a:hover{color:var(--cyan)}
+
+.install-app{border:1px solid #6de0d2;background:#13283a;color:#b9fff2;border-radius:9px;padding:9px 12px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}.install-app[hidden]{display:none}.pwa-note{color:#9eabc2;font-size:12px}
