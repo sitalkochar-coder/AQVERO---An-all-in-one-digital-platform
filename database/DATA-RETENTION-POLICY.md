@@ -24,9 +24,9 @@ The generic personal cloud-data table in `aqvero-data-retention.sql` is a founda
 2. Run `aqvero-data-retention.sql` in SQL Editor.
 3. In Database → Extensions, enable `pg_cron`.
 4. Uncomment and run the two `cron.schedule` statements at the bottom of the SQL file.
-5. Build the Account → Data & Privacy screen to list the signed-in user's saved records and queued expiry notices, and provide a JSON export before expiry.
-6. Test with a temporary test record whose expiry is set to a short interval in a non-production test project. Confirm the notice appears before confirming purge.
-7. Only after the account UI and export flow are deployed should the scheduled purge jobs be enabled in production.
+5. The Account → Data & Privacy screen is now implemented in the site code. It lists the signed-in user's saved records and queued expiry notices, supports JSON export, and allows manual deletion. It becomes available after the Supabase schema is installed and account sign-in is configured.
+6. Test with a temporary test record whose expiry is set to a short interval in a non-production test project. Confirm the notice appears and the export works before confirming purge.
+7. Deploy and verify the account UI and export flow, then enable the scheduled notice and purge jobs in production. Do not uncomment the cron jobs before this testing.
 
 ## Important implementation notes
 
