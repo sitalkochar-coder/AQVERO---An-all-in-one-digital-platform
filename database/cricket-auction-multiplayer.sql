@@ -65,7 +65,7 @@ begin
    deadline:=nullif(s->>'deadline_at','')::timestamptz;
    if coalesce((s->'settings'->>'fine_enabled')::boolean,true) and deadline is not null and now()>=deadline-interval '3 seconds' then fine:=p_increment*0.20; end if;
  end if;
- slots:=(s->'settings'->>'squad_size')::int-jsonb_array_length(t->'squad')-case when bid_count=0 then 1 else 0 end;
+ slots:=(s->'settings'->>'squad_size')::int-jsonb_array_length(t->'squad')-case when bid_count=0 or s->>'leader_user_id'=auth.uid()::text then 1 else 0 end;
  reserve:=greatest(0,slots)*2000000;
  if (t->>'remaining')::numeric < bid+fine+reserve then raise exception 'Bid blocked: preserve ₹20L for every remaining squad slot, plus the fine'; end if;
  t:=jsonb_set(t,'{remaining}',to_jsonb((t->>'remaining')::numeric-fine),true);
@@ -86,14 +86,14 @@ end $$;
 
 create or replace function public.aqvero_cricket_close_lot(p_room_id uuid)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare s jsonb; teams jsonb; idx int; leader text; i int; t jsonb; lot jsonb; next_idx int;
+declare s jsonb; teams jsonb; idx int; leader text; i int; t jsonb; lot jsonb; next_idx int; closing_bid numeric;
 begin
  if auth.uid() is null then raise exception 'Sign-in required'; end if;
  select state into s from public.cricket_auction_state where room_id=p_room_id for update;
  if s is null then raise exception 'Auction not started'; end if;
  if not exists(select 1 from public.cricket_auction_rooms where id=p_room_id and host_id=auth.uid()) then raise exception 'Only host can close the lot'; end if;
  if nullif(s->>'deadline_at','') is not null and now()< (s->>'deadline_at')::timestamptz then raise exception 'Bidding timer has not expired'; end if;
- idx:=(s->>'index')::int; lot:=s->'lots'->idx; leader:=s->>'leader_user_id'; teams:=s->'teams';
+ idx:=(s->>'index')::int; lot:=s->'lots'->idx; leader:=s->>'leader_user_id'; closing_bid:=coalesce((s->>'current_bid')::numeric,0); teams:=s->'teams';
  if leader is not null and leader<>'null' then
   for i in 0..jsonb_array_length(teams)-1 loop
    t:=teams->i;
@@ -114,7 +114,7 @@ begin
  s:=jsonb_set(s,'{deadline_at}',to_jsonb((now()+make_interval(secs=>(s->'settings'->>'bid_seconds')::int))::text),true);
  if next_idx>=jsonb_array_length(s->'lots') then s:=jsonb_set(s,'{status}','"finished"'::jsonb,true); update public.cricket_auction_rooms set status='finished' where id=p_room_id; end if;
  update public.cricket_auction_state set state=s,version=version+1,updated_at=now() where room_id=p_room_id;
- insert into public.cricket_auction_events(room_id,actor_id,event_type,payload) values(p_room_id,auth.uid(),case when leader is null or leader='null' then 'unsold' else 'sold' end,jsonb_build_object('player',lot->>'name','price',s->>'current_bid'));
+ insert into public.cricket_auction_events(room_id,actor_id,event_type,payload) values(p_room_id,auth.uid(),case when leader is null or leader='null' then 'unsold' else 'sold' end,jsonb_build_object('player',lot->>'name','price',closing_bid));
  return s;
 end $$;
 
