@@ -12,6 +12,54 @@ begin
   end if;
 end $$;
 
+create table if not exists public.cricket_auction_player_picks (
+  room_id uuid not null references public.cricket_auction_rooms(id) on delete cascade,
+  player_id integer not null,
+  player_data jsonb not null,
+  picked_by_user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(room_id,player_id)
+);
+alter table public.cricket_auction_player_picks enable row level security;
+drop policy if exists "cricket members read player picks" on public.cricket_auction_player_picks;
+create policy "cricket members read player picks" on public.cricket_auction_player_picks
+for select to authenticated using (public.aqvero_cricket_is_member(room_id));
+revoke all on table public.cricket_auction_player_picks from anon,public;
+grant select on table public.cricket_auction_player_picks to authenticated;
+
+create or replace function public.aqvero_cricket_pick_player(p_room_id uuid,p_player_id integer,p_player_data jsonb)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $
+declare r public.cricket_auction_rooms%rowtype; lim integer; n integer; inserted_count integer;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select * into r from public.cricket_auction_rooms where id=p_room_id for update;
+  if not found or r.status<>'lobby' then raise exception 'Player selection is closed'; end if;
+  if not public.aqvero_cricket_is_member(p_room_id) then raise exception 'You are not in this room'; end if;
+  if coalesce(r.settings->>'selection_mode','random')<>'group' then raise exception 'This room uses random player selection'; end if;
+  if p_player_id is null or p_player_data->>'name' is null then raise exception 'Invalid player'; end if;
+  lim:=coalesce(nullif(r.settings->>'player_limit','')::integer,100);
+  select count(*) into n from public.cricket_auction_player_picks where room_id=p_room_id;
+  if n>=lim and not exists(select 1 from public.cricket_auction_player_picks where room_id=p_room_id and player_id=p_player_id) then
+    raise exception 'The shared player pool has reached its limit';
+  end if;
+  insert into public.cricket_auction_player_picks(room_id,player_id,player_data,picked_by_user_id)
+  values(p_room_id,p_player_id,p_player_data,auth.uid()) on conflict(room_id,player_id) do nothing;
+  get diagnostics inserted_count=row_count;
+  return jsonb_build_object('added',inserted_count=1,'already_selected',inserted_count=0);
+end $;
+
+create or replace function public.aqvero_cricket_unpick_player(p_room_id uuid,p_player_id integer)
+returns boolean language plpgsql security definer set search_path=public,pg_temp as $
+declare deleted_count integer;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  if not public.aqvero_cricket_is_member(p_room_id) then raise exception 'You are not in this room'; end if;
+  delete from public.cricket_auction_player_picks
+  where room_id=p_room_id and player_id=p_player_id and picked_by_user_id=auth.uid();
+  get diagnostics deleted_count=row_count;
+  return deleted_count=1;
+end $;
+
 create table if not exists public.cricket_auction_state (
   room_id uuid primary key references public.cricket_auction_rooms(id) on delete cascade,
   state jsonb not null default '{}'::jsonb,
@@ -41,18 +89,28 @@ declare
   purse_value numeric;
   squad_limit integer;
   seconds_value integer;
+  selection_mode text;
+  player_limit integer;
+  picked_count integer;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select * into r from public.cricket_auction_rooms where id=p_room_id for update;
   if not found or r.host_id<>auth.uid() then raise exception 'Only the host can start this auction'; end if;
   if r.status<>'lobby' then raise exception 'Auction has already started'; end if;
-  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<2 then raise exception 'Player pool is empty'; end if;
+  if selection_mode='group' then
+    select count(*) into picked_count from public.cricket_auction_player_picks where room_id=p_room_id;
+    if picked_count<>player_limit then raise exception 'The lobby must select exactly % players before the host can start (currently %)',player_limit,picked_count; end if;
+    select jsonb_agg(player_data order by random()) into p_lots from public.cricket_auction_player_picks where room_id=p_room_id;
+  end if;
+  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<>player_limit then raise exception 'Player pool must contain exactly % players',player_limit; end if;
 
   cfg:=coalesce(r.settings,'{}'::jsonb);
   purse_value:=coalesce(nullif(cfg->>'purse','')::numeric,1000000000);
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
   seconds_value:=coalesce(nullif(cfg->>'bid_seconds','')::integer,10);
-  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) then
+  selection_mode:=coalesce(cfg->>'selection_mode','random');
+  player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
+  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 2 and 1000 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -79,6 +137,7 @@ begin
       'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
       'fine_enabled',coalesce((cfg->>'fine_enabled')::boolean,true),
       'format',coalesce(cfg->>'format','T20I'),
+      'player_limit',player_limit,'selection_mode',selection_mode,
       'increments',jsonb_build_array(2500000,5000000,10000000),
       'minimum_reserve_per_slot',2000000
     )
@@ -282,6 +341,10 @@ begin
 end;
 $$;
 
+revoke all on function public.aqvero_cricket_pick_player(uuid,integer,jsonb) from public,anon;
+revoke all on function public.aqvero_cricket_unpick_player(uuid,integer) from public,anon;
+grant execute on function public.aqvero_cricket_pick_player(uuid,integer,jsonb) to authenticated;
+grant execute on function public.aqvero_cricket_unpick_player(uuid,integer) to authenticated;
 revoke all on function public.aqvero_cricket_start_shared_auction(uuid,jsonb) from public,anon;
 revoke all on function public.aqvero_cricket_shared_bid(uuid,numeric) from public,anon;
 revoke all on function public.aqvero_cricket_shared_pass(uuid) from public,anon;
@@ -293,6 +356,9 @@ grant execute on function public.aqvero_cricket_close_lot(uuid) to authenticated
 
 do $$
 begin
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_player_picks') then
+    alter publication supabase_realtime add table public.cricket_auction_player_picks;
+  end if;
   if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_state') then
     alter publication supabase_realtime add table public.cricket_auction_state;
   end if;
