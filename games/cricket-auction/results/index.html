@@ -71,11 +71,12 @@ async function loadCareerLeaderboard(){
       return {name:player.name,basePoints:score?score.points:null,complete:!!score&&score.complete};
     });
     const missing=players.filter(p=>p.basePoints===null||!p.complete).map(p=>p.name);
-    const standings=players.filter(p=>p.basePoints!==null).sort((a,b)=>b.basePoints-a.basePoints);
+    const standings=players.map((p,index)=>({...p,index})).filter(p=>p.basePoints!==null).sort((a,b)=>b.basePoints-a.basePoints||a.index-b.index);
     const canAssign=missing.length===0&&standings.length>=2;
-    const captain=canAssign?standings[0]:null,vice=canAssign?standings[1]:null;
-    const weightedPlayers=players.map(p=>{
-      const role=canAssign?(p.name===captain.name?'Captain':p.name===vice.name?'Vice-captain':''):'';
+    const captainIndex=canAssign?standings[0].index:-1,viceIndex=canAssign?standings[1].index:-1;
+    const captain=canAssign?players[captainIndex]:null,vice=canAssign?players[viceIndex]:null;
+    const weightedPlayers=players.map((p,index)=>{
+      const role=canAssign?(index===captainIndex?'Captain':index===viceIndex?'Vice-captain':''):'';
       const multiplier=role==='Captain'?2:role==='Vice-captain'?1.5:1;
       return {...p,role,multiplier,weightedPoints:p.basePoints===null?null:p.basePoints*multiplier};
     });
