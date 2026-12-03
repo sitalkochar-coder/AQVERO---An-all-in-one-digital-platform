@@ -12,6 +12,33 @@ begin
   end if;
 end $$;
 
+create or replace function public.aqvero_cricket_join_room(p_room_code text,p_team_name text)
+returns table(room_id uuid,room_code text,room_status text)
+language plpgsql security definer
+set search_path=public,pg_temp
+as $
+declare v_room public.cricket_auction_rooms%rowtype; member_count integer; team_limit integer;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
+  select * into v_room from public.cricket_auction_rooms r
+  where r.room_code=upper(trim(p_room_code)) for update;
+  if not found then raise exception 'Room not found. Check the code.'; end if;
+  if v_room.status<>'lobby' then raise exception 'This auction has already started'; end if;
+  if not exists(select 1 from public.cricket_auction_members m where m.room_id=v_room.id and m.user_id=auth.uid()) then
+    select count(*) into member_count from public.cricket_auction_members m where m.room_id=v_room.id;
+    team_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
+    if member_count>=team_limit then raise exception 'This room is full'; end if;
+  end if;
+  insert into public.cricket_auction_members(room_id,user_id,team_name)
+  values(v_room.id,auth.uid(),trim(p_team_name))
+  on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
+  return query select v_room.id,v_room.room_code,v_room.status;
+end $;
+
+revoke all on function public.aqvero_cricket_join_room(text,text) from public,anon;
+grant execute on function public.aqvero_cricket_join_room(text,text) to authenticated;
+
 create table if not exists public.cricket_auction_player_picks (
   room_id uuid not null references public.cricket_auction_rooms(id) on delete cascade,
   player_id integer not null,
