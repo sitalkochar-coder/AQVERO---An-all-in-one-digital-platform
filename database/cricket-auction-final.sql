@@ -410,7 +410,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path=public,pg_temp
-as $
+as $$
 declare s jsonb;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
@@ -428,7 +428,7 @@ begin
   values(p_room_id,auth.uid(),'settings',jsonb_build_object('completed',true,'ended_early',true,'rounds',coalesce((s->>'round')::integer,1)));
   return s;
 end;
-$;
+$$;
 
 revoke all on function public.aqvero_cricket_pick_player(uuid,integer,jsonb) from public,anon;
 revoke all on function public.aqvero_cricket_unpick_player(uuid,integer) from public,anon;
