@@ -35,7 +35,7 @@ begin
   values(v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
   return query select v_room.id,v_room.room_code,v_room.status;
-end $;
+end $$;
 
 revoke all on function public.aqvero_cricket_join_room(text,text) from public,anon;
 grant execute on function public.aqvero_cricket_join_room(text,text) to authenticated;
@@ -74,7 +74,7 @@ begin
   values(p_room_id,p_player_id,p_player_data,auth.uid()) on conflict(room_id,player_id) do nothing;
   get diagnostics inserted_count=row_count;
   return jsonb_build_object('added',inserted_count=1,'already_selected',inserted_count=0);
-end $;
+end $$;
 
 create or replace function public.aqvero_cricket_unpick_player(p_room_id uuid,p_player_id integer)
 returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
@@ -88,7 +88,7 @@ begin
   where room_id=p_room_id and player_id=p_player_id and picked_by_user_id=auth.uid();
   get diagnostics deleted_count=row_count;
   return deleted_count=1;
-end $;
+end $$;
 
 create table if not exists public.cricket_auction_state (
   room_id uuid primary key references public.cricket_auction_rooms(id) on delete cascade,
