@@ -158,7 +158,6 @@ begin
   s:=jsonb_set(s,'{leader_user_id}',to_jsonb(auth.uid()::text),true);
   s:=jsonb_set(s,'{bid_count}',to_jsonb(bid_count+1),true);
   s:=jsonb_set(s,'{deadline_at}',to_jsonb((now()+make_interval(secs=>seconds_value))::text),true);
-  s:=jsonb_set(s,'{passed_user_ids}','[]'::jsonb,true);
   history_value:=coalesce(s->'bid_history','[]'::jsonb)||jsonb_build_array(
     jsonb_build_object('user_id',auth.uid(),'team',t->>'name','amount',bid_value,'fine',fine_value,'at',now())
   );
