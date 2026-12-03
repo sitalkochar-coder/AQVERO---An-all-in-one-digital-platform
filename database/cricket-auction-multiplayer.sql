@@ -27,8 +27,8 @@ begin
  select jsonb_agg(jsonb_build_object('user_id',m.user_id,'name',m.team_name,'remaining',coalesce((cfg->>'purse')::numeric,1000000000),'squad','[]'::jsonb,'fines',0,'spent',0) order by m.joined_at)
  into team_rows from public.cricket_auction_members m where m.room_id=p_room_id;
  initial_state:=jsonb_build_object(
-  'status','auction','round',1,'lots',p_lots,'index',0,'current_bid',0,'leader_user_id',null,
-  'bid_count',0,'deadline_at',null,'teams',team_rows,'bid_history','[]'::jsonb,
+  'status','auction','host_id',auth.uid(),'round',1,'lots',p_lots,'index',0,'current_bid',0,'leader_user_id',null,
+  'bid_count',0,'deadline_at',(now()+make_interval(secs=>coalesce((cfg->>'bid_seconds')::int,10)))::text,'teams',team_rows,'bid_history','[]'::jsonb,
   'settings',jsonb_build_object('purse',coalesce((cfg->>'purse')::numeric,1000000000),'squad_size',coalesce((cfg->>'squad_size')::int,15),'bid_seconds',coalesce((cfg->>'bid_seconds')::int,10),'fine_enabled',coalesce((cfg->>'fine_enabled')::boolean,true),'increments',array[2500000,5000000,10000000])
  );
  insert into public.cricket_auction_state(room_id,state) values(p_room_id,initial_state)
@@ -111,7 +111,7 @@ begin
  s:=jsonb_set(s,'{current_bid}',to_jsonb(0),true);
  s:=jsonb_set(s,'{leader_user_id}','null'::jsonb,true);
  s:=jsonb_set(s,'{bid_count}',to_jsonb(0),true);
- s:=jsonb_set(s,'{deadline_at}','null'::jsonb,true);
+ s:=jsonb_set(s,'{deadline_at}',to_jsonb((now()+make_interval(secs=>(s->'settings'->>'bid_seconds')::int))::text),true);
  if next_idx>=jsonb_array_length(s->'lots') then s:=jsonb_set(s,'{status}','"finished"'::jsonb,true); update public.cricket_auction_rooms set status='finished' where id=p_room_id; end if;
  update public.cricket_auction_state set state=s,version=version+1,updated_at=now() where room_id=p_room_id;
  insert into public.cricket_auction_events(room_id,actor_id,event_type,payload) values(p_room_id,auth.uid(),case when leader is null or leader='null' then 'unsold' else 'sold' end,jsonb_build_object('player',lot->>'name','price',s->>'current_bid'));
