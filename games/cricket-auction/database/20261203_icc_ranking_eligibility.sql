@@ -13,13 +13,13 @@ create table if not exists public.cricket_icc_ranking_evidence (
   ranked_on date not null,
   source_url text not null check (source_url ~ '^https?://'),
   source_title text,
-  submitted_by uuid not null default auth.uid(),
+  submitted_by uuid default auth.uid(),
   verification_status text not null default 'unverified'
     check (verification_status in ('unverified','verified','rejected')),
   reviewer_note text,
   created_at timestamptz not null default now(),
   verified_at timestamptz,
-  check (submitted_by = auth.uid() or auth.uid() is null)
+  check (submitted_by is null or submitted_by = auth.uid())
 );
 create index if not exists cricket_icc_ranking_evidence_player
   on public.cricket_icc_ranking_evidence (player_key, verification_status);
