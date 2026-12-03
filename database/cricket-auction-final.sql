@@ -77,9 +77,11 @@ end $;
 
 create or replace function public.aqvero_cricket_unpick_player(p_room_id uuid,p_player_id integer)
 returns boolean language plpgsql security definer set search_path=public,pg_temp as $
-declare deleted_count integer;
+declare deleted_count integer; room_status text;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select status into room_status from public.cricket_auction_rooms where id=p_room_id for update;
+  if room_status is distinct from 'lobby' then raise exception 'Player selection is closed'; end if;
   if not public.aqvero_cricket_is_member(p_room_id) then raise exception 'You are not in this room'; end if;
   delete from public.cricket_auction_player_picks
   where room_id=p_room_id and player_id=p_player_id and picked_by_user_id=auth.uid();
