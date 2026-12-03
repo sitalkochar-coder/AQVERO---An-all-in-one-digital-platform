@@ -97,13 +97,6 @@ begin
   select * into r from public.cricket_auction_rooms where id=p_room_id for update;
   if not found or r.host_id<>auth.uid() then raise exception 'Only the host can start this auction'; end if;
   if r.status<>'lobby' then raise exception 'Auction has already started'; end if;
-  if selection_mode='group' then
-    select count(*) into picked_count from public.cricket_auction_player_picks where room_id=p_room_id;
-    if picked_count<2 or picked_count>player_limit then raise exception 'The lobby must select between 2 and % players before the host can start (currently %)',player_limit,picked_count; end if;
-    select jsonb_agg(player_data order by random()) into p_lots from public.cricket_auction_player_picks where room_id=p_room_id;
-  end if;
-  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<2 or jsonb_array_length(p_lots)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
-
   cfg:=coalesce(r.settings,'{}'::jsonb);
   purse_value:=coalesce(nullif(cfg->>'purse','')::numeric,1000000000);
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
@@ -113,6 +106,13 @@ begin
   if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 2 and 1000 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
+
+  if selection_mode='group' then
+    select count(*) into picked_count from public.cricket_auction_player_picks where room_id=p_room_id;
+    if picked_count<2 or picked_count>player_limit then raise exception 'The lobby must select between 2 and % players before the host can start (currently %)',player_limit,picked_count; end if;
+    select jsonb_agg(player_data order by random()) into p_lots from public.cricket_auction_player_picks where room_id=p_room_id;
+  end if;
+  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<2 or jsonb_array_length(p_lots)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<2 then raise exception 'At least two teams must join before starting'; end if;
