@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Build career aggregates from Cricsheet JSON scorecards and upsert to Supabase."""
+import io, json, os, re, zipfile, urllib.request, datetime, unicodedata
+from collections import defaultdict
+
+SUPABASE_URL=os.environ["SUPABASE_URL"].rstrip("/")
+SERVICE_KEY=os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+ROOT="https://cricsheet.org/downloads/"
+CATALOG="games/cricket-auction/assets/player-catalog.js"
+REPO_RAW="https://raw.githubusercontent.com/sitalkochar-coder/AQVERO---An-all-in-one-digital-platform/main/"
+HEADERS={"apikey":SERVICE_KEY,"Authorization":"Bearer "+SERVICE_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"}
+
+def norm(s):
+    s=unicodedata.normalize("NFKD",str(s)).encode("ascii","ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+","",s)
+
+def catalog_players():
+    raw=urllib.request.urlopen(REPO_RAW+CATALOG,timeout=45).read().decode()
+    # Player tuples in base/additions/extraPlayers; use the first known country for a name.
+    rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^\]'"]+)['"],\s*['"](?:Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
+    result={}
+    for name,country in rows:
+        result.setdefault(norm(name),(name,country))
+    return result
+
+def empty():
+    return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
+      directRunouts=0,otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
+      ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
+      milestones={},hauls={},threeCatchMatches=0)
+
+def download_zip(name):
+    url=ROOT+name+"_json.zip"
+    req=urllib.request.Request(url,headers={"User-Agent":"AQVERO-CricketStats/1.0"})
+    with urllib.request.urlopen(req,timeout=120) as response:
+        return zipfile.ZipFile(io.BytesIO(response.read())),url
+
+def parse_file(data,source_format,players,totals,seen):
+    try: m=json.loads(data)
+    except Exception: return
+    info=m.get("info",{})
+    mt=str(info.get("match_type","")).upper()
+    season=str(info.get("season",""))
+    team_type=str(info.get("team_type","")).lower()
+    if source_format=="T20I" and (mt not in ("T20","T20I") or team_type!="international"): return
+    if source_format=="ODI" and mt!="ODI": return
+    if source_format=="Test" and mt!="TEST": return
+    if source_format.startswith("IPL") and mt not in ("T20","T20I"): return
+    if source_format=="IPL 2026" and season!="2026": return
+    registry=info.get("registry",{}).get("people",{})
+    match_seen=set()
+    match_bat=defaultdict(int); match_balls=defaultdict(int)
+    match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
+    match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0})
+    for innings in m.get("innings",[]):
+      for over in innings.get("overs",[]):
+       over_bowler=None; legal_in_over=0; conceded_in_over=0
+       for d in over.get("deliveries",[]):
+        batter=d.get("batter",""); bowler=d.get("bowler","")
+        br=d.get("runs",{}).get("batter",0); total=d.get("runs",{}).get("total",0)
+        ex=d.get("extras",{}); illegal=("wides" in ex or "noballs" in ex)
+        if batter: match_seen.add(batter)
+        if bowler: match_seen.add(bowler)
+        if batter:
+          match_bat[batter]+=br
+          if not illegal: match_balls[batter]+=1
+        if bowler:
+          b=match_bowl[bowler]; b["runs"]+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
+          if not illegal: b["balls"]+=1; legal_in_over+=1
+          conceded_in_over+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
+          if total==0: b["dots"]+=1
+        for w in d.get("wickets",[]):
+          kind=w.get("kind",""); out=w.get("player_out","")
+          if kind not in ("run out","retired hurt","obstructing the field","retired out"):
+            match_bowl[bowler]["w"]+=1
+            if kind in ("lbw","bowled"): match_bowl[bowler]["lbw"]+=1
+          fielders=w.get("fielders",[])
+          for f in fielders:
+            fn=f.get("name","")
+            if kind=="caught": match_field[fn]["catches"]+=1
+            elif kind=="stumped": match_field[fn]["stumpings"]+=1
+            elif kind=="run out":
+              if f.get(" is_direct") or len(fielders)==1: match_field[fn]["directRunouts"]+=1
+              else: match_field[fn]["otherRunouts"]+=1
+       # End of over: count maiden for bowler only when all legal balls and no runs conceded.
+       if legal_in_over>=6 and conceded_in_over==0 and over.get("deliveries"):
+          last_bowler=over["deliveries"][-1].get("bowler")
+          if last_bowler: match_bowl[last_bowler]["maidens"]+=1
+    # Only scorecard participants are added. Map their names to the curated directory.
+    for rawname in match_seen:
+      key=norm(rawname)
+      if key not in players: continue
+      name,country=players[key]
+      pk=name+"|"+country
+      if pk not in totals[source_format]: totals[source_format][pk]=empty()
+      s=totals[source_format][pk]
+      if rawname in match_bat:
+        runs=match_bat[rawname]; balls=match_balls[rawname]
+        s["runs"]+=runs; s["ballsFaced"]+=balls
+        if runs==0 and balls>0:
+          # Duck-outs are counted only if dismissal evidence confirms a dismissal.
+          dismissed=any(w.get("player_out")==rawname for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]))
+          if dismissed: s["ducks"]+=1
+        for inn in m.get("innings",[]):
+          for ov in inn.get("overs",[]):
+            for d in ov.get("deliveries",[]):
+              if d.get("batter")==rawname:
+                if d.get("runs",{}).get("batter")==4: s["fours"]+=1
+                if d.get("runs",{}).get("batter")==6: s["sixes"]+=1
+        for threshold in (25,30,50,75,90,100,140,150,200,250,300,400):
+          if runs>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
+        s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
+      if rawname in match_bowl:
+        b=match_bowl[rawname]; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
+        s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
+        s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
+        for h in (3,4,5,6,10):
+          if b["w"]>=h: s["hauls"][str(h)]=s["hauls"].get(str(h),0)+1
+      if rawname in match_field:
+        for k,v in match_field[rawname].items(): s[k]+=v
+        if match_field[rawname]["catches"]>=3: s["threeCatchMatches"]+=1
+      s["matches"]+=1
+    seen[source_format].add(os.path.basename(current_file))
+
+def main():
+    players=catalog_players()
+    totals=defaultdict(dict); seen=defaultdict(set); sources={}
+    feeds=[("ODI","odis"),("Test","tests"),("T20I","t20s"),("IPL","ipl"),("IPL 2026","ipl")]
+    for fmt,archive in feeds:
+      z,url=download_zip(archive); sources[fmt]=url
+      for entry in z.namelist():
+        if not entry.lower().endswith(".json"): continue
+        global current_file
+        current_file=entry
+        try: parse_file(z.read(entry),fmt,players,totals,seen)
+        except Exception as e: print("Skipping",entry,fmt,str(e)[:180])
+      print(fmt,"players",len(totals[fmt]),"matches",len(seen[fmt]))
+    rows=[]
+    for fmt,by_player in totals.items():
+      for pk,s in by_player.items():
+        name,country=pk.split("|",1)
+        stats={k:v for k,v in s.items() if k not in ("matches","ballsFaced","ballsBowled","runsConceded","batDismissals")}
+        stats["battingAverage"]=round(s["runs"]/s["batDismissals"],2) if s["batDismissals"] else None
+        stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
+        stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
+        rows.append(dict(player_key=pk,player_name=name,country=country,format=fmt,stats=stats,
+          matches=s["matches"],source_name="Cricsheet",source_url=sources[fmt],
+          synced_at=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+    endpoint=SUPABASE_URL+"/rest/v1/cricket_player_stats_feed?on_conflict=player_key,format"
+    for i in range(0,len(rows),100):
+      req=urllib.request.Request(endpoint,data=json.dumps(rows[i:i+100]).encode(),
+        headers={**HEADERS,"Prefer":"resolution=merge-duplicates,return=minimal"},method="POST")
+      with urllib.request.urlopen(req,timeout=60) as response: print("Upsert batch",i//100+1,response.status)
+    print("Synced rows:",len(rows))
+
+if __name__=="__main__": main()
