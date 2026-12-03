@@ -152,7 +152,8 @@ begin
     if picked_count<2 or picked_count>player_limit then raise exception 'The lobby must select between 2 and % players before the host can start (currently %)',player_limit,picked_count; end if;
     select jsonb_agg(player_data order by random()) into lots_value from public.cricket_auction_player_picks where room_id=p_room_id;
   end if;
-  if jsonb_typeof(lots_value)<>'array' or jsonb_array_length(lots_value)<2 or jsonb_array_length(lots_value)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
+  if lots_value is null or jsonb_typeof(lots_value)<>'array' then raise exception 'Player pool must be a JSON array'; end if;
+  if jsonb_array_length(lots_value)<2 or jsonb_array_length(lots_value)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<2 then raise exception 'At least two teams must join before starting'; end if;
