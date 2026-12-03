@@ -17,17 +17,18 @@ def norm(s):
 def catalog_players():
     raw=urllib.request.urlopen(REPO_RAW+CATALOG,timeout=45).read().decode()
     # Player tuples in base/additions/extraPlayers; use the first known country for a name.
-    rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^\]'"]+)['"],\s*['"](?:Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
+    rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^\]'"]+)['"],\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
     result={}
-    for name,country in rows:
-        result.setdefault(norm(name),(name,country))
+    for name,country,role in rows:
+        result.setdefault(norm(name),(name,country,role))
     return result
 
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       directRunouts=0,otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
-      milestones={},hauls={},threeCatchMatches=0)
+      milestones={},hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
+      directRunouts=None)
 
 def download_zip(name):
     url=ROOT+name+"_json.zip"
@@ -49,7 +50,7 @@ def parse_file(data,source_format,players,totals,seen):
     if source_format=="IPL 2026" and season!="2026": return
     registry=info.get("registry",{}).get("people",{})
     match_seen=set()
-    match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_ducks=defaultdict(int)
+    match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_balls_faced=defaultdict(list); innings_ducks=defaultdict(int)
     match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
     match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0})
     for innings in m.get("innings",[]):
@@ -91,13 +92,14 @@ def parse_file(data,source_format,players,totals,seen):
           if last_bowler: match_bowl[last_bowler]["maidens"]+=1
       for pname,iruns in innings_bat.items():
         innings_runs[pname].append(iruns)
+        innings_balls_faced[pname].append(innings_balls[pname])
         if iruns==0 and innings_balls[pname]>0 and any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[])):
           innings_ducks[pname]+=1
     # Only scorecard participants are added. Map their names to the curated directory.
     for rawname in match_seen:
       key=norm(rawname)
       if key not in players: continue
-      name,country=players[key]
+      name,country,role=players[key]
       pk=name+"|"+country
       if pk not in totals[source_format]: totals[source_format][pk]=empty()
       s=totals[source_format][pk]
@@ -119,11 +121,38 @@ def parse_file(data,source_format,players,totals,seen):
         b=match_bowl[rawname]; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
         s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
         s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
-        for h in (3,4,5,6,10):
-          if b["w"]>=h: s["hauls"][str(h)]=s["hauls"].get(str(h),0)+1
+        # Award only the highest qualifying haul tier in a match.
+        tiers=(3,4,5) if source_format in ("T20I","IPL","IPL 2026") else (4,5,6,10)
+        eligible=[h for h in tiers if b["w"]>=h]
+        if eligible:
+          h=max(eligible)
+          s["hauls"][str(h)]=s["hauls"].get(str(h),0)+1
       if rawname in match_field:
         for k,v in match_field[rawname].items(): s[k]+=v
         if match_field[rawname]["catches"]>=3: s["threeCatchMatches"]+=1
+      # Match-level rate bonuses. These are accumulated only after checking
+      # the format's minimum participation and role rules.
+      if rawname in match_bat:
+        if source_format in ("T20I","IPL","IPL 2026") and role!="Bowler" and match_balls[rawname]>=1:
+          sr=100*match_bat[rawname]/match_balls[rawname]
+          s["strikeRatePoints"] += 6 if sr>170 else 4 if sr>150 else 2 if sr>=130 else -2 if 60<=sr<=70 else -4 if 50<=sr<60 else -6 if sr<50 else 0
+        elif source_format=="ODI" and role!="Bowler" and match_balls[rawname]>=20:
+          sr=100*match_bat[rawname]/match_balls[rawname]
+          s["strikeRatePoints"] += 6 if sr>140 else 4 if sr>120 else 2 if sr>=100 else -2 if 40<=sr<=50 else -4 if 30<=sr<40 else -6 if sr<30 else 0
+        elif source_format=="Test":
+          for runs_in_innings,balls_in_innings in zip(innings_runs[rawname],innings_balls_faced[rawname]):
+            if balls_in_innings>=25:
+              sr=100*runs_in_innings/balls_in_innings
+              s["strikeRatePoints"] += 10 if sr>150 else 8 if sr>125 else 6 if sr>100 else 4 if sr>=80 else 0
+      if rawname in match_bowl and source_format in ("T20I","IPL","IPL 2026","ODI"):
+        b=match_bowl[rawname]
+        min_balls=12 if source_format in ("T20I","IPL","IPL 2026") else 30
+        if b["balls"]>=min_balls:
+          economy=6*b["runs"]/b["balls"]
+          if source_format in ("T20I","IPL","IPL 2026"):
+            s["economyPoints"] += 6 if economy<5 else 4 if economy<6 else 2 if economy<=7 else 0 if economy<10 else -2 if economy<=11 else -4 if economy<=12 else -6
+          else:
+            s["economyPoints"] += 6 if economy<2.5 else 4 if economy<3.5 else 2 if economy<=4.5 else 0 if economy<7 else -2 if economy<=8 else -4 if economy<=9 else -6
       s["matches"]+=1
     seen[source_format].add(os.path.basename(current_file))
 
