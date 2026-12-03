@@ -12,6 +12,10 @@ begin
   end if;
 end $$;
 
+drop policy if exists "public cricket lobbies discoverable" on public.cricket_auction_rooms;
+create policy "public cricket lobbies discoverable" on public.cricket_auction_rooms
+for select to authenticated using (status='lobby' and settings->>'visibility'='public');
+
 create or replace function public.aqvero_cricket_join_room(p_room_code text,p_team_name text)
 returns table(room_id uuid,room_code text,room_status text)
 language plpgsql security definer
