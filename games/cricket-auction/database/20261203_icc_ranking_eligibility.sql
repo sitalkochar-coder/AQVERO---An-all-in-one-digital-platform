@@ -1,6 +1,10 @@
 -- AQVERO Cricket Auction: historical ICC Top 100 eligibility evidence
 -- Run once in Supabase SQL Editor after the shared player-stats migration.
 -- Evidence is accepted only after an authorized reviewer sets verification_status='verified'.
+-- Nullable submitter IDs permit trusted imports from the Supabase SQL Editor.
+
+alter table public.cricket_player_match_submissions alter column submitted_by drop not null;
+alter table public.cricket_player_career_submissions alter column submitted_by drop not null;
 
 create table if not exists public.cricket_icc_ranking_evidence (
   id uuid primary key default gen_random_uuid(),
