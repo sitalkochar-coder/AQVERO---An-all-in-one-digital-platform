@@ -253,7 +253,10 @@ begin
     if p_increment<>0 then raise exception 'The opening bid must be the fixed base price'; end if;
     bid_value:=base_value;
   else
-    if p_increment not in (2500000,5000000,10000000) then raise exception 'Choose a bid increment of ₹25L, ₹50L or ₹1Cr'; end if;
+    if (lot->>'category' in ('Marquee','Legend') and p_increment not in (5000000,10000000,20000000))
+       or (lot->>'category' not in ('Marquee','Legend') and p_increment not in (2500000,5000000,10000000)) then
+      raise exception 'Choose a valid increment for this player category';
+    end if;
     bid_value:=(s->>'current_bid')::numeric+p_increment;
     deadline_value:=nullif(s->>'deadline_at','')::timestamptz;
     if coalesce((s->'settings'->>'fine_enabled')::boolean,true)
