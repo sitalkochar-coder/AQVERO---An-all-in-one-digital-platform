@@ -16,7 +16,7 @@ create or replace function public.aqvero_cricket_join_room(p_room_code text,p_te
 returns table(room_id uuid,room_code text,room_status text)
 language plpgsql security definer
 set search_path=public,pg_temp
-as $
+as $$
 declare v_room public.cricket_auction_rooms%rowtype; member_count integer; team_limit integer;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
@@ -56,7 +56,7 @@ revoke all on table public.cricket_auction_player_picks from anon,public;
 grant select on table public.cricket_auction_player_picks to authenticated;
 
 create or replace function public.aqvero_cricket_pick_player(p_room_id uuid,p_player_id integer,p_player_data jsonb)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 declare r public.cricket_auction_rooms%rowtype; lim integer; n integer; inserted_count integer;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
@@ -77,7 +77,7 @@ begin
 end $;
 
 create or replace function public.aqvero_cricket_unpick_player(p_room_id uuid,p_player_id integer)
-returns boolean language plpgsql security definer set search_path=public,pg_temp as $
+returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
 declare deleted_count integer; room_status text;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
