@@ -24,7 +24,7 @@ const players=(window.AQVERO_PLAYER_CATALOG||[]).map((p,i)=>({id:i+1,name:p[0],c
 const $=id=>document.getElementById(id), money=n=>{n=Number(n)||0;return n>=10000000?'₹'+(n/10000000).toFixed(n%10000000?2:0)+' cr':n>=100000?'₹'+(n/100000).toFixed(n%100000?1:0)+' lakh':'₹'+n.toLocaleString('en-IN')};
 const countries=[...new Set(players.map(p=>p.country))].sort();
 let state=null,roomCode='';
-function category(p){if(p.status==='Retired')return 'Legend';if(p.rating>=950)return 'Marquee';if(p.rating>=850)return 'Gold';if(p.rating>=750)return 'Silver';return 'Newbie'}
+function category(p){if(p.rating>=950)return 'Marquee';if(p.rating>=850)return 'Gold';if(p.rating>=750)return 'Silver';return 'Newbie'}
 function basePrice(c){return c==='Marquee'?20000000:(c==='Legend'||c==='Gold')?10000000:c==='Silver'?5000000:2000000}
 function skills(p){let r=p.rating,fmt=$('matchFormat').value,bat=p.role==='Bowler'?Math.round(r*.42):p.role==='Wicketkeeper'?Math.round(r*.88):p.role==='All-rounder'?Math.round(r*.82):r,bowl=p.role==='Batter'?Math.round(r*.25):p.role==='Wicketkeeper'?Math.round(r*.32):p.role==='All-rounder'?Math.round(r*.78):r,keep=p.role==='Wicketkeeper'?r:Math.round(r*.08),f=fmt==='T20I'?(p.role==='Bowler'?1.05:p.role==='All-rounder'?1.04:1.08):fmt==='Test'?(p.role==='Bowler'?1.12:p.role==='Batter'?1.08:.96):(p.role==='All-rounder'?1.06:1);return {bat:Math.min(1000,Math.round(bat*f)),bowl:Math.min(1000,Math.round(bowl*f)),keep:Math.min(1000,keep),overall:Math.min(1000,Math.round((bat*.45+bowl*.45+keep*.1)*f))}}
 $('matchFormat').addEventListener('change',()=>{});
