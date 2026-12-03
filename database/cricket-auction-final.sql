@@ -99,10 +99,10 @@ begin
   if r.status<>'lobby' then raise exception 'Auction has already started'; end if;
   if selection_mode='group' then
     select count(*) into picked_count from public.cricket_auction_player_picks where room_id=p_room_id;
-    if picked_count<>player_limit then raise exception 'The lobby must select exactly % players before the host can start (currently %)',player_limit,picked_count; end if;
+    if picked_count<2 or picked_count>player_limit then raise exception 'The lobby must select between 2 and % players before the host can start (currently %)',player_limit,picked_count; end if;
     select jsonb_agg(player_data order by random()) into p_lots from public.cricket_auction_player_picks where room_id=p_room_id;
   end if;
-  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<>player_limit then raise exception 'Player pool must contain exactly % players',player_limit; end if;
+  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<2 or jsonb_array_length(p_lots)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
 
   cfg:=coalesce(r.settings,'{}'::jsonb);
   purse_value:=coalesce(nullif(cfg->>'purse','')::numeric,1000000000);
