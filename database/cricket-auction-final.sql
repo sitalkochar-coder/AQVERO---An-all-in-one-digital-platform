@@ -146,7 +146,7 @@ begin
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
   team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 2 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
+  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
 
