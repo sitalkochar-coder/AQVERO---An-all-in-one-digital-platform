@@ -128,7 +128,8 @@ def parse_file(data,source_format,players,totals,seen):
           h=max(eligible)
           s["hauls"][str(h)]=s["hauls"].get(str(h),0)+1
       if rawname in match_field:
-        for k,v in match_field[rawname].items(): s[k]+=v
+        for k,v in match_field[rawname].items():
+          if k!="directRunouts": s[k]+=v
         if match_field[rawname]["catches"]>=3: s["threeCatchMatches"]+=1
       # Match-level rate bonuses. These are accumulated only after checking
       # the format's minimum participation and role rules.
