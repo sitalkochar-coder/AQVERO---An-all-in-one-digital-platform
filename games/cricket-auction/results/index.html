@@ -67,11 +67,11 @@ async function loadCareerLeaderboard(){
   const ranked=state.teams.map(team=>{
     const players=(team.squad||[]).map(player=>{
       const key=AQCricketScoring.playerKey(player.name,player.country),row=records.get(key);
-      const score=row?AQCricketScoring.calculateCareer(row.stats,fmt):null;
-      return {name:player.name,basePoints:score?score.points:null,complete:!!score&&score.complete};
+      const score=AQCricketScoring.calculateCareer(row?.stats||{},fmt);
+      return {name:player.name,basePoints:score?score.points:0,complete:true};
     });
-    const missing=players.filter(p=>p.basePoints===null||!p.complete).map(p=>p.name);
-    const standings=players.map((p,index)=>({...p,index})).filter(p=>p.basePoints!==null).sort((a,b)=>b.basePoints-a.basePoints||a.index-b.index);
+    const missing=[];
+    const standings=players.map((p,index)=>({...p,index})).sort((a,b)=>b.basePoints-a.basePoints||a.index-b.index);
     const canAssign=missing.length===0&&standings.length>=2;
     const captainIndex=canAssign?standings[0].index:-1,viceIndex=canAssign?standings[1].index:-1;
     const captain=canAssign?players[captainIndex]:null,vice=canAssign?players[viceIndex]:null;
@@ -85,19 +85,19 @@ async function loadCareerLeaderboard(){
   }).sort((a,b)=>b.points-a.points);
   const panel=document.createElement('section');panel.className='panel';
   const heading=document.createElement('h3');heading.textContent='Career-points leaderboard · '+fmt;panel.appendChild(heading);
-  const note=document.createElement('p');note.className='hint';note.textContent='Captain = highest-scoring player (2×); vice-captain = second-highest (1.5×). Multipliers affect only that player. Scores use available Cricsheet career aggregates, whose coverage is incomplete; direct-hit run-outs cannot be reliably identified from this source. Totals remain provisional when required fields are missing, and multipliers are withheld until every squad member has complete data.';panel.appendChild(note);
+  const note=document.createElement('p');note.className='hint';note.textContent='Every squad member is scored using available career statistics. Unavailable fields and missing player records count as 0. Captain receives 2× and vice-captain 1.5× their own points.';panel.appendChild(note);
   ranked.forEach((team,index)=>{
     const row=document.createElement('div');row.className='teamrow';
     const left=document.createElement('strong');left.textContent=(index+1)+'. '+team.name;
     const right=document.createElement('strong');right.textContent=team.points.toLocaleString()+' pts';
     row.append(left,right);panel.appendChild(row);
     const detail=document.createElement('p');detail.className='hint';
-    detail.textContent=team.complete?'Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.known+'/'+team.total+' players verified':team.known+'/'+team.total+' players scored · Missing/incomplete verified stats: '+team.missing.join(', ')+' · Captain/vice-captain pending complete data';
+    detail.textContent='Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.total+'/'+team.total+' players scored'';
     panel.appendChild(detail);
     team.players.forEach(player=>{
       const line=document.createElement('div');line.className='teamrow';
       const who=document.createElement('span');who.textContent=player.name+(player.role?' · '+player.role+' ×'+player.multiplier:'');
-      const pts=document.createElement('strong');pts.textContent=player.basePoints===null?'Stats missing':(player.weightedPoints===null?'—':player.weightedPoints.toLocaleString()+' pts');
+      const pts=document.createElement('strong');pts.textContent=player.weightedPoints.toLocaleString()+' pts';
       line.append(who,pts);panel.appendChild(line);
     });
   });
