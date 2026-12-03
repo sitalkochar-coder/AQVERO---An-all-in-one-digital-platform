@@ -65,25 +65,40 @@ async function loadCareerLeaderboard(){
   const records=new Map();
   (data||[]).forEach(row=>{if(!records.has(row.player_key))records.set(row.player_key,row)});
   const ranked=state.teams.map(team=>{
-    let known=0,points=0,missing=[];
-    (team.squad||[]).forEach(player=>{
+    const players=(team.squad||[]).map(player=>{
       const key=AQCricketScoring.playerKey(player.name,player.country),row=records.get(key);
       const score=row?AQCricketScoring.calculateCareer(row.stats,fmt):null;
-      if(score){known++;points+=score.points}else missing.push(player.name);
+      return {name:player.name,basePoints:score?score.points:null,complete:!!score&&score.complete};
     });
-    return {name:team.name,points,known,total:(team.squad||[]).length,missing,complete:missing.length===0};
+    const missing=players.filter(p=>p.basePoints===null||!p.complete).map(p=>p.name);
+    const standings=players.filter(p=>p.basePoints!==null).sort((a,b)=>b.basePoints-a.basePoints);
+    const canAssign=missing.length===0&&standings.length>=2;
+    const captain=canAssign?standings[0]:null,vice=canAssign?standings[1]:null;
+    const weightedPlayers=players.map(p=>{
+      const role=canAssign?(p.name===captain.name?'Captain':p.name===vice.name?'Vice-captain':''):'';
+      const multiplier=role==='Captain'?2:role==='Vice-captain'?1.5:1;
+      return {...p,role,multiplier,weightedPoints:p.basePoints===null?null:p.basePoints*multiplier};
+    });
+    const points=canAssign?weightedPlayers.reduce((sum,p)=>sum+(p.weightedPoints||0),0):weightedPlayers.reduce((sum,p)=>sum+(p.basePoints||0),0);
+    return {name:team.name,points,known:players.filter(p=>p.basePoints!==null).length,total:players.length,missing,complete:canAssign,players:weightedPlayers,captain,vice};
   }).sort((a,b)=>b.points-a.points);
   const panel=document.createElement('section');panel.className='panel';
   const heading=document.createElement('h3');heading.textContent='Career-points leaderboard · '+fmt;panel.appendChild(heading);
-  const note=document.createElement('p');note.className='hint';note.textContent='Scores use the latest verified shared career submission for each player. Remaining purse = 0 points. Missing player records are not treated as zero; ranks are provisional until every squad player has verified data.';panel.appendChild(note);
+  const note=document.createElement('p');note.className='hint';note.textContent='Captain = highest-scoring player (2×); vice-captain = second-highest (1.5×). Multipliers affect only that player. They are assigned only when every squad member has complete verified career data; otherwise the team score is provisional and multipliers are not applied.';panel.appendChild(note);
   ranked.forEach((team,index)=>{
     const row=document.createElement('div');row.className='teamrow';
     const left=document.createElement('strong');left.textContent=(index+1)+'. '+team.name;
     const right=document.createElement('strong');right.textContent=team.points.toLocaleString()+' pts';
     row.append(left,right);panel.appendChild(row);
     const detail=document.createElement('p');detail.className='hint';
-    detail.textContent=team.known+'/'+team.total+' players scored'+(team.missing.length?' · Missing verified stats: '+team.missing.join(', '):' · Complete');
+    detail.textContent=team.complete?'Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.known+'/'+team.total+' players verified':team.known+'/'+team.total+' players scored · Missing/incomplete verified stats: '+team.missing.join(', ')+' · Captain/vice-captain pending complete data';
     panel.appendChild(detail);
+    team.players.forEach(player=>{
+      const line=document.createElement('div');line.className='teamrow';
+      const who=document.createElement('span');who.textContent=player.name+(player.role?' · '+player.role+' ×'+player.multiplier:'');
+      const pts=document.createElement('strong');pts.textContent=player.basePoints===null?'Stats missing':(player.weightedPoints===null?'—':player.weightedPoints.toLocaleString()+' pts');
+      line.append(who,pts);panel.appendChild(line);
+    });
   });
   $('resultsBody').appendChild(panel);
 }
