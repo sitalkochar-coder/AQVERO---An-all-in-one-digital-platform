@@ -189,7 +189,7 @@ begin
     'status','auction','host_id',auth.uid(),'round',1,'lots',lots_value,'index',0,
     'current_bid',0,'leader_user_id',null,'bid_count',0,'passed_user_ids','[]'::jsonb,
     'unsold_lots','[]'::jsonb,
-    'deadline_at',(now()+make_interval(secs=>seconds_value))::text,
+    'starts_at',(now()+interval '5 seconds')::text,\n    'deadline_at',(now()+interval '5 seconds'+make_interval(secs=>seconds_value))::text,
     'teams',team_rows,'bid_history','[]'::jsonb,
     'settings',jsonb_build_object(
       'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
