@@ -28,6 +28,7 @@ begin
   if not exists(select 1 from public.cricket_auction_members m where m.room_id=v_room.id and m.user_id=auth.uid()) then
     select count(*) into member_count from public.cricket_auction_members m where m.room_id=v_room.id;
     team_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
+    if team_limit not between 2 and 10 then raise exception 'Room team limit must be between 2 and 10'; end if;
     if member_count>=team_limit then raise exception 'This room is full'; end if;
   end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
@@ -121,6 +122,7 @@ declare
   increment_value numeric;
   selection_mode text;
   player_limit integer;
+  team_limit integer;
   picked_count integer;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
@@ -134,7 +136,8 @@ begin
   increment_value:=coalesce(nullif(cfg->>'increment','')::numeric,2500000);
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
-  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or increment_value not in (2500000,5000000,10000000) or player_limit not between 2 and 1000 or selection_mode not in ('random','group') then
+  team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
+  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or increment_value not in (2500000,5000000,10000000) or player_limit not between 2 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -147,7 +150,7 @@ begin
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<2 then raise exception 'At least two teams must join before starting'; end if;
-  if m_count>coalesce(nullif(cfg->>'team_count','')::integer,10) then raise exception 'Room has more teams than configured'; end if;
+  if m_count>team_limit then raise exception 'Room has more teams than configured'; end if;
   if m_count>10 then raise exception 'A room can have at most 10 teams'; end if;
 
   select jsonb_agg(
