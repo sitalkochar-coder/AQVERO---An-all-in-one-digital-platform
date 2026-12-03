@@ -18,7 +18,7 @@
 <section class="panel hidden" id="results"><h2>🏆 Auction results</h2><div id="resultsBody"></div><button class="btn primary" id="restartSetup">New auction</button></section>
 <section class="panel" id="playerDirectory"><h2>👥 Player directory</h2><p class="hint">Browse the complete player pool on its own page. Filter by country, role, category and career status.</p><a class="btn primary" href="../players/">Open player directory →</a></section>
 </main><footer>AQVERO Cricket Auction · Fan-made cricket game. Not affiliated with IPL, BCCI or any cricket board.</footer>
-<script src="../assets/history.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="../assets/history.js"></script><script src="../assets/scoring.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 (()=>{
 const players=[
 ['Virat Kohli','India','Batter','Active',950],['Rohit Sharma','India','Batter','Active',900],['Jasprit Bumrah','India','Bowler','Active',900],['Hardik Pandya','India','All-rounder','Active',850],['Ravindra Jadeja','India','All-rounder','Active',800],['KL Rahul','India','Wicketkeeper','Active',800],['Suryakumar Yadav','India','Batter','Active',850],['Rishabh Pant','India','Wicketkeeper','Active',850],['Shubman Gill','India','Batter','Active',800],['Kuldeep Yadav','India','Bowler','Active',700],
@@ -63,7 +63,40 @@ function sell(){if(!state)return;let p=state.current;if(state.leader>=0){let t=s
 $('sellNow').onclick=()=>{sell();$('nextLot').textContent='Next player / unsold';$('turnHint').textContent='Lot closed. Continue to the next player when ready.'};
 $('nextLot').onclick=()=>{if(state){if(state.current&&!state.sold.some(x=>x.player.id===state.current.id)&&state.leader>=0)sell();state.idx++;nextPlayer()}};
 $('prevLot').onclick=()=>{if(state&&state.idx>0){state.idx-=2;nextPlayer()}};
-function finish(){if(!location.pathname.includes('/results/')){saveAuctionSession();location.href='../results/';return;}try{const mine=state.teams[0];if(!state.historyId)state.historyId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);saveAuctionSession();if(window.AQCricketHistory&&mine)AQCricketHistory.save({id:'local-'+state.historyId,completedAt:Date.now(),mode:'Solo / local',format:state.format||'T20I',teamName:mine.name,roomName:'Solo auction',squad:mine.squad||[],spent:mine.spent||0,remaining:(mine.purse||0)-(mine.spent||0),teams:state.teams.map(t=>({name:t.name,remaining:(t.purse||0)-(t.spent||0),spent:t.spent||0,squad:t.squad||[]}))}).catch(console.error)}catch(e){console.warn('Local history save failed',e)}$('auction').classList.add('hidden');$('results').classList.remove('hidden');$('resultsBody').innerHTML=state.teams.map(t=>{let bowl=t.squad.filter(p=>p.role==='Bowler').length,wk=t.squad.filter(p=>p.role==='Wicketkeeper').length,bat=t.squad.filter(p=>p.role==='Batter').length,all=t.squad.filter(p=>p.role==='All-rounder').length,ok=bowl>=3&&wk>=1&&bat+all>=3&&t.squad.length>=11;return '<div class="panel"><div class="teamrow"><strong>'+t.name+'</strong><span>'+t.squad.length+' players · spent '+money(t.spent)+' · left '+money(t.purse-t.spent)+'</span></div><p class="hint">'+(ok?'✓ Squad balance satisfied':'⚠ Squad incomplete: need 3 bowlers, 1 wicketkeeper, 3 batters/all-rounders and 11 players')+' · '+bowl+' bowlers · '+wk+' WK · '+bat+' batters · '+all+' all-rounders</p>'+(t.squad.length?t.squad.map(p=>'<div class="teamrow"><span>'+p.name+' <small class="hint">('+p.country+' · '+p.role+' · '+p.category+')</small></span><strong>'+money(p.price)+'</strong></div>').join(''):'<p class="hint">No players bought.</p>')+'</div>'}).join('');$('results').scrollIntoView({behavior:'smooth'})}
+function finish(){if(!location.pathname.includes('/results/')){saveAuctionSession();location.href='../results/';return;}try{const mine=state.teams[0];if(!state.historyId)state.historyId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);saveAuctionSession();if(window.AQCricketHistory&&mine)AQCricketHistory.save({id:'local-'+state.historyId,completedAt:Date.now(),mode:'Solo / local',format:state.format||'T20I',teamName:mine.name,roomName:'Solo auction',squad:mine.squad||[],spent:mine.spent||0,remaining:(mine.purse||0)-(mine.spent||0),teams:state.teams.map(t=>({name:t.name,remaining:(t.purse||0)-(t.spent||0),spent:t.spent||0,squad:t.squad||[]}))}).catch(console.error)}catch(e){console.warn('Local history save failed',e)}$('auction').classList.add('hidden');$('results').classList.remove('hidden');$('resultsBody').innerHTML=state.teams.map(t=>{let bowl=t.squad.filter(p=>p.role==='Bowler').length,wk=t.squad.filter(p=>p.role==='Wicketkeeper').length,bat=t.squad.filter(p=>p.role==='Batter').length,all=t.squad.filter(p=>p.role==='All-rounder').length,ok=bowl>=3&&wk>=1&&bat+all>=3&&t.squad.length>=11;return '<div class="panel"><div class="teamrow"><strong>'+t.name+'</strong><span>'+t.squad.length+' players · spent '+money(t.spent)+' · left '+money(t.purse-t.spent)+'</span></div><p class="hint">'+(ok?'✓ Squad balance satisfied':'⚠ Squad incomplete: need 3 bowlers, 1 wicketkeeper, 3 batters/all-rounders and 11 players')+' · '+bowl+' bowlers · '+wk+' WK · '+bat+' batters · '+all+' all-rounders</p>'+(t.squad.length?t.squad.map(p=>'<div class="teamrow"><span>'+p.name+' <small class="hint">('+p.country+' · '+p.role+' · '+p.category+')</small></span><strong>'+money(p.price)+'</strong></div>').join(''):'<p class="hint">No players bought.</p>')+'</div>'}).join('');$('results').scrollIntoView({behavior:'smooth'});loadCareerLeaderboard().catch(err=>{const box=document.createElement('p');box.className='notice';box.textContent='Career points could not be loaded from the shared database: '+(err.message||'Unknown error')+'. No scores have been guessed.';$('resultsBody').appendChild(box)})}
+async function loadCareerLeaderboard(){
+  if(!window.AQCricketScoring)throw new Error('Scoring engine did not load');
+  const db=await ensureGuest();
+  const fmt=state.format||'T20I';
+  const {data,error}=await db.from('cricket_player_career_submissions')
+    .select('player_key,player_name,country,format,stats,created_at')
+    .eq('format',fmt).eq('verification_status','verified').order('created_at',{ascending:false});
+  if(error)throw error;
+  const records=new Map();
+  (data||[]).forEach(row=>{if(!records.has(row.player_key))records.set(row.player_key,row)});
+  const ranked=state.teams.map(team=>{
+    let known=0,points=0,missing=[];
+    (team.squad||[]).forEach(player=>{
+      const key=AQCricketScoring.playerKey(player.name,player.country),row=records.get(key);
+      const score=row?AQCricketScoring.calculateCareer(row.stats,fmt):null;
+      if(score){known++;points+=score.points}else missing.push(player.name);
+    });
+    return {name:team.name,points,known,total:(team.squad||[]).length,missing,complete:missing.length===0};
+  }).sort((a,b)=>b.points-a.points);
+  const panel=document.createElement('section');panel.className='panel';
+  const heading=document.createElement('h3');heading.textContent='Career-points leaderboard · '+fmt;panel.appendChild(heading);
+  const note=document.createElement('p');note.className='hint';note.textContent='Scores use the latest verified shared career submission for each player. Remaining purse = 0 points. Missing player records are not treated as zero; ranks are provisional until every squad player has verified data.';panel.appendChild(note);
+  ranked.forEach((team,index)=>{
+    const row=document.createElement('div');row.className='teamrow';
+    const left=document.createElement('strong');left.textContent=(index+1)+'. '+team.name;
+    const right=document.createElement('strong');right.textContent=team.points.toLocaleString()+' pts';
+    row.append(left,right);panel.appendChild(row);
+    const detail=document.createElement('p');detail.className='hint';
+    detail.textContent=team.known+'/'+team.total+' players scored'+(team.missing.length?' · Missing verified stats: '+team.missing.join(', '):' · Complete');
+    panel.appendChild(detail);
+  });
+  $('resultsBody').appendChild(panel);
+}
 $('startAuction').onclick=start;$('restartSetup').onclick=()=>{location.href='../setup/'};
 const saved=sessionStorage.getItem('aqveroCricketAuctionState');if(saved){try{state=JSON.parse(saved);$('matchFormat').value=state.format||'T20I';state.passed=new Set(state.passed||[]);$('auction').classList.remove('hidden');$('results').classList.add('hidden');renderTeams();finish()}catch(e){$('auction').classList.add('hidden');alert('Your saved auction session could not be restored. Please start a new auction.')}}else{$('auction').classList.add('hidden');alert('No active auction found. Return to setup and start a new auction.');}
 })();
