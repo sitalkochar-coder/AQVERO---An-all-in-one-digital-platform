@@ -26,6 +26,8 @@
     }
     if(has("dotBalls")&&r.dotDivisor)points+=Math.floor(n(s.dotBalls)/r.dotDivisor);
     if(has("maidens"))points+=n(s.maidens)*r.maiden;
+    if(has("economyPoints"))points+=n(s.economyPoints);
+    if(has("strikeRatePoints"))points+=n(s.strikeRatePoints);
     if(r.threeCatch&&has("threeCatchMatches"))points+=n(s.threeCatchMatches)*4;
     return {points,breakdown,fieldsProvided:supplied.length,fieldsExpected:required.length,complete:supplied.length===required.length};
   }
