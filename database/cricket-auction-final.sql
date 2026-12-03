@@ -128,11 +128,13 @@ declare
   player_limit integer;
   team_limit integer;
   picked_count integer;
+  lots_value jsonb;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select * into r from public.cricket_auction_rooms where id=p_room_id for update;
   if not found or r.host_id<>auth.uid() then raise exception 'Only the host can start this auction'; end if;
   if r.status<>'lobby' then raise exception 'Auction has already started'; end if;
+  lots_value:=p_lots;
   cfg:=coalesce(r.settings,'{}'::jsonb);
   purse_value:=coalesce(nullif(cfg->>'purse','')::numeric,1000000000);
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
@@ -148,9 +150,9 @@ begin
   if selection_mode='group' then
     select count(*) into picked_count from public.cricket_auction_player_picks where room_id=p_room_id;
     if picked_count<2 or picked_count>player_limit then raise exception 'The lobby must select between 2 and % players before the host can start (currently %)',player_limit,picked_count; end if;
-    select jsonb_agg(player_data order by random()) into p_lots from public.cricket_auction_player_picks where room_id=p_room_id;
+    select jsonb_agg(player_data order by random()) into lots_value from public.cricket_auction_player_picks where room_id=p_room_id;
   end if;
-  if jsonb_typeof(p_lots)<>'array' or jsonb_array_length(p_lots)<2 or jsonb_array_length(p_lots)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
+  if jsonb_typeof(lots_value)<>'array' or jsonb_array_length(lots_value)<2 or jsonb_array_length(lots_value)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<2 then raise exception 'At least two teams must join before starting'; end if;
@@ -166,7 +168,7 @@ begin
   from public.cricket_auction_members m where m.room_id=p_room_id;
 
   initial_state:=jsonb_build_object(
-    'status','auction','host_id',auth.uid(),'round',1,'lots',p_lots,'index',0,
+    'status','auction','host_id',auth.uid(),'round',1,'lots',lots_value,'index',0,
     'current_bid',0,'leader_user_id',null,'bid_count',0,'passed_user_ids','[]'::jsonb,
     'unsold_lots','[]'::jsonb,
     'deadline_at',(now()+make_interval(secs=>seconds_value))::text,
@@ -189,7 +191,7 @@ begin
 
   update public.cricket_auction_rooms set status='auction',updated_at=now() where id=p_room_id;
   insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
-  values(p_room_id,auth.uid(),'start',jsonb_build_object('lots',jsonb_array_length(p_lots),'format',cfg->>'format'));
+  values(p_room_id,auth.uid(),'start',jsonb_build_object('lots',jsonb_array_length(lots_value),'format',cfg->>'format'));
   return initial_state;
 end;
 $$;
