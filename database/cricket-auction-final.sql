@@ -178,11 +178,12 @@ begin
 
   select jsonb_agg(
     jsonb_build_object(
-      'user_id',m.user_id,'name',m.team_name,'remaining',purse_value,
-      'squad','[]'::jsonb,'fines',0,'spent',0
-    ) order by m.joined_at
+      'user_id',m.user_id,'name',m.team_name,
+      'emoji',(array['🦁','🐯','🐼','🦊','🐸','🐵','🐧','🐨','🐺','🦄'])[((m.team_no-1)%10)+1],
+      'remaining',purse_value,'squad','[]'::jsonb,'fines',0,'spent',0
+    ) order by m.team_no
   ) into team_rows
-  from public.cricket_auction_members m where m.room_id=p_room_id;
+  from (select cm.*,row_number() over(order by cm.joined_at,cm.user_id) as team_no from public.cricket_auction_members cm where cm.room_id=p_room_id) m;
 
   initial_state:=jsonb_build_object(
     'status','auction','host_id',auth.uid(),'round',1,'lots',lots_value,'index',0,
@@ -239,6 +240,7 @@ begin
   if passed @> jsonb_build_array(auth.uid()::text) then raise exception 'You have passed on this player'; end if;
 
   t:=teams->team_index;
+  if s->>'leader_user_id'=auth.uid()::text then raise exception 'You are currently leading. You can bid again after another team outbids you'; end if;
   idx:=(s->>'index')::integer;
   lot:=s->'lots'->idx;
   if lot is null then raise exception 'No active player'; end if;
@@ -280,7 +282,7 @@ begin
   s:=jsonb_set(s,'{bid_count}',to_jsonb(bid_count+1),true);
   s:=jsonb_set(s,'{deadline_at}',to_jsonb((now()+make_interval(secs=>seconds_value))::text),true);
   history_value:=coalesce(s->'bid_history','[]'::jsonb)||jsonb_build_array(
-    jsonb_build_object('user_id',auth.uid(),'team',t->>'name','amount',bid_value,'fine',fine_value,'at',now())
+    jsonb_build_object('user_id',auth.uid(),'team',t->>'name','emoji',coalesce(t->>'emoji','🏏'),'amount',bid_value,'fine',fine_value,'at',now())
   );
   s:=jsonb_set(s,'{bid_history}',history_value,true);
 
@@ -332,8 +334,8 @@ begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
   if s is null or s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
-  if not exists(select 1 from public.cricket_auction_rooms where id=p_room_id and host_id=auth.uid()) then
-    raise exception 'Only the room host can close the lot';
+  if not exists(select 1 from jsonb_array_elements(coalesce(s->'teams','[]'::jsonb)) as x(team) where x.team->>'user_id'=auth.uid()::text) then
+    raise exception 'Only auction participants can advance the lot';
   end if;
   if nullif(s->>'deadline_at','') is not null and now()<(s->>'deadline_at')::timestamptz then
     raise exception 'Bidding timer has not expired';
@@ -403,6 +405,31 @@ begin
 end;
 $$;
 
+create or replace function public.aqvero_cricket_end_shared_auction(p_room_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $
+declare s jsonb;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select state into s from public.cricket_auction_state where room_id=p_room_id for update;
+  if s is null or s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
+  if not exists(select 1 from public.cricket_auction_rooms where id=p_room_id and host_id=auth.uid()) then
+    raise exception 'Only the host can close the auction';
+  end if;
+  s:=jsonb_set(s,'{status}','"finished"'::jsonb,true);
+  s:=jsonb_set(s,'{deadline_at}','null'::jsonb,true);
+  s:=jsonb_set(s,'{ended_early}','true'::jsonb,true);
+  update public.cricket_auction_state set state=s,version=version+1,updated_at=now() where room_id=p_room_id;
+  update public.cricket_auction_rooms set status='finished',updated_at=now() where id=p_room_id;
+  insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
+  values(p_room_id,auth.uid(),'settings',jsonb_build_object('completed',true,'ended_early',true,'rounds',coalesce((s->>'round')::integer,1)));
+  return s;
+end;
+$;
+
 revoke all on function public.aqvero_cricket_pick_player(uuid,integer,jsonb) from public,anon;
 revoke all on function public.aqvero_cricket_unpick_player(uuid,integer) from public,anon;
 grant execute on function public.aqvero_cricket_pick_player(uuid,integer,jsonb) to authenticated;
@@ -411,10 +438,12 @@ revoke all on function public.aqvero_cricket_start_shared_auction(uuid,jsonb) fr
 revoke all on function public.aqvero_cricket_shared_bid(uuid,numeric) from public,anon;
 revoke all on function public.aqvero_cricket_shared_pass(uuid) from public,anon;
 revoke all on function public.aqvero_cricket_close_lot(uuid) from public,anon;
+revoke all on function public.aqvero_cricket_end_shared_auction(uuid) from public,anon;
 grant execute on function public.aqvero_cricket_start_shared_auction(uuid,jsonb) to authenticated;
 grant execute on function public.aqvero_cricket_shared_bid(uuid,numeric) to authenticated;
 grant execute on function public.aqvero_cricket_shared_pass(uuid) to authenticated;
 grant execute on function public.aqvero_cricket_close_lot(uuid) to authenticated;
+grant execute on function public.aqvero_cricket_end_shared_auction(uuid) to authenticated;
 
 do $$
 begin
