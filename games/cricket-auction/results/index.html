@@ -58,9 +58,9 @@ async function loadCareerLeaderboard(){
   if(!window.AQCricketScoring)throw new Error('Scoring engine did not load');
   const db=await ensureGuest();
   const fmt=state.format||'T20I';
-  const {data,error}=await db.from('cricket_player_career_submissions')
-    .select('player_key,player_name,country,format,stats,created_at')
-    .eq('format',fmt).eq('verification_status','verified').order('created_at',{ascending:false});
+  const {data,error}=await db.from('cricket_player_stats_feed')
+    .select('player_key,player_name,country,format,stats,synced_at')
+    .eq('format',fmt).order('synced_at',{ascending:false});
   if(error)throw error;
   const records=new Map();
   (data||[]).forEach(row=>{if(!records.has(row.player_key))records.set(row.player_key,row)});
