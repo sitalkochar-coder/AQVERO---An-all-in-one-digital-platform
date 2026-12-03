@@ -68,7 +68,13 @@ begin
   if not found or r.status<>'lobby' then raise exception 'Player selection is closed'; end if;
   if not public.aqvero_cricket_is_member(p_room_id) then raise exception 'You are not in this room'; end if;
   if coalesce(r.settings->>'selection_mode','random')<>'group' then raise exception 'This room uses random player selection'; end if;
-  if p_player_id is null or p_player_data->>'name' is null then raise exception 'Invalid player'; end if;
+  if p_player_id is null or p_player_data->>'name' is null or coalesce(nullif(p_player_data->>'id','')::integer,0)<>p_player_id then raise exception 'Invalid player'; end if;
+  if coalesce(nullif(p_player_data->>'base_price','')::numeric,0) <>
+     case p_player_data->>'category'
+       when 'Marquee' then 20000000 when 'Legend' then 10000000 when 'Gold' then 10000000
+       when 'Silver' then 5000000 when 'Newbie' then 2000000 else -1 end then
+    raise exception 'Player category or fixed base price is invalid';
+  end if;
   lim:=coalesce(nullif(r.settings->>'player_limit','')::integer,100);
   select count(*) into n from public.cricket_auction_player_picks where room_id=p_room_id;
   if n>=lim and not exists(select 1 from public.cricket_auction_player_picks where room_id=p_room_id and player_id=p_player_id) then
@@ -154,6 +160,19 @@ begin
   end if;
   if lots_value is null or jsonb_typeof(lots_value)<>'array' then raise exception 'Player pool must be a JSON array'; end if;
   if jsonb_array_length(lots_value)<2 or jsonb_array_length(lots_value)>player_limit then raise exception 'Player pool must contain between 2 and % players',player_limit; end if;
+  if exists(
+    select 1 from jsonb_array_elements(lots_value) as p(value)
+    where coalesce(p.value->>'name','')=''
+       or coalesce(nullif(p.value->>'id','')::integer,0)<=0
+       or coalesce(nullif(p.value->>'base_price','')::numeric,0) <>
+          case p.value->>'category'
+            when 'Marquee' then 20000000 when 'Legend' then 10000000 when 'Gold' then 10000000
+            when 'Silver' then 5000000 when 'Newbie' then 2000000 else -1 end
+  ) then raise exception 'Player pool contains invalid player data or base prices'; end if;
+  if (select count(*) from jsonb_array_elements(lots_value)) <>
+     (select count(distinct value->>'id') from jsonb_array_elements(lots_value) as x(value)) then
+    raise exception 'A player cannot appear more than once in the auction pool';
+  end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<2 then raise exception 'At least two teams must join before starting'; end if;
