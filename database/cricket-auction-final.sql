@@ -24,8 +24,8 @@ drop policy if exists "cricket members read shared state" on public.cricket_auct
 create policy "cricket members read shared state" on public.cricket_auction_state
 for select to authenticated using (public.aqvero_cricket_is_member(room_id));
 
-revoke all on public.cricket_auction_state from anon, public;
-grant select on public.cricket_auction_state to authenticated;
+revoke all on table public.cricket_auction_state from anon, public;
+grant select on table public.cricket_auction_state to authenticated;
 
 create or replace function public.aqvero_cricket_start_shared_auction(p_room_id uuid,p_lots jsonb)
 returns jsonb
@@ -144,7 +144,7 @@ begin
     end if;
   end if;
 
-  reserve_slots:=greatest(0,(s->'settings'->>'squad_size')::integer-jsonb_array_length(coalesce(t->'squad','[]'::jsonb))-1);
+  reserve_slots:=greatest(0, (s->'settings'->>'squad_size')::integer - jsonb_array_length(coalesce(t->'squad','[]'::jsonb)) - 1);
   if (t->>'remaining')::numeric < bid_value+fine_value+(reserve_slots*2000000) then
     raise exception 'Bid blocked: keep ₹20L for every remaining squad slot, plus any late-bid fine';
   end if;
