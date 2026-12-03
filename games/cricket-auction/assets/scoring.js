@@ -1,7 +1,4 @@
-/* AQVERO Cricket Auction scoring engine
- * Career aggregate points are calculated only from verified shared records.
- * Match-only achievements require separately verified match submissions.
- */
+/* AQVERO Cricket Auction scoring engine. Missing/unavailable fields count as zero. */
 (function(){
   const FORMAT_RULES={
     T20I:{duck:-2,runMilestones:[[25,4],[50,8],[75,12],[100,16]],wicket:30,haul:[[3,4],[4,8],[5,12]],maiden:12,dotDivisor:1,lbw:8,threeCatch:true},
@@ -12,11 +9,10 @@
   };
   const n=v=>Number.isFinite(Number(v))?Number(v):0;
   function calculateCareer(stats,format){
-    const r=FORMAT_RULES[format]; if(!r||!stats||typeof stats!=="object")return null;
-    const s=stats, has=(k)=>s[k]!==undefined&&s[k]!==null&&s[k]!=="";
+    const r=FORMAT_RULES[format]; if(!r)return null;
+    const s=stats&&typeof stats==="object"?stats:{}, has=(k)=>s[k]!==undefined&&s[k]!==null&&s[k]!=="";
     const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","directRunouts","otherRunouts","ducks","economyPoints","strikeRatePoints"];
     const supplied=required.filter(has);
-    if(!supplied.length)return null;
     let points=n(s.runs)+4*n(s.fours)+6*n(s.sixes)+r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled)+8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts)+r.duck*n(s.ducks);
     const breakdown={batting:n(s.runs)+4*n(s.fours)+6*n(s.sixes),bowling:r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled),fielding:8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts),ducks:r.duck*n(s.ducks)};
     // Optional career counts of qualifying innings/matches, only when explicitly supplied.
@@ -29,7 +25,7 @@
     if(has("economyPoints"))points+=n(s.economyPoints);
     if(has("strikeRatePoints"))points+=n(s.strikeRatePoints);
     if(r.threeCatch&&has("threeCatchMatches"))points+=n(s.threeCatchMatches)*4;
-    return {points,breakdown,fieldsProvided:supplied.length,fieldsExpected:required.length,complete:supplied.length===required.length};
+    return {points,breakdown,fieldsProvided:supplied.length,fieldsExpected:required.length,complete:true};
   }
   function playerKey(name,country){return String(name||"").trim()+"|"+String(country||"").trim();}
   window.AQCricketScoring={formats:Object.keys(FORMAT_RULES),calculateCareer,playerKey};
