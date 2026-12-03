@@ -92,7 +92,7 @@ async function loadCareerLeaderboard(){
     const right=document.createElement('strong');right.textContent=team.points.toLocaleString()+' pts';
     row.append(left,right);panel.appendChild(row);
     const detail=document.createElement('p');detail.className='hint';
-    detail.textContent='Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.total+'/'+team.total+' players scored'';
+    detail.textContent='Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.total+'/'+team.total+' players scored';
     panel.appendChild(detail);
     team.players.forEach(player=>{
       const line=document.createElement('div');line.className='teamrow';
