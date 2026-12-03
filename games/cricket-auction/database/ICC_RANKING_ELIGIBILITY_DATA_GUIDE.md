@@ -50,6 +50,27 @@ The existing `cricket_player_match_submissions` table is the evidence source for
 
 The `player_key` must exactly match the catalogue identity: `Player Name|Country`. Use `T20I`, `ODI`, `Test`, `IPL`, or `IPL 2026` exactly as the format value.
 
+Example match appearance insert (replace with an actual scorecard reference; keep the row unverified until checked):
+
+```sql
+insert into public.cricket_player_match_submissions
+  (player_key, player_name, country, format, match_ref, match_date,
+   innings_and_bowling, fielding, source_url, verification_status)
+values
+  ('Example Player|Example Country', 'Example Player', 'Example Country',
+   'ODI', 'Replace with match ID or scorecard title', '2010-01-01',
+   '{}'::jsonb, '{}'::jsonb,
+   'https://example.com/replace-with-real-scorecard', 'unverified');
+```
+
+After reviewing the scorecard, approve that row:
+
+```sql
+update public.cricket_player_match_submissions
+set verification_status = 'verified', updated_at = now()
+where id = 'PASTE-MATCH-ROW-UUID';
+```
+
 ## Review and safety
 
 - Never infer ICC Top 100 history from fame, career quality, an award, or a current ranking alone.
