@@ -89,6 +89,7 @@ declare
   purse_value numeric;
   squad_limit integer;
   seconds_value integer;
+  increment_value numeric;
   selection_mode text;
   player_limit integer;
   picked_count integer;
@@ -101,9 +102,10 @@ begin
   purse_value:=coalesce(nullif(cfg->>'purse','')::numeric,1000000000);
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
   seconds_value:=coalesce(nullif(cfg->>'bid_seconds','')::integer,10);
+  increment_value:=coalesce(nullif(cfg->>'increment','')::numeric,2500000);
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
-  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 2 and 1000 or selection_mode not in ('random','group') then
+  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or increment_value not in (2500000,5000000,10000000) or player_limit not between 2 and 1000 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -137,8 +139,9 @@ begin
       'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
       'fine_enabled',coalesce((cfg->>'fine_enabled')::boolean,true),
       'format',coalesce(cfg->>'format','T20I'),
+      'bid_increment',increment_value,
       'player_limit',player_limit,'selection_mode',selection_mode,
-      'increments',jsonb_build_array(2500000,5000000,10000000),
+      'increments',jsonb_build_array(increment_value),
       'minimum_reserve_per_slot',2000000
     )
   );
@@ -188,13 +191,14 @@ begin
     raise exception 'Your squad is full';
   end if;
 
+  if nullif(s->>'deadline_at','') is not null and now()>=(s->>'deadline_at')::timestamptz then raise exception 'Bidding time has expired'; end if;
   bid_count:=coalesce((s->>'bid_count')::integer,0);
   base_value:=coalesce(nullif(lot->>'base_price','')::numeric,2000000);
   if bid_count=0 then
     if p_increment<>0 then raise exception 'The opening bid must be the fixed base price'; end if;
     bid_value:=base_value;
   else
-    if p_increment not in (2500000,5000000,10000000) then raise exception 'Choose ₹25L, ₹50L or ₹1Cr increment'; end if;
+    if p_increment<>(s->'settings'->>'bid_increment')::numeric then raise exception 'Use the room increment of %', (s->'settings'->>'bid_increment')::numeric; end if;
     bid_value:=(s->>'current_bid')::numeric+p_increment;
     deadline_value:=nullif(s->>'deadline_at','')::timestamptz;
     if coalesce((s->'settings'->>'fine_enabled')::boolean,true)
