@@ -25,7 +25,7 @@ def catalog_players():
 
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
-      directRunouts=0,otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
+      otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
       milestones={},hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None)
@@ -65,7 +65,7 @@ def parse_file(data,source_format,players,totals,seen):
         if bowler: match_seen.add(bowler)
         if batter:
           match_bat[batter]+=br; innings_bat[batter]+=br
-          if not illegal: match_balls[batter]+=1; innings_balls[batter]+=1
+          if "wides" not in ex: match_balls[batter]+=1; innings_balls[batter]+=1
         if bowler:
           b=match_bowl[bowler]; b["runs"]+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
           if not illegal: b["balls"]+=1; legal_in_over+=1
@@ -74,7 +74,7 @@ def parse_file(data,source_format,players,totals,seen):
         for w in d.get("wickets",[]):
           kind=w.get("kind",""); out=w.get("player_out","")
           if out: match_seen.add(out)
-          if kind not in ("run out","retired hurt","obstructing the field","retired out"):
+          if kind not in ("run out","retired hurt","obstructing the field","retired out","timed out"):
             match_bowl[bowler]["w"]+=1
             if kind in ("lbw","bowled"): match_bowl[bowler]["lbw"]+=1
           fielders=w.get("fielders",[])
