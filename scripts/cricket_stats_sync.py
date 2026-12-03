@@ -49,10 +49,11 @@ def parse_file(data,source_format,players,totals,seen):
     if source_format=="IPL 2026" and season!="2026": return
     registry=info.get("registry",{}).get("people",{})
     match_seen=set()
-    match_bat=defaultdict(int); match_balls=defaultdict(int)
+    match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_ducks=defaultdict(int)
     match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
     match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0})
     for innings in m.get("innings",[]):
+      innings_bat=defaultdict(int); innings_balls=defaultdict(int)
       for over in innings.get("overs",[]):
        over_bowler=None; legal_in_over=0; conceded_in_over=0
        for d in over.get("deliveries",[]):
@@ -62,8 +63,8 @@ def parse_file(data,source_format,players,totals,seen):
         if batter: match_seen.add(batter)
         if bowler: match_seen.add(bowler)
         if batter:
-          match_bat[batter]+=br
-          if not illegal: match_balls[batter]+=1
+          match_bat[batter]+=br; innings_bat[batter]+=br
+          if not illegal: match_balls[batter]+=1; innings_balls[batter]+=1
         if bowler:
           b=match_bowl[bowler]; b["runs"]+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
           if not illegal: b["balls"]+=1; legal_in_over+=1
@@ -71,21 +72,27 @@ def parse_file(data,source_format,players,totals,seen):
           if total==0: b["dots"]+=1
         for w in d.get("wickets",[]):
           kind=w.get("kind",""); out=w.get("player_out","")
+          if out: match_seen.add(out)
           if kind not in ("run out","retired hurt","obstructing the field","retired out"):
             match_bowl[bowler]["w"]+=1
             if kind in ("lbw","bowled"): match_bowl[bowler]["lbw"]+=1
           fielders=w.get("fielders",[])
           for f in fielders:
             fn=f.get("name","")
+            if fn: match_seen.add(fn)
             if kind=="caught": match_field[fn]["catches"]+=1
             elif kind=="stumped": match_field[fn]["stumpings"]+=1
             elif kind=="run out":
-              if f.get(" is_direct") or len(fielders)==1: match_field[fn]["directRunouts"]+=1
-              else: match_field[fn]["otherRunouts"]+=1
+              # Cricsheet does not consistently encode directness; do not guess.
+              match_field[fn]["otherRunouts"]+=1
        # End of over: count maiden for bowler only when all legal balls and no runs conceded.
        if legal_in_over>=6 and conceded_in_over==0 and over.get("deliveries"):
           last_bowler=over["deliveries"][-1].get("bowler")
           if last_bowler: match_bowl[last_bowler]["maidens"]+=1
+      for pname,iruns in innings_bat.items():
+        innings_runs[pname].append(iruns)
+        if iruns==0 and innings_balls[pname]>0 and any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[])):
+          innings_ducks[pname]+=1
     # Only scorecard participants are added. Map their names to the curated directory.
     for rawname in match_seen:
       key=norm(rawname)
@@ -97,18 +104,16 @@ def parse_file(data,source_format,players,totals,seen):
       if rawname in match_bat:
         runs=match_bat[rawname]; balls=match_balls[rawname]
         s["runs"]+=runs; s["ballsFaced"]+=balls
-        if runs==0 and balls>0:
-          # Duck-outs are counted only if dismissal evidence confirms a dismissal.
-          dismissed=any(w.get("player_out")==rawname for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]))
-          if dismissed: s["ducks"]+=1
+        s["ducks"]+=innings_ducks[rawname]
         for inn in m.get("innings",[]):
           for ov in inn.get("overs",[]):
             for d in ov.get("deliveries",[]):
               if d.get("batter")==rawname:
                 if d.get("runs",{}).get("batter")==4: s["fours"]+=1
                 if d.get("runs",{}).get("batter")==6: s["sixes"]+=1
-        for threshold in (25,30,50,75,90,100,140,150,200,250,300,400):
-          if runs>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
+        for innings_score in innings_runs[rawname]:
+          for threshold in (25,30,50,75,90,100,140,150,200,250,300,400):
+            if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
       if rawname in match_bowl:
         b=match_bowl[rawname]; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
