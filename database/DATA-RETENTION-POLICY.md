@@ -23,10 +23,10 @@ The generic personal cloud-data table in `aqvero-data-retention.sql` is a founda
 1. Create/open the AQVERO Supabase project.
 2. Run `aqvero-data-retention.sql` in SQL Editor.
 3. In Database → Extensions, enable `pg_cron`.
-4. Uncomment and run the two `cron.schedule` statements at the bottom of the SQL file.
+4. Rerun `aqvero-data-retention.sql`; it conditionally schedules the notice and purge jobs when `pg_cron` is available.
 5. The Account → Data & Privacy screen is now implemented in the site code. It lists the signed-in user's saved records and queued expiry notices, supports JSON export, and allows manual deletion. It becomes available after the Supabase schema is installed and account sign-in is configured.
 6. Test with a temporary test record whose expiry is set to a short interval in a non-production test project. Confirm the notice appears and the export works before confirming purge.
-7. Deploy and verify the account UI and export flow, then enable the scheduled notice and purge jobs in production. The purge function includes a 30-day post-expiry grace period. Do not uncomment the cron jobs before this testing.
+7. Deploy and verify the account UI and export flow before allowing the scheduled purge job to run in production. The purge function includes a 30-day post-expiry grace period. If the schema is already installed, review existing cron jobs before rerunning the SQL.
 
 ## Important implementation notes
 
@@ -35,4 +35,4 @@ The generic personal cloud-data table in `aqvero-data-retention.sql` is a founda
 - The notice queue is in-app only; this SQL does not send email or push notifications.
 - The purge function deletes only records for which a notice was queued and whose expiry date passed at least 30 days earlier. Queuing is not proof the user saw a notice, so the extra 30-day post-expiry grace period is intentional; the Account screen must display pending notices prominently and support export.
 - Database backups and provider-level retention are separate from this user-data expiry policy. Explain that exports are the user's responsibility once downloaded.
-- Do not enable the cron purge jobs until the account export/notice interface is implemented and tested.
+- Do not enable the cron purge job in production until the account export/notice interface is implemented and tested. If `pg_cron` is enabled, rerunning the SQL schedules both jobs; disable or unschedule the purge job until testing is complete.
