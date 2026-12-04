@@ -42,7 +42,7 @@ def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
-      milestones={},hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
+      milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None)
 
 def download_zip(name):
@@ -131,6 +131,11 @@ def parse_file(data,source_format,players,totals,seen):
                 if d.get("runs",{}).get("batter")==4: s["fours"]+=1
                 if d.get("runs",{}).get("batter")==6: s["sixes"]+=1
         for innings_score in innings_runs[rawname]:
+          if 50 <= innings_score < 100: s["fifties"]+=1
+          elif 100 <= innings_score < 200: s["hundreds"]+=1
+          elif 200 <= innings_score < 300: s["doubleCenturies"]+=1
+          elif 300 <= innings_score < 400: s["tripleCenturies"]+=1
+          elif innings_score >= 400: s["quadrupleCenturies"]+=1
           for threshold in (25,30,50,75,90,100,140,150,200,250,300,400):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
