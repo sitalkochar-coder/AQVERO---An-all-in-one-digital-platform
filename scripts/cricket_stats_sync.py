@@ -237,7 +237,7 @@ def empty():
       otherRunouts=0,unclassifiedRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,battingInnings=0,bowlingInnings=0,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
-      directRunouts=None)
+      directRunouts=None,iplTeam=None,iplTeamDate='',iplTeams={})
 
 def download_zip(name):
     url=ROOT+name+"_json.zip"
@@ -271,10 +271,14 @@ def parse_file(data,source_format,players,totals,seen):
     if source_format=="IPL 2026" and season!="2026": return
     registry=info.get("registry",{}).get("people",{})
     match_seen=set()
+    match_team_appearances=defaultdict(set)
+    match_date=str((info.get('dates') or [''])[0])
     match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_balls_faced=defaultdict(list); innings_ducks=defaultdict(int)
     match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
     match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0,"unclassifiedRunouts":0})
     for innings in m.get("innings",[]):
+      batting_team=str(innings.get('team',''))
+      opposition=next((str(t) for t in info.get('teams',[]) if str(t)!=batting_team),'')
       innings_bat=defaultdict(int); innings_balls=defaultdict(int)
       for over in innings.get("overs",[]):
        over_bowler=None; legal_in_over=0; conceded_in_over=0
@@ -282,8 +286,12 @@ def parse_file(data,source_format,players,totals,seen):
         batter=d.get("batter",""); bowler=d.get("bowler","")
         br=d.get("runs",{}).get("batter",0); total=d.get("runs",{}).get("total",0)
         ex=d.get("extras",{}); illegal=("wides" in ex or "noballs" in ex)
-        if batter: match_seen.add(batter)
-        if bowler: match_seen.add(bowler)
+        if batter:
+          match_seen.add(batter)
+          if batting_team: match_team_appearances[batter].add(batting_team)
+        if bowler:
+          match_seen.add(bowler)
+          if opposition: match_team_appearances[bowler].add(opposition)
         if batter:
           match_bat[batter]+=br; innings_bat[batter]+=br
           if "wides" not in ex: match_balls[batter]+=1; innings_balls[batter]+=1
@@ -301,7 +309,9 @@ def parse_file(data,source_format,players,totals,seen):
           fielders=w.get("fielders",[])
           for f in fielders:
             fn=f.get("name","")
-            if fn: match_seen.add(fn)
+            if fn:
+              match_seen.add(fn)
+              if opposition: match_team_appearances[fn].add(opposition)
             if kind=="caught": match_field[fn]["catches"]+=1
             elif kind=="stumped": match_field[fn]["stumpings"]+=1
             elif kind=="run out":
@@ -326,6 +336,11 @@ def parse_file(data,source_format,players,totals,seen):
       pk=name+"|"+country
       if pk not in totals[source_format]: totals[source_format][pk]=empty()
       s=totals[source_format][pk]
+      if source_format.startswith('IPL'):
+        for team in match_team_appearances[rawname]: s['iplTeams'][team]=s['iplTeams'].get(team,0)+1
+        if match_date and match_date>=s['iplTeamDate'] and match_team_appearances[rawname]:
+          s['iplTeam']=sorted(match_team_appearances[rawname])[0]
+          s['iplTeamDate']=match_date
       if rawname in match_bat:
         runs=match_bat[rawname]; balls=match_balls[rawname]
         s["runs"]+=runs; s["ballsFaced"]+=balls; s["battingInnings"]+=len(innings_runs[rawname])
@@ -411,7 +426,7 @@ def main():
             bracket=6 if economy<2.5 else 4 if economy<3.5 else 2 if economy<=4.5 else 0 if economy<7 else -2 if economy<=8 else -4 if economy<=9 else -6
             economy_points=bracket*s["bowlingInnings"]
         s["economyPoints"]=economy_points
-        stats={k:v for k,v in s.items() if k not in ("matches","ballsFaced","ballsBowled","runsConceded","batDismissals")}
+        stats={k:v for k,v in s.items() if k not in ("matches","ballsFaced","ballsBowled","runsConceded","batDismissals","iplTeamDate")}
         stats["battingAverage"]=round(s["runs"]/s["batDismissals"],2) if s["batDismissals"] else None
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
         stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
