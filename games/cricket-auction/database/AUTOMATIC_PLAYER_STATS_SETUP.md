@@ -7,10 +7,13 @@
 - GitHub Actions runs daily at 03:17 UTC and can also be started manually.
 
 ## One-time setup (required)
-1. Run `20261203_automatic_player_stats_feed.sql` in the Supabase SQL editor.
-2. In GitHub, open Settings → Secrets and variables → Actions → New repository secret.
-3. Add `SUPABASE_URL` (the project URL) and `SUPABASE_SERVICE_ROLE_KEY` (Supabase Project Settings → API keys → service_role). **Never put the service-role key in website JavaScript or commit it to the repository.**
-4. Open Actions → Refresh cricket player statistics → Run workflow.
+1. Run **only** the consolidated `database/cricket-auction-final.sql` file from the repository root in the Supabase SQL Editor. It includes the room schema, auction RPCs and `cricket_player_stats_feed` table.
+2. In Supabase Authentication → Providers, make sure Anonymous Sign-ins are enabled.
+3. In GitHub, open Settings → Secrets and variables → Actions → New repository secret.
+4. Add `SUPABASE_URL` (the project URL) and `SUPABASE_SERVICE_ROLE_KEY` (Supabase Project Settings → API keys → service_role). **Never put the service-role key in website JavaScript or commit it to the repository.**
+5. Open Actions → Refresh cricket player statistics → Run workflow.
+
+Do not run the older room-only SQL fragment, `20261203_automatic_player_stats_feed.sql`, or the user-submission migration separately; those are superseded or optional legacy files.
 
 Supabase SQL editor: https://supabase.com/dashboard/project/dvmrettfocxtmxhtadcb/sql
 GitHub Actions: https://github.com/sitalkochar-coder/AQVERO---An-all-in-one-digital-platform/actions
