@@ -85,10 +85,10 @@ function renderPicked(){const byId=new Map(members.map(m=>[m.user_id,m.team_name
 let tierStatsCache=null;
 async function refreshEligiblePool(format){
  if(tierStatsCache===null){
-  try{const {data,error}=await db.from('cricket_player_stats_feed').select('player_key,format,stats,matches').in('format',['Test','ODI','T20I']);if(error)throw error;tierStatsCache=data||[]}catch(e){tierStatsCache=[]}
+  try{const {data,error}=await db.from('cricket_player_stats_feed').select('player_key,format,stats,matches').in('format',['Test','ODI','T20I','IPL','IPL 2026']);if(error)throw error;tierStatsCache=data||[]}catch(e){tierStatsCache=[]}
  }
  const totals=new Map();
- tierStatsCache.forEach(row=>{const key=String(row.player_key||'');if(!key)return;const x=totals.get(key)||{runs:0,wickets:0,formats:[]};x.runs+=Number(row.stats?.runs)||0;x.wickets+=Number(row.stats?.wickets)||0;if(Number(row.matches)>0&&!x.formats.includes(row.format))x.formats.push(row.format);totals.set(key,x)});
+ tierStatsCache.forEach(row=>{const key=String(row.player_key||'');if(!key)return;const x=totals.get(key)||{runs:0,wickets:0,formats:[],iplTeamsByFormat:{}};if(['Test','ODI','T20I'].includes(row.format)){x.runs+=Number(row.stats?.runs)||0;x.wickets+=Number(row.stats?.wickets)||0;if(Number(row.matches)>0&&!x.formats.includes(row.format))x.formats.push(row.format)}if(row.format.startsWith('IPL')&&row.stats?.iplTeam)x.iplTeamsByFormat[row.format]=row.stats.iplTeam;totals.set(key,x)});
  const lots=(window.AQVERO_ALL_CRICKET_LOTS||[]).map(p=>{const key=String(p.name||'').trim()+'|'+String(p.country||'').trim(),t=totals.get(key)||{runs:0,wickets:0,formats:[]};const enriched={...p,international_runs:t.runs,international_wickets:t.wickets,international_formats:t.formats};const category=window.AQVERO_GET_PLAYER_TIER?window.AQVERO_GET_PLAYER_TIER(enriched):(p.category||'Emerging');const base_price=category==='GOAT'?100000000:category==='Marquee'?50000000:['Pro','Platinum'].includes(category)?20000000:category==='Gold'?10000000:category==='Silver'?5000000:2000000;return {...enriched,category,base_price}});
  window.AQVERO_CRICKET_LOTS=lots;
 }
