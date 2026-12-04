@@ -23,6 +23,19 @@ def catalog_players():
         result.setdefault(norm(name),(name,country,role))
     return result
 
+# Explicit Cricsheet scorecard aliases. Keys are normalized by norm(), and
+# values point to the canonical AQVERO directory name. Keep this conservative:
+# never guess a player from an ambiguous surname/initial.
+PLAYER_ALIASES = {
+    "vkohli": "viratkohli",
+    "viratkohli": "viratkohli",
+}
+
+def resolve_catalog_player(raw_name, players):
+    key=norm(raw_name)
+    canonical=PLAYER_ALIASES.get(key,key)
+    return players.get(canonical)
+
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
@@ -97,9 +110,9 @@ def parse_file(data,source_format,players,totals,seen):
           innings_ducks[pname]+=1
     # Only scorecard participants are added. Map their names to the curated directory.
     for rawname in match_seen:
-      key=norm(rawname)
-      if key not in players: continue
-      name,country,role=players[key]
+      matched=resolve_catalog_player(rawname,players)
+      if not matched: continue
+      name,country,role=matched
       pk=name+"|"+country
       if pk not in totals[source_format]: totals[source_format][pk]=empty()
       s=totals[source_format][pk]
