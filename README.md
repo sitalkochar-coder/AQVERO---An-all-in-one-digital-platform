@@ -27,12 +27,18 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 - Uses pdf-lib from a CDN. Re-saving is not true image compression and is not guaranteed to reduce file size. PDF-to-image conversion and OCR are not implemented yet.
 
 ### Finance & Tax
-- `tools/finance-master/index.html` — Finance Calculator Master: GST arithmetic, EMI, compound interest, percentage, discount and tip/bill split calculators.
+- `tools/finance-master/index.html` — Finance Calculator Master: GST, EMI, compound interest, percentage, discount, tip/bill split, SIP, SWP, FD/RD, PPF, NPS, CAGR, inflation, retirement and goal-planning calculators.
 - Legacy GST, EMI, compound-interest, percentage, discount and tip calculator routes redirect to the relevant tab in Finance Master.
 - `tools/tax-calculator/index.html` — separate individual income-tax prototype; estimates only, not a complete/current tax engine or for filing/payment decisions. See `tools/tax-calculator/ENGINE-ROADMAP.md`.
 - `tools/crypto-profitability/index.html` — estimates mining profitability from user-entered assumptions; it does not mine cryptocurrency.
 
-### Privacy & Security
+### Games
+
+- **AQVERO Games** — Word Guess, Tic-Tac-Toe, Connect Four, Memory Match, 2048, Snake, Math Sprint, Quiz and Reaction Test. Word Guess includes six-attempt feedback and on-screen/physical keyboard input; Tic-Tac-Toe uses minimax and Connect Four uses tactical win/block logic.
+- **Cricket Auction** — Solo vs computer and shared public/private rooms, tiered pricing, room-wise end-of-auction leaderboards and local history.
+- The consolidated Supabase setup is `database/cricket-auction-complete.sql`; career-statistics sync is handled by `scripts/cricket_stats_sync.py`.
+
+## Privacy & Security
 - `tools/before-you-share/index.html` — manual screenshot redaction with solid masks; automatic sensitive-data detection is not implemented.
 
 ### QR & Barcode
