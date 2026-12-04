@@ -64,7 +64,7 @@ const n=4,purse=Number($('purse').value)||1000000000,max=Number($('squadSize').v
 const tieredPlayers=await enrichCareerTiers(players);let pool=tieredPlayers.map(p=>{const tier=category(p);return {...p,category:tier,skills:skills(p),base:basePrice(tier)}});
 pool.sort(()=>Math.random()-.5);
 const limit=Math.min(playerLimit(),pool.length);pool=pool.slice(0,limit);
-if(pool.length<n*max){alert('Not enough players to fill all four squads. Increase the player-pool limit or include retired players. Available: '+pool.length+'. Required: '+(n*max)+'.');return}
+if(pool.length<n*max){alert('Not enough players to fill all four squads. Increase the player-pool limit or reduce the squad size. Available: '+pool.length+'. Required: '+(n*max)+'.');return}
 state={teams:Array.from({length:n},(_,i)=>({name:i===0?($('roomName').value||'My Franchise'):'Franchise '+(i+1),purse,spent:0,squad:[]})),pool,idx:0,current:null,bid:0,leader:-1,mode:'cpu',format:chosenFormat,passed:new Set(),sold:[],max,playerLimit:limit};
 sessionStorage.setItem('aqveroCricketAuctionState',JSON.stringify({...state,passed:[]}));location.href='../auction/';
 }catch(e){alert('Could not prepare the auction: '+(e.message||'Unknown error'))}finally{button.disabled=false;button.textContent='Start auction'}}
