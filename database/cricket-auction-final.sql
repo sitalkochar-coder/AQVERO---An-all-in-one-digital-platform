@@ -492,7 +492,8 @@ begin
     'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
     'player_limit',player_limit,'selection_mode',selection_mode,'format',format_value,
     'visibility',visibility_value,
-    'fine_enabled',coalesce((p_settings->>'fine_enabled')::boolean,(r.settings->>'fine_enabled')::boolean,true)
+    'fine_enabled',coalesce((p_settings->>'fine_enabled')::boolean,(r.settings->>'fine_enabled')::boolean,true),
+    'auto_start',coalesce((p_settings->>'auto_start')::boolean,(r.settings->>'auto_start')::boolean,true)
   );
   update public.cricket_auction_rooms set settings=v,updated_at=now() where id=p_room_id;
   insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
