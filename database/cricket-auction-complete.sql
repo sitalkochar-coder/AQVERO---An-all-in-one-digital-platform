@@ -393,6 +393,9 @@ begin
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
   if s is null then raise exception 'Auction has not started'; end if;
   if s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
+  if nullif(s->>'starts_at','') is not null and now()<(s->>'starts_at')::timestamptz then
+    raise exception 'The 5-second auction countdown is still running';
+  end if;
 
   teams:=s->'teams';
   for i in 0..jsonb_array_length(teams)-1 loop
