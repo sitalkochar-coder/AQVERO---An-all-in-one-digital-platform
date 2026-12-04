@@ -13,8 +13,8 @@
     const s=stats&&typeof stats==="object"?stats:{}, has=(k)=>s[k]!==undefined&&s[k]!==null&&s[k]!=="";
     const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","otherRunouts","ducks","economyPoints","strikeRatePoints"];
     const supplied=required.filter(has);
-    let points=n(s.runs)+r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled)+8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts)+r.duck*n(s.ducks);
-    const breakdown={batting:n(s.runs),bowling:r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled),fielding:8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts),ducks:r.duck*n(s.ducks)};
+    let points=n(s.runs)+4*n(s.fours)+6*n(s.sixes)+r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled)+8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts)+r.duck*n(s.ducks);
+    const breakdown={batting:n(s.runs)+4*n(s.fours)+6*n(s.sixes),bowling:r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled),fielding:8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts),ducks:r.duck*n(s.ducks)};
     // Optional career counts of qualifying innings/matches, only when explicitly supplied.
     if(s.milestones&&typeof s.milestones==="object")for(const [threshold,bonus] of r.runMilestones)points+=n(s.milestones[String(threshold)])*bonus;
     if(s.hauls&&typeof s.hauls==="object"){
