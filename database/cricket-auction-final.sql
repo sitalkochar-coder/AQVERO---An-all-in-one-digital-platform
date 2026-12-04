@@ -288,7 +288,7 @@ begin
   select jsonb_agg(
     jsonb_build_object(
       'user_id',m.user_id,'name',m.team_name,
-      'emoji',(array['🦁','🐯','🐼','🦊','🐸','🐵','🐧','🐨','🐺','🦄'])[((m.team_no-1)%10)+1],
+      'emoji',(array['🦁','🐯','🐼','🦊','🐸','🐵','🐧','🐨','🐺','🦄','🦅','🦉','🐻','🐰','🐬','🐳','🦈','🐉','🦌','🐱'])[((m.team_no-1)%20)+1],
       'remaining',purse_value,'squad','[]'::jsonb,'fines',0,'spent',0
     ) order by m.team_no
   ) into team_rows
