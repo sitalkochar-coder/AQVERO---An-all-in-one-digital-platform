@@ -70,8 +70,8 @@ begin
   if p_player_id is null or p_player_data->>'name' is null or coalesce(nullif(p_player_data->>'id','')::integer,0)<>p_player_id then raise exception 'Invalid player'; end if;
   if coalesce(nullif(p_player_data->>'base_price','')::numeric,0) <>
      (case p_player_data->>'category'
-       when 'Marquee' then 20000000 when 'Legend' then 10000000 when 'Gold' then 10000000
-       when 'Silver' then 5000000 when 'Newbie' then 2000000 else -1 end) then
+       when 'Marquee' then 20000000 when 'Pro' then 10000000 when 'Platinum' then 10000000 when 'Gold' then 10000000
+       when 'Silver' then 5000000 when 'Emerging' then 2000000 else -1 end) then
     raise exception 'Player category or fixed base price is invalid';
   end if;
   lim:=coalesce(nullif(r.settings->>'player_limit','')::integer,100);
@@ -163,8 +163,8 @@ begin
        or coalesce(nullif(p.value->>'id','')::integer,0)<=0
        or coalesce(nullif(p.value->>'base_price','')::numeric,0) <>
           (case p.value->>'category'
-            when 'Marquee' then 20000000 when 'Legend' then 10000000 when 'Gold' then 10000000
-            when 'Silver' then 5000000 when 'Newbie' then 2000000 else -1 end)
+            when 'Marquee' then 20000000 when 'Pro' then 10000000 when 'Platinum' then 10000000 when 'Gold' then 10000000
+            when 'Silver' then 5000000 when 'Emerging' then 2000000 else -1 end)
   ) then raise exception 'Player pool contains invalid player data or base prices'; end if;
   if (select count(*) from jsonb_array_elements(lots_value)) <>
      (select count(distinct value->>'id') from jsonb_array_elements(lots_value) as x(value)) then
