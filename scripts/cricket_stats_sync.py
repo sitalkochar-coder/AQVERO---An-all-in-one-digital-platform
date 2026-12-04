@@ -36,6 +36,8 @@ def resolve_catalog_player(raw_name, players):
     canonical=PLAYER_ALIASES.get(key,key)
     return players.get(canonical)
 
+unmatched_names=defaultdict(lambda:defaultdict(int))
+
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
@@ -111,7 +113,9 @@ def parse_file(data,source_format,players,totals,seen):
     # Only scorecard participants are added. Map their names to the curated directory.
     for rawname in match_seen:
       matched=resolve_catalog_player(rawname,players)
-      if not matched: continue
+      if not matched:
+        unmatched_names[source_format][rawname]+=1
+        continue
       name,country,role=matched
       pk=name+"|"+country
       if pk not in totals[source_format]: totals[source_format][pk]=empty()
@@ -183,6 +187,8 @@ def main():
         try: parse_file(z.read(entry),fmt,players,totals,seen)
         except Exception as e: print("Skipping",entry,fmt,str(e)[:180])
       print(fmt,"players",len(totals[fmt]),"matches",len(seen[fmt]))
+      print(fmt,"MATCHED DIRECTORY PLAYERS:",", ".join(sorted(pk.split("|",1)[0] for pk in totals[fmt])))
+      print(fmt,"UNMATCHED CRICSHEET NAMES:",json.dumps(sorted(unmatched_names[fmt].items(),key=lambda x:(-x[1],x[0]))[:100],ensure_ascii=False))
     rows=[]
     for fmt,by_player in totals.items():
       for pk,s in by_player.items():
