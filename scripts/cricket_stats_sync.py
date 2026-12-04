@@ -394,6 +394,8 @@ def main():
       print(fmt,"players",len(totals[fmt]),"matches",len(seen[fmt]))
       print(fmt,"MATCHED DIRECTORY PLAYERS:",", ".join(sorted(pk.split("|",1)[0] for pk in totals[fmt])))
       print(fmt,"UNMATCHED CRICSHEET NAMES:",json.dumps(sorted(unmatched_names[fmt].items(),key=lambda x:(-x[1],x[0]))[:100],ensure_ascii=False))
+    for fmt in ('IPL','IPL 2026'):
+      print(fmt,'players with IPL team',sum(1 for value in totals[fmt].values() if value.get('iplTeam')))
     rows=[]
     for fmt,by_player in totals.items():
       for pk,s in by_player.items():
