@@ -35,12 +35,13 @@ body{background:radial-gradient(ellipse at 50% -15%,#254467 0%,#0b192b 48%,#060d
 </main><footer>AQVERO Cricket Auction · Fan-made cricket game. Not affiliated with IPL, BCCI or any cricket board.</footer>
 <script src="../assets/history.js"></script><script src="../assets/player-catalog.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 (()=>{
-const players=(window.AQVERO_PLAYER_CATALOG||[]).map((p,i)=>({id:i+1,name:p[0],country:p[1],role:p[2],status:p[3],rating:p[4]}));
+const players=(window.AQVERO_PLAYER_CATALOG||[]).map((p,i)=>Array.isArray(p)?{id:i+1,name:p[0],country:p[1],role:p[2],status:p[3],rating:p[4],category:p[5]||null,batting_style:p[6]||'Not listed',bowling_style:p[7]||'Not listed'}:{...p,id:p.id??i+1});
 const $=id=>document.getElementById(id), money=n=>{n=Number(n)||0;return n>=10000000?'₹'+(n/10000000).toFixed(n%10000000?2:0)+' cr':n>=100000?'₹'+(n/100000).toFixed(n%100000?1:0)+' lakh':'₹'+n.toLocaleString('en-IN')};
 const countries=[...new Set(players.map(p=>p.country))].sort();
 let state=null,roomCode='';
-function category(p){if(p.rating>=950)return 'Marquee';if(p.rating>=850)return 'Gold';if(p.rating>=750)return 'Silver';return 'Newbie'}
-function basePrice(c){return c==='Marquee'?20000000:(c==='Legend'||c==='Gold')?10000000:c==='Silver'?5000000:2000000}
+function category(p){return window.AQVERO_GET_PLAYER_TIER?window.AQVERO_GET_PLAYER_TIER(p):(p.category||'Emerging')}
+function basePrice(c){return c==='GOAT'?100000000:c==='Marquee'?50000000:['Pro','Platinum'].includes(c)?20000000:c==='Gold'?10000000:c==='Silver'?5000000:2000000}
+function flagFor(country){return ({India:'🇮🇳',Pakistan:'🇵🇰',Australia:'🇦🇺',England:'🏴','New Zealand':'🇳🇿','South Africa':'🇿🇦','Sri Lanka':'🇱🇰',Bangladesh:'🇧🇩',Afghanistan:'🇦🇫','West Indies':'🏝️',Zimbabwe:'🇿🇼',Ireland:'🇮🇪',Netherlands:'🇳🇱',Scotland:'🏴',UAE:'🇦🇪',Nepal:'🇳🇵',USA:'🇺🇸'}[country]||'🏏')}
 function skills(p){let r=p.rating,fmt=$('matchFormat').value,bat=p.role==='Bowler'?Math.round(r*.42):p.role==='Wicketkeeper'?Math.round(r*.88):p.role==='All-rounder'?Math.round(r*.82):r,bowl=p.role==='Batter'?Math.round(r*.25):p.role==='Wicketkeeper'?Math.round(r*.32):p.role==='All-rounder'?Math.round(r*.78):r,keep=p.role==='Wicketkeeper'?r:Math.round(r*.08),f=fmt==='T20I'?(p.role==='Bowler'?1.05:p.role==='All-rounder'?1.04:1.08):fmt==='Test'?(p.role==='Bowler'?1.12:p.role==='Batter'?1.08:.96):(p.role==='All-rounder'?1.06:1);return {bat:Math.min(1000,Math.round(bat*f)),bowl:Math.min(1000,Math.round(bowl*f)),keep:Math.min(1000,keep),overall:Math.min(1000,Math.round((bat*.45+bowl*.45+keep*.1)*f))}}
 $('matchFormat').addEventListener('change',()=>{});
 $('showRoom').onclick=()=>$('roomPanel').classList.toggle('hidden');
