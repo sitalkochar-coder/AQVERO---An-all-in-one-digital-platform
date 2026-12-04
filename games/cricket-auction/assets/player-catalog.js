@@ -279,7 +279,8 @@ for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
-window.AQVERO_PLAYER_CATALOG=playerDirectory;\nwindow.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
+window.AQVERO_PLAYER_CATALOG=playerDirectory;
+window.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
 window.AQVERO_PLAYER_CATALOG_COUNT=playerDirectory.length;
 
 })();
