@@ -279,7 +279,23 @@ for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
-window.AQVERO_PLAYER_CATALOG=playerDirectory;\nwindow.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
+window.AQVERO_PLAYER_CATALOG=playerDirectory;
+window.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
+window.AQVERO_GET_PLAYER_TIER=function(p){
+ const key=String(p?.name||'').trim().toLowerCase()+'|'+String(p?.country||'').trim().toLowerCase();
+ const override=window.AQVERO_PLAYER_TIER_OVERRIDES?.[key];
+ if(override)return override;
+ const runs=Number(p?.international_runs??p?.internationalRuns??p?.int_runs??p?.stats?.international_runs??0)||0;
+ const wickets=Number(p?.international_wickets??p?.internationalWickets??p?.int_wickets??p?.stats?.international_wickets??0)||0;
+ const formats=Array.isArray(p?.international_formats)?new Set(p.international_formats.map(x=>String(x).toUpperCase())).size:Number(p?.international_format_count??p?.internationalFormats??p?.format_count??0)||0;
+ if(runs>=25000||wickets>=700)return 'GOAT';
+ if(runs>=15000||wickets>=500)return 'Marquee';
+ if(runs>=10000||wickets>=350)return 'Pro';
+ if(runs>=5000||wickets>=200)return 'Platinum';
+ if(formats>=3||runs>=2500||wickets>=100)return 'Gold';
+ if(formats>=2||runs>=1500||wickets>=50)return 'Silver';
+ return 'Emerging';
+};
 window.AQVERO_PLAYER_CATALOG_COUNT=playerDirectory.length;
 
 })();
