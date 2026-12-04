@@ -1,3 +1,5 @@
+-- LEGACY FRAGMENT — do not run this file separately for a new setup.
+-- Use database/cricket-auction-final.sql, which now contains the consolidated schema and RPCs.
 -- AQVERO Cricket Auction rooms: secure lobby + Realtime foundation
 -- Requires Supabase Auth. Enable Anonymous Sign-ins in Authentication -> Providers.
 -- Room creation/joining happen through RPCs so clients cannot forge membership.
