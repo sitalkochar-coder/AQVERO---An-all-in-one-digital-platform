@@ -146,7 +146,7 @@ begin
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
   team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value<20000000 or squad_limit not between 11 and 25 or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -224,7 +224,7 @@ declare
   bid_value numeric; base_value numeric; fine_value numeric:=0;
   reserve_slots integer; team_index integer:=-1; i integer;
   deadline_value timestamptz; seconds_value integer; lot jsonb;
-  history_value jsonb; passed jsonb;
+  history_value jsonb;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
@@ -236,8 +236,7 @@ begin
     if teams->i->>'user_id'=auth.uid()::text then team_index:=i; exit; end if;
   end loop;
   if team_index<0 then raise exception 'You are not a participant in this auction'; end if;
-  passed:=coalesce(s->'passed_user_ids','[]'::jsonb);
-  if passed @> jsonb_build_array(auth.uid()::text) then raise exception 'You have passed on this player'; end if;
+  -- Passing marks a temporary skip only; a participant may still bid if they change their mind.
 
   t:=teams->team_index;
   if s->>'leader_user_id'=auth.uid()::text then raise exception 'You are currently leading. You can bid again after another team outbids you'; end if;
