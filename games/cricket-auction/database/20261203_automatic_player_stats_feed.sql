@@ -1,3 +1,5 @@
+-- LEGACY FRAGMENT — this feed table is already included in database/cricket-auction-final.sql.
+-- Do not run separately when using the consolidated final migration.
 -- AQVERO automatic scorecard statistics feed
 -- Safe additive migration. The scheduled GitHub workflow writes this table using
 -- the Supabase service-role key; authenticated players can read synced aggregates.
