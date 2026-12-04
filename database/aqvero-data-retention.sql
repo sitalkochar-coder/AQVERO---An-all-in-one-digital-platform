@@ -67,13 +67,35 @@ for each row execute function public.aqvero_set_user_data_expiry();
 create table if not exists public.aqvero_retention_notices (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  record_id uuid not null,
+  record_id uuid not null references public.aqvero_user_data(id) on delete cascade,
   data_type text not null,
   label text not null,
   expires_at timestamptz not null,
   created_at timestamptz not null default now(),
   unique (record_id)
 );
+
+-- Explicit table grants are required in addition to RLS policies.
+grant select, insert, update, delete on public.aqvero_user_data to authenticated;
+grant select on public.aqvero_retention_notices to authenticated;
+
+-- Upgrade older installs safely: remove stale reminders, then add the cascade
+-- relationship if this table existed before the foreign key was introduced.
+delete from public.aqvero_retention_notices n
+where not exists(select 1 from public.aqvero_user_data d where d.id=n.record_id);
+do $
+begin
+  if not exists(
+    select 1 from pg_constraint
+    where conrelid='public.aqvero_retention_notices'::regclass
+      and conname='aqvero_retention_notices_record_id_fkey'
+  ) then
+    alter table public.aqvero_retention_notices
+      add constraint aqvero_retention_notices_record_id_fkey
+      foreign key(record_id) references public.aqvero_user_data(id) on delete cascade;
+  end if;
+end;
+$;
 
 alter table public.aqvero_retention_notices enable row level security;
 
