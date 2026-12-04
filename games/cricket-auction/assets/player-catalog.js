@@ -249,6 +249,30 @@ const elitePlayers=[
 ["Sophie Devine","New Zealand","All-rounder","Active",950,"Platinum"],
 ["Chamari Athapaththu","Sri Lanka","All-rounder","Active",950,"Platinum"],
 ["Lisa Sthalekar","Australia","All-rounder","Retired",900,"Platinum"]
+,["Sachin Tendulkar","India","Batter","Retired",1000,"GOAT"]
+,["Kumar Sangakkara","Sri Lanka","Wicketkeeper","Retired",1000,"GOAT"]
+,["Ricky Ponting","Australia","Batter","Retired",1000,"GOAT"]
+,["Mahela Jayawardene","Sri Lanka","Batter","Retired",1000,"GOAT"]
+,["Jacques Kallis","South Africa","All-rounder","Retired",1000,"GOAT"]
+,["Muttiah Muralitharan","Sri Lanka","Bowler","Retired",1000,"GOAT"]
+,["Shane Warne","Australia","Bowler","Retired",1000,"GOAT"]
+,["Anil Kumble","India","Bowler","Retired",1000,"GOAT"]
+,["James Anderson","England","Bowler","Retired",1000,"GOAT"]
+,["Harbhajan Singh","India","Bowler","Retired",950,"GOAT"]
+,["MS Dhoni","India","Wicketkeeper","Retired",1000,"Marquee"]
+,["Chris Gayle","West Indies","Batter","Retired",1000,"Marquee"]
+,["AB de Villiers","South Africa","Batter","Retired",1000,"Marquee"]
+,["Ross Taylor","New Zealand","Batter","Retired",950,"Marquee"]
+,["Shahid Afridi","Pakistan","All-rounder","Retired",950,"Marquee"]
+,["Zaheer Khan","India","Bowler","Retired",950,"Marquee"]
+,["Yuvraj Singh","India","All-rounder","Retired",950,"Marquee"]
+,["Suresh Raina","India","Batter","Retired",900,"Pro"]
+,["Gautam Gambhir","India","Batter","Retired",900,"Pro"]
+,["Shikhar Dhawan","India","Batter","Retired",900,"Pro"]
+,["Dale Steyn","South Africa","Bowler","Retired",1000,"Marquee"]
+,["Makhaya Ntini","South Africa","Bowler","Retired",900,"Marquee"]
+,["Imran Khan","Pakistan","All-rounder","Retired",1000,"Marquee"]
+
 ];
 const playerDirectory=[];const seenPlayers=new Set();
 for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
