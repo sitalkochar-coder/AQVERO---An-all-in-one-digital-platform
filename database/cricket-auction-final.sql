@@ -69,6 +69,10 @@ drop policy if exists "cricket members read events" on public.cricket_auction_ev
 create policy "cricket members read events" on public.cricket_auction_events
 for select to authenticated using (public.aqvero_cricket_is_member(room_id));
 
+-- Clients may read only rows allowed by the member/public-lobby RLS policies.
+revoke all on table public.cricket_auction_rooms,public.cricket_auction_members,public.cricket_auction_events from anon,public;
+grant select on table public.cricket_auction_rooms,public.cricket_auction_members,public.cricket_auction_events to authenticated;
+
 create or replace function public.aqvero_cricket_create_room(
   p_room_code text,
   p_team_name text,
@@ -116,7 +120,7 @@ end $$;
 
 -- PART 2: Shared auction engine, bidding, player picks and state
 -- AQVERO Cricket Auction — final multiplayer upgrade
--- The consolidated database/cricket-auction-complete.sql includes the room/lobby schema before this engine.
+-- The room/lobby schema is created in PART 1 of this same consolidated file.
 -- This script does not store completed personal history: each device keeps its last 10 in IndexedDB.
 -- It adds the shared auction engine, live purse/squad state, pass support and one unsold-player return round.
 
@@ -125,7 +129,7 @@ begin
   if to_regclass('public.cricket_auction_rooms') is null
      or to_regclass('public.cricket_auction_members') is null
      or to_regclass('public.cricket_auction_events') is null then
-    raise exception 'Run database/cricket-auction-rooms.sql first.';
+    raise exception 'The consolidated migration could not create the required room tables.';
   end if;
 end $$;
 
