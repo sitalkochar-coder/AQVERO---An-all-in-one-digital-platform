@@ -33,7 +33,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#254467 0%,#0b192b 48%,#060d
 </main><footer>AQVERO Cricket Auction · Fan-made cricket game. Not affiliated with IPL, BCCI or any cricket board.</footer>
 <script src="../assets/history.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/player-catalog.js"></script><script>
 (()=>{
-const players=(window.AQVERO_PLAYER_CATALOG||[]).map((raw,i)=>Array.isArray(raw)?{id:i+1,name:String(raw[0]||'').trim(),country:String(raw[1]||'Unknown').trim(),role:String(raw[2]||'Other').trim(),status:String(raw[3]||'Active').trim(),rating:Number(raw[4])||0,category:raw[5]||null}:{...raw,id:raw.id??i+1});
+const players=(window.AQVERO_PLAYER_CATALOG||[]).map((raw,i)=>{const p=Array.isArray(raw)?{name:String(raw[0]||'').trim(),country:String(raw[1]||'Unknown').trim(),role:String(raw[2]||'Other').trim(),status:String(raw[3]||'Active').trim(),rating:Number(raw[4])||0,category:raw[5]||null}:{...(raw||{})};const style=window.AQVERO_GET_PLAYER_STYLES?window.AQVERO_GET_PLAYER_STYLES(p):{};return {...p,id:p.id??i+1,batting_style:style.batting||p.batting_style||'Not listed',bowling_style:style.bowling||p.bowling_style||'Not listed'}});
 const $=id=>document.getElementById(id), money=n=>{n=Number(n)||0;return n>=10000000?'₹'+(n/10000000).toFixed(n%10000000?2:0)+' cr':n>=100000?'₹'+(n/100000).toFixed(n%100000?1:0)+' lakh':'₹'+n.toLocaleString('en-IN')};
 const countries=[...new Set(players.map(p=>p.country))].sort();
 let state=null,roomCode='';
