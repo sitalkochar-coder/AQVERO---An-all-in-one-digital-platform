@@ -653,6 +653,31 @@ $$;
 revoke all on function public.aqvero_cricket_update_room_settings(uuid,jsonb) from public,anon;
 grant execute on function public.aqvero_cricket_update_room_settings(uuid,jsonb) to authenticated;
 
+-- Members may leave a lobby; if the host leaves, the empty room is deleted.
+create or replace function public.aqvero_cricket_leave_room(p_room_id uuid)
+returns boolean
+language plpgsql security definer
+set search_path=public,pg_temp
+as $
+declare r public.cricket_auction_rooms%rowtype; removed integer;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select * into r from public.cricket_auction_rooms where id=p_room_id for update;
+  if not found then return false; end if;
+  if r.status<>'lobby' then raise exception 'You cannot leave after the auction has started'; end if;
+  if not exists(select 1 from public.cricket_auction_members where room_id=p_room_id and user_id=auth.uid()) then return false; end if;
+  if r.host_id=auth.uid() then
+    delete from public.cricket_auction_rooms where id=p_room_id;
+    return true;
+  end if;
+  delete from public.cricket_auction_members where room_id=p_room_id and user_id=auth.uid();
+  get diagnostics removed=row_count;
+  return removed=1;
+end;
+$;
+revoke all on function public.aqvero_cricket_leave_room(uuid) from public,anon;
+grant execute on function public.aqvero_cricket_leave_room(uuid) to authenticated;
+
 -- Any participant may rename their own team while the room is still in the lobby.
 create or replace function public.aqvero_cricket_update_team_name(p_room_id uuid,p_team_name text)
 returns text
