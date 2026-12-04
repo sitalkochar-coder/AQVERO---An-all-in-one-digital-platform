@@ -1,3 +1,5 @@
+-- LEGACY OPTIONAL USER-SUBMISSION SCHEMA — not used by the current automatic-only player directory.
+-- Do not run for the current AQVERO Cricket Auction setup; use database/cricket-auction-final.sql instead.
 -- AQVERO Cricket Auction: shared player statistics foundation
 -- Safe additive migration. Does not alter or replace existing auction tables/functions.
 -- Run in the existing Supabase SQL Editor.
