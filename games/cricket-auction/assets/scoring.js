@@ -5,7 +5,7 @@
     IPL:{duck:-2,runMilestones:[[25,4],[50,8],[75,12],[100,16]],wicket:30,haul:[[3,4],[4,8],[5,12]],maiden:12,dotDivisor:1,lbw:8,threeCatch:true},
     "IPL 2026":{duck:-2,runMilestones:[[25,4],[50,8],[75,12],[100,16]],wicket:30,haul:[[3,4],[4,8],[5,12]],maiden:12,dotDivisor:1,lbw:8,threeCatch:true},
     ODI:{duck:-3,runMilestones:[[30,4],[50,8],[90,12],[100,16],[140,20],[150,24],[200,32],[250,40]],wicket:30,haul:[[4,4],[5,8],[6,12],[10,30]],maiden:4,dotDivisor:3,lbw:8,threeCatch:true},
-    Test:{duck:-4,runMilestones:[[30,4],[50,8],[90,12],[100,16],[140,20],[150,24],[200,32],[250,40],[300,48],[400,64]],wicket:20,haul:[[4,4],[5,8],[6,12],[10,30]],maiden:5,dotDivisor:null,lbw:8,threeCatch:false}
+    Test:{duck:-4,runMilestones:[[30,4],[50,8],[90,12],[100,16],[140,20],[150,24],[200,32],[250,40],[300,48],[400,64]],wicket:30,haul:[[4,4],[5,8],[6,12],[10,30]],maiden:5,dotDivisor:null,lbw:8,threeCatch:false}
   };
   const n=v=>Number.isFinite(Number(v))?Number(v):0;
   function calculateCareer(stats,format){
