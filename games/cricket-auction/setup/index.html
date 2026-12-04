@@ -105,5 +105,5 @@ function settings(hidden){ids.forEach(id=>{const el=$(id);if(el){const box=el.cl
 function create(){choices.style.display='none';setup.style.display='block';settings(false);panel.classList.remove('hidden');$('joinCodeField').classList.add('hidden');$('joinRoom').classList.add('hidden');$('makeRoom').classList.remove('hidden');$('copyCode').classList.add('hidden');back.classList.remove('hidden')}
 function join(){choices.style.display='none';setup.style.display='none';settings(true);panel.classList.remove('hidden');$('joinCodeField').classList.remove('hidden');$('joinRoom').classList.remove('hidden');$('roomName').value='My Franchise';back.classList.remove('hidden')}
 function reset(){panel.classList.add('hidden');setup.style.display='none';choices.style.display='grid';settings(false);$('joinCodeField').classList.remove('hidden');$('joinRoom').classList.remove('hidden');back.classList.add('hidden')}
-$('chooseCreate').onclick=create;$('chooseJoin').onclick=join;back.onclick=reset})();
+$('chooseCreate').onclick=create;$('chooseJoin').onclick=join;back.onclick=reset;if(q.get('room')==='create')create();else if(q.get('room')==='join')join()})();
 </script></body></html>
