@@ -29,6 +29,11 @@ create table if not exists public.cricket_auction_events (
   created_at timestamptz not null default now()
 );
 
+-- Keep the event constraint compatible with settings changes and auction completion.
+alter table public.cricket_auction_events drop constraint if exists cricket_auction_events_event_type_check;
+alter table public.cricket_auction_events add constraint cricket_auction_events_event_type_check
+  check (event_type in ('bid','pass','sold','unsold','start','settings'));
+
 alter table public.cricket_auction_rooms enable row level security;
 alter table public.cricket_auction_members enable row level security;
 alter table public.cricket_auction_events enable row level security;
