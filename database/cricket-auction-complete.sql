@@ -1,6 +1,6 @@
 -- AQVERO Cricket Auction — consolidated Supabase setup
 -- Run this ONE file in the AQVERO Supabase SQL Editor.
--- It includes the room/lobby schema, secure multiplayer auction RPCs,
+-- Includes the room/lobby schema, secure multiplayer auction RPCs,
 -- host-editable settings, member team-name editing, and career stats feed.
 -- Re-runnable schema statements are used where supported; inspect existing
 -- custom policies/data before applying to a production project.
@@ -36,6 +36,11 @@ create table if not exists public.cricket_auction_events (
   payload jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Keep the event constraint compatible with settings changes and auction completion.
+alter table public.cricket_auction_events drop constraint if exists cricket_auction_events_event_type_check;
+alter table public.cricket_auction_events add constraint cricket_auction_events_event_type_check
+  check (event_type in ('bid','pass','sold','unsold','start','settings'));
 
 alter table public.cricket_auction_rooms enable row level security;
 alter table public.cricket_auction_members enable row level security;
@@ -95,7 +100,7 @@ returns table(room_id uuid, room_code text, room_status text)
 language plpgsql security definer
 set search_path = public
 as $$
-declare v_room public.cricket_auction_rooms%rowtype;
+declare v_room public.cricket_auction_rooms%rowtype; v_members integer; v_limit integer;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
@@ -103,6 +108,9 @@ begin
   where r.room_code = upper(trim(p_room_code)) for update;
   if not found then raise exception 'Room not found. Check the code.'; end if;
   if v_room.status <> 'lobby' then raise exception 'This auction has already started'; end if;
+  select count(*) into v_members from public.cricket_auction_members where room_id=v_room.id;
+  v_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
+  if v_members>=v_limit and not exists(select 1 from public.cricket_auction_members where room_id=v_room.id and user_id=auth.uid()) then raise exception 'This room is full'; end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values (v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
@@ -282,6 +290,7 @@ declare
   squad_limit integer;
   seconds_value integer;
   selection_mode text;
+  format_value text;
   player_limit integer;
   team_limit integer;
   picked_count integer;
@@ -297,9 +306,10 @@ begin
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
   seconds_value:=coalesce(nullif(cfg->>'bid_seconds','')::integer,10);
   selection_mode:=coalesce(cfg->>'selection_mode','random');
+  format_value:=coalesce(cfg->>'format','T20I');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
   team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -348,8 +358,8 @@ begin
     'settings',jsonb_build_object(
       'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
       'fine_enabled',coalesce((cfg->>'fine_enabled')::boolean,true),
-      'format',coalesce(cfg->>'format','T20I'),
-      'player_limit',player_limit,'selection_mode',selection_mode,
+      'format',format_value,
+      'player_limit',player_limit,'selection_mode',selection_mode,'auto_start',coalesce((cfg->>'auto_start')::boolean,true),
       'increments',jsonb_build_array(2500000,5000000,10000000),
       'minimum_reserve_per_slot',2000000
     )
@@ -483,7 +493,7 @@ as $$
 declare
   s jsonb; teams jsonb; idx integer; leader text; i integer; t jsonb; lot jsonb;
   next_idx integer; closing_bid numeric; unsold jsonb; round_no integer;
-  seconds_value integer; event_name text;
+  seconds_value integer; event_name text; squad_limit integer; all_full boolean;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
@@ -530,7 +540,15 @@ begin
   s:=jsonb_set(s,'{passed_user_ids}','[]'::jsonb,true);
   seconds_value:=(s->'settings'->>'bid_seconds')::integer;
 
-  if next_idx>=jsonb_array_length(s->'lots') then
+  squad_limit:=(s->'settings'->>'squad_size')::integer;
+  select coalesce(bool_and(jsonb_array_length(coalesce(x.team->'squad','[]'::jsonb))>=squad_limit),false)
+    into all_full from jsonb_array_elements(teams) as x(team);
+  if all_full then
+    s:=jsonb_set(s,'{index}',to_jsonb(next_idx),true);
+    s:=jsonb_set(s,'{status}','"finished"'::jsonb,true);
+    s:=jsonb_set(s,'{deadline_at}','null'::jsonb,true);
+    update public.cricket_auction_rooms set status='finished',updated_at=now() where id=p_room_id;
+  elsif next_idx>=jsonb_array_length(s->'lots') then
     if round_no=1 and jsonb_array_length(unsold)>0 then
       s:=jsonb_set(s,'{round}','2'::jsonb,true);
       s:=jsonb_set(s,'{lots}',unsold,true);
