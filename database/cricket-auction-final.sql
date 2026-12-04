@@ -1,5 +1,5 @@
 -- AQVERO Cricket Auction — final multiplayer upgrade
--- Run this AFTER database/cricket-auction-rooms.sql (the room/lobby schema).
+-- The consolidated database/cricket-auction-complete.sql includes the room/lobby schema before this engine.
 -- This script does not store completed personal history: each device keeps its last 10 in IndexedDB.
 -- It adds the shared auction engine, live purse/squad state, pass support and one unsold-player return round.
 
