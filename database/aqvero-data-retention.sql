@@ -141,9 +141,9 @@ begin
 end;
 $$;
 
--- Schedule jobs automatically when pg_cron is enabled. If it is not
--- enabled in this Supabase project, the migration remains successful and
--- prints a notice; enable pg_cron and rerun this file to schedule the jobs.
+-- Schedule the non-destructive notice queue when pg_cron is enabled.
+-- The destructive purge job is deliberately NOT scheduled automatically.
+-- Enable it only after testing the Account export and notice experience.
 do $retention_cron$
 declare cron_enabled boolean; job_exists boolean;
 begin
@@ -155,18 +155,15 @@ begin
       execute 'select cron.schedule($1,$2,$3)'
         using 'aqvero-retention-notices','15 2 * * *','select public.aqvero_queue_retention_notices();';
     end if;
-    execute 'select exists(select 1 from cron.job where jobname=$1)'
-      into job_exists using 'aqvero-retention-purge';
-    if not job_exists then
-      execute 'select cron.schedule($1,$2,$3)'
-        using 'aqvero-retention-purge','30 2 * * *','select public.aqvero_purge_expired_user_data();';
-    end if;
   else
-    raise notice 'pg_cron is not enabled; retention jobs were not scheduled.';
+    raise notice 'pg_cron is not enabled; retention notice job was not scheduled.';
   end if;
 end;
 $retention_cron$;
 
+-- After verifying Account export and notices in a test project, schedule purge:
+-- select cron.schedule('aqvero-retention-purge','30 2 * * *',
+--   'select public.aqvero_purge_expired_user_data();');
 -- Functions are intended for scheduled database execution, not public RPC.
 revoke all on function public.aqvero_queue_retention_notices() from public, anon, authenticated;
 revoke all on function public.aqvero_purge_expired_user_data() from public, anon, authenticated;
