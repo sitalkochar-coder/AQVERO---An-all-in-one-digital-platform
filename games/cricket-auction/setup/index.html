@@ -60,18 +60,13 @@ $('playerLimit').addEventListener('change',()=> $('customLimitWrap').classList.t
 document.getElementById('directoryCount').textContent=players.length;
 async function start(){const button=$('startAuction');button.disabled=true;button.textContent='Checking verified eligibility…';try{
 let n=Math.max(2,Math.min(10,Number($('teamCount').value)||4)),purse=Math.max(100000000,Number($('purse').value)||1000000000),max=Math.max(11,Math.min(25,Number($('squadSize').value)||15));const chosenFormat=$('matchFormat').value;
-const db=await ensureGuest();
-const [rankingResult,appearanceResult]=await Promise.all([
-db.from('cricket_icc_ranking_evidence').select('player_key,player_name,country,rank,source_url').eq('verification_status','verified'),
-db.from('cricket_player_match_submissions').select('player_key,player_name,country,format,source_url').eq('format',chosenFormat).eq('verification_status','verified')
-]);
-if(rankingResult.error)throw new Error('Could not check ICC Top 100 evidence: '+rankingResult.error.message);
-if(appearanceResult.error)throw new Error('Could not check verified '+chosenFormat+' match appearances: '+appearanceResult.error.message);
-const keyOf=r=>r.player_key||String(r.player_name||'').trim()+'|'+String(r.country||'').trim();
-const top100=new Set((rankingResult.data||[]).filter(r=>Number(r.rank)>=1&&Number(r.rank)<=100&&r.source_url).map(keyOf));
-const appeared=new Set((appearanceResult.data||[]).filter(r=>r.source_url).map(keyOf));
-let pool=players.filter(p=>(p.status==='Active'?$('includeActive').checked:$('includeRetired').checked)&&top100.has(p.name+'|'+p.country)&&appeared.has(p.name+'|'+p.country)).map(p=>({...p,category:category(p),skills:skills(p),base:basePrice(category(p))}));
-const limit=Math.min(playerLimit(),pool.length);if(pool.length<n*5){alert('Not enough verified eligible players for '+chosenFormat+'. Found '+pool.length+'. A player needs verified historical ICC Top 100 evidence in any role/format and at least one verified match appearance in '+chosenFormat+'. No fallback pool will be used.');return}
+// Every player in AQVERO's curated directory is selectable in every auction format.
+ // Historical ICC Top 100 evidence and a format-specific verified scorecard are not
+ // prerequisites: they incorrectly blocked the majority of the catalogue.
+let pool=players.filter(p=>(p.status==='Active'?$('includeActive').checked:$('includeRetired').checked))
+ .map(p=>({...p,category:category(p),skills:skills(p),base:basePrice(category(p))}));
+const limit=Math.min(playerLimit(),pool.length);
+if(pool.length<1){alert('No players are available. Check the active/retired player filters and reload the directory.');return}
 pool=pool.slice(0,limit);pool.sort(()=>Math.random()-.5);state={teams:Array.from({length:n},(_,i)=>({name:i===0?($('roomName').value||'My Franchise'):'Franchise '+(i+1),purse,spent:0,squad:[]})),pool,idx:0,current:null,bid:0,leader:-1,mode:'cpu',format:chosenFormat,passed:new Set(),sold:[],max,playerLimit:limit};sessionStorage.setItem('aqveroCricketAuctionState',JSON.stringify({...state,passed:[]}));location.href='../auction/';
 }catch(e){alert('Auction eligibility check failed: '+(e.message||'Unknown error')+'. No unverified players were added.')}finally{button.disabled=false;button.textContent='Start auction'}}
 
