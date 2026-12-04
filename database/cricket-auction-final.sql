@@ -129,6 +129,7 @@ declare
   squad_limit integer;
   seconds_value integer;
   selection_mode text;
+  format_value text;
   player_limit integer;
   team_limit integer;
   picked_count integer;
@@ -144,9 +145,10 @@ begin
   squad_limit:=coalesce(nullif(cfg->>'squad_size','')::integer,15);
   seconds_value:=coalesce(nullif(cfg->>'bid_seconds','')::integer,10);
   selection_mode:=coalesce(cfg->>'selection_mode','random');
+  format_value:=coalesce(cfg->>'format','T20I');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
   team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') then
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -195,8 +197,8 @@ begin
     'settings',jsonb_build_object(
       'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
       'fine_enabled',coalesce((cfg->>'fine_enabled')::boolean,true),
-      'format',coalesce(cfg->>'format','T20I'),
-      'player_limit',player_limit,'selection_mode',selection_mode,
+      'format',format_value,
+      'player_limit',player_limit,'selection_mode',selection_mode,'auto_start',coalesce((cfg->>'auto_start')::boolean,true),
       'increments',jsonb_build_array(2500000,5000000,10000000),
       'minimum_reserve_per_slot',2000000
     )
