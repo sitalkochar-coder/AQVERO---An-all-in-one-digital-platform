@@ -11,7 +11,7 @@
   function calculateCareer(stats,format){
     const r=FORMAT_RULES[format]; if(!r)return null;
     const s=stats&&typeof stats==="object"?stats:{}, has=(k)=>s[k]!==undefined&&s[k]!==null&&s[k]!=="";
-    const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","otherRunouts","ducks","economyPoints","strikeRatePoints"];
+    const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","otherRunouts","unclassifiedRunouts","ducks","economyPoints","strikeRatePoints"];
     const supplied=required.filter(has);
     let points=n(s.runs)+4*n(s.fours)+6*n(s.sixes)+r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled)+8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts)+r.duck*n(s.ducks);
     const breakdown={batting:n(s.runs)+4*n(s.fours)+6*n(s.sixes),bowling:r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled),fielding:8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts),ducks:r.duck*n(s.ducks)};
@@ -25,7 +25,7 @@
     if(has("economyPoints"))points+=n(s.economyPoints);
     if(has("strikeRatePoints"))points+=n(s.strikeRatePoints);
     if(r.threeCatch&&has("threeCatchMatches"))points+=n(s.threeCatchMatches)*4;
-    return {points,breakdown,fieldsProvided:supplied.length,fieldsExpected:required.length,complete:supplied.length===required.length};
+    return {points,breakdown,fieldsProvided:supplied.length,fieldsExpected:required.length,complete:supplied.length===required.length&&n(s.unclassifiedRunouts)===0};
   }
   function playerKey(name,country){return String(name||"").trim()+"|"+String(country||"").trim();}
   window.AQCricketScoring={formats:Object.keys(FORMAT_RULES),calculateCareer,playerKey};
