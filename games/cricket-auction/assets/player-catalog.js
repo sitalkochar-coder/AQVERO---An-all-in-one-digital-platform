@@ -195,7 +195,7 @@
 ["Aqib Ilyas","Oman","All-rounder","Active",800],["Gerhard Erasmus","Namibia","All-rounder","Active",900],["David Wiese","Namibia","All-rounder","Active",850],["JJ Smit","Namibia","All-rounder","Active",850],["Jan Frylinck","Namibia","All-rounder","Active",800],["Ruben Trumpelmann","Namibia","Bowler","Active",850],["Bernard Scholtz","Namibia","Bowler","Active",800],["Craig Williams","Namibia","Batter","Retired",800],
 ["Dinesh Karthik","India","Wicketkeeper","Retired",850],["Suresh Raina","India","Batter","Retired",900],["Robin Uthappa","India","Wicketkeeper","Retired",850],["Harbhajan Singh","India","Bowler","Retired",900],["Zaheer Khan","India","Bowler","Retired",900],["Ashish Nehra","India","Bowler","Retired",850],["Virender Sehwag","India","Batter","Retired",950],["Yuvraj Singh","India","All-rounder","Retired",950],["MS Dhoni","India","Wicketkeeper","Retired",1000],["Sachin Tendulkar","India","Batter","Retired",1000]
 ];const playerDirectory=[];const seenPlayers=new Set();
-for(const player of [...base,...additions.flat(Infinity),...extraPlayers]){
+for(const player of [...base,...additions,...extraPlayers]){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
