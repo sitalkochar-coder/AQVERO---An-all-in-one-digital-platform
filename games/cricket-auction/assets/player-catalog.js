@@ -194,12 +194,68 @@
 ["Paras Khadka","Nepal","All-rounder","Retired",900],["Gyanendra Malla","Nepal","Batter","Retired",850],["Sharad Vesawkar","Nepal","Batter","Retired",800],["Dipendra Singh Airee","Nepal","All-rounder","Active",900],["Kushal Malla","Nepal","All-rounder","Active",850],["Aasif Sheikh","Nepal","Wicketkeeper","Active",800],["Sompal Kami","Nepal","All-rounder","Active",800],["Sandeep Lamichhane","Nepal","Bowler","Active",900],["Karan KC","Nepal","Bowler","Active",800],["Rohit Paudel","Nepal","Batter","Active",850],
 ["Aqib Ilyas","Oman","All-rounder","Active",800],["Gerhard Erasmus","Namibia","All-rounder","Active",900],["David Wiese","Namibia","All-rounder","Active",850],["JJ Smit","Namibia","All-rounder","Active",850],["Jan Frylinck","Namibia","All-rounder","Active",800],["Ruben Trumpelmann","Namibia","Bowler","Active",850],["Bernard Scholtz","Namibia","Bowler","Active",800],["Craig Williams","Namibia","Batter","Retired",800],
 ["Dinesh Karthik","India","Wicketkeeper","Retired",850],["Suresh Raina","India","Batter","Retired",900],["Robin Uthappa","India","Wicketkeeper","Retired",850],["Harbhajan Singh","India","Bowler","Retired",900],["Zaheer Khan","India","Bowler","Retired",900],["Ashish Nehra","India","Bowler","Retired",850],["Virender Sehwag","India","Batter","Retired",950],["Yuvraj Singh","India","All-rounder","Retired",950],["MS Dhoni","India","Wicketkeeper","Retired",1000],["Sachin Tendulkar","India","Batter","Retired",1000]
-];const playerDirectory=[];const seenPlayers=new Set();
-for(const player of [...base,...additions,...extraPlayers]){
+];
+const elitePlayers=[
+["Wasim Akram","Pakistan","All-rounder","Retired",1000,"GOAT"],
+["Waqar Younis","Pakistan","Bowler","Retired",1000,"GOAT"],
+["Glenn McGrath","Australia","Bowler","Retired",1000,"GOAT"],
+["Brett Lee","Australia","Bowler","Retired",950,"GOAT"],
+["Shaun Pollock","South Africa","All-rounder","Retired",1000,"GOAT"],
+["Chaminda Vaas","Sri Lanka","Bowler","Retired",950,"GOAT"],
+["Courtney Walsh","West Indies","Bowler","Retired",950,"GOAT"],
+["Kapil Dev","India","All-rounder","Retired",1000,"Marquee"],
+["Brian Lara","West Indies","Batter","Retired",1000,"Marquee"],
+["Rahul Dravid","India","Batter","Retired",1000,"Marquee"],
+["Virender Sehwag","India","Batter","Retired",1000,"Marquee"],
+["Sourav Ganguly","India","Batter","Retired",950,"Marquee"],
+["Inzamam-ul-Haq","Pakistan","Batter","Retired",1000,"Marquee"],
+["Younis Khan","Pakistan","Batter","Retired",950,"Marquee"],
+["Mohammad Yousuf","Pakistan","Batter","Retired",950,"Marquee"],
+["Javed Miandad","Pakistan","Batter","Retired",950,"Marquee"],
+["Sanath Jayasuriya","Sri Lanka","All-rounder","Retired",1000,"Marquee"],
+["Tillakaratne Dilshan","Sri Lanka","All-rounder","Retired",950,"Marquee"],
+["Alastair Cook","England","Batter","Retired",950,"Marquee"],
+["Hashim Amla","South Africa","Batter","Retired",950,"Marquee"],
+["Mushfiqur Rahim","Bangladesh","Wicketkeeper","Active",900,"Marquee"],
+["Tamim Iqbal","Bangladesh","Batter","Retired",900,"Marquee"],
+["Stuart Broad","England","Bowler","Retired",950,"Marquee"],
+["Lasith Malinga","Sri Lanka","Bowler","Retired",950,"Marquee"],
+["Rangana Herath","Sri Lanka","Bowler","Retired",900,"Marquee"],
+["Joe Root","England","Batter","Active",1000,"Pro"],
+["Kane Williamson","New Zealand","Batter","Active",950,"Pro"],
+["David Warner","Australia","Batter","Retired",1000,"Pro"],
+["Steve Smith","Australia","Batter","Active",950,"Pro"],
+["Babar Azam","Pakistan","Batter","Active",950,"Pro"],
+["Shakib Al Hasan","Bangladesh","All-rounder","Active",1000,"Pro"],
+["Ravichandran Ashwin","India","Bowler","Retired",1000,"GOAT"],
+["Ravindra Jadeja","India","All-rounder","Active",950,"Marquee"],
+["Mitchell Starc","Australia","Bowler","Active",1000,"GOAT"],
+["Tim Southee","New Zealand","Bowler","Retired",950,"GOAT"],
+["Trent Boult","New Zealand","Bowler","Active",950,"Marquee"],
+["Kagiso Rabada","South Africa","Bowler","Active",950,"Marquee"],
+["Rashid Khan","Afghanistan","Bowler","Active",950,"Pro"],
+["Jasprit Bumrah","India","Bowler","Active",1000,"Pro"],
+["Mithali Raj","India","Batter","Retired",1000,"Pro"],
+["Jhulan Goswami","India","Bowler","Retired",1000,"Pro"],
+["Ellyse Perry","Australia","All-rounder","Active",1000,"Pro"],
+["Meg Lanning","Australia","Batter","Retired",1000,"Pro"],
+["Stafanie Taylor","West Indies","All-rounder","Active",950,"Pro"],
+["Suzie Bates","New Zealand","All-rounder","Active",950,"Pro"],
+["Charlotte Edwards","England","Batter","Retired",950,"Pro"],
+["Anisa Mohammed","West Indies","Bowler","Retired",900,"Pro"],
+["Shabnim Ismail","South Africa","Bowler","Retired",950,"Pro"],
+["Katherine Sciver-Brunt","England","Bowler","Retired",950,"Pro"],
+["Sarah Taylor","England","Wicketkeeper","Retired",950,"Platinum"],
+["Sophie Devine","New Zealand","All-rounder","Active",950,"Platinum"],
+["Chamari Athapaththu","Sri Lanka","All-rounder","Active",950,"Platinum"],
+["Lisa Sthalekar","Australia","All-rounder","Retired",900,"Platinum"]
+];
+const playerDirectory=[];const seenPlayers=new Set();
+for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
-window.AQVERO_PLAYER_CATALOG=playerDirectory;
+window.AQVERO_PLAYER_CATALOG=playerDirectory;\nwindow.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
 window.AQVERO_PLAYER_CATALOG_COUNT=playerDirectory.length;
 
 })();
