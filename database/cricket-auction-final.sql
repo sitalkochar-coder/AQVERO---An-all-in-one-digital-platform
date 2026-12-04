@@ -70,7 +70,7 @@ begin
   if p_player_id is null or p_player_data->>'name' is null or coalesce(nullif(p_player_data->>'id','')::integer,0)<>p_player_id then raise exception 'Invalid player'; end if;
   if coalesce(nullif(p_player_data->>'base_price','')::numeric,0) <>
      (case p_player_data->>'category'
-       when 'GOAT' then 100000000 when 'Marquee' then 20000000 when 'Pro' then 10000000 when 'Platinum' then 10000000 when 'Gold' then 10000000
+       when 'GOAT' then 100000000 when 'Marquee' then 50000000 when 'Pro' then 20000000 when 'Platinum' then 20000000 when 'Gold' then 10000000
        when 'Silver' then 5000000 when 'Emerging' then 2000000 else -1 end) then
     raise exception 'Player category or fixed base price is invalid';
   end if;
@@ -163,7 +163,7 @@ begin
        or coalesce(nullif(p.value->>'id','')::integer,0)<=0
        or coalesce(nullif(p.value->>'base_price','')::numeric,0) <>
           (case p.value->>'category'
-            when 'GOAT' then 100000000 when 'Marquee' then 20000000 when 'Pro' then 10000000 when 'Platinum' then 10000000 when 'Gold' then 10000000
+            when 'GOAT' then 100000000 when 'Marquee' then 50000000 when 'Pro' then 20000000 when 'Platinum' then 20000000 when 'Gold' then 10000000
             when 'Silver' then 5000000 when 'Emerging' then 2000000 else -1 end)
   ) then raise exception 'Player pool contains invalid player data or base prices'; end if;
   if (select count(*) from jsonb_array_elements(lots_value)) <>
@@ -256,8 +256,9 @@ begin
     bid_value:=base_value;
   else
     if (lot->>'category'='GOAT' and p_increment not in (20000000,50000000,100000000))
-       or (lot->>'category'='Marquee' and p_increment not in (5000000,10000000,20000000))
-       or (lot->>'category' not in ('GOAT','Marquee') and p_increment not in (2500000,5000000,10000000)) then
+       or (lot->>'category'='Marquee' and p_increment not in (10000000,20000000,50000000))
+       or (lot->>'category'='Pro' and p_increment not in (5000000,10000000,20000000))
+       or (lot->>'category' not in ('GOAT','Marquee','Pro') and p_increment not in (2500000,5000000,10000000)) then
       raise exception 'Choose a valid increment for this player category';
     end if;
     bid_value:=(s->>'current_bid')::numeric+p_increment;
