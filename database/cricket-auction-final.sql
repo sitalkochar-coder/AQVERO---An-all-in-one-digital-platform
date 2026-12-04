@@ -332,7 +332,7 @@ as $$
 declare
   s jsonb; teams jsonb; idx integer; leader text; i integer; t jsonb; lot jsonb;
   next_idx integer; closing_bid numeric; unsold jsonb; round_no integer;
-  seconds_value integer; event_name text;
+  seconds_value integer; event_name text; squad_limit integer; all_full boolean;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
@@ -379,7 +379,15 @@ begin
   s:=jsonb_set(s,'{passed_user_ids}','[]'::jsonb,true);
   seconds_value:=(s->'settings'->>'bid_seconds')::integer;
 
-  if next_idx>=jsonb_array_length(s->'lots') then
+  squad_limit:=(s->'settings'->>'squad_size')::integer;
+  select coalesce(bool_and(jsonb_array_length(coalesce(x.team->'squad','[]'::jsonb))>=squad_limit),false)
+    into all_full from jsonb_array_elements(teams) as x(team);
+  if all_full then
+    s:=jsonb_set(s,'{index}',to_jsonb(next_idx),true);
+    s:=jsonb_set(s,'{status}','"finished"'::jsonb,true);
+    s:=jsonb_set(s,'{deadline_at}','null'::jsonb,true);
+    update public.cricket_auction_rooms set status='finished',updated_at=now() where id=p_room_id;
+  elsif next_idx>=jsonb_array_length(s->'lots') then
     if round_no=1 and jsonb_array_length(unsold)>0 then
       s:=jsonb_set(s,'{round}','2'::jsonb,true);
       s:=jsonb_set(s,'{lots}',unsold,true);
