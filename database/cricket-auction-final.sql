@@ -722,3 +722,51 @@ revoke all on public.cricket_player_stats_feed from anon, public;
 grant select on public.cricket_player_stats_feed to authenticated;
 grant all on public.cricket_player_stats_feed to service_role;
 
+
+
+-- PART 4: Shared room chat (visible in lobby and the live auction screen).
+create table if not exists public.cricket_auction_chat (
+  id bigint generated always as identity primary key,
+  room_id uuid not null references public.cricket_auction_rooms(id) on delete cascade,
+  sender_user_id uuid not null references auth.users(id) on delete cascade,
+  sender_team text not null,
+  message text not null check (char_length(message) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists cricket_auction_chat_room_created_idx
+  on public.cricket_auction_chat(room_id,created_at);
+alter table public.cricket_auction_chat enable row level security;
+drop policy if exists "cricket room members read chat" on public.cricket_auction_chat;
+create policy "cricket room members read chat" on public.cricket_auction_chat
+  for select to authenticated using (public.aqvero_cricket_is_member(room_id));
+revoke all on public.cricket_auction_chat from anon,public;
+grant select on public.cricket_auction_chat to authenticated;
+
+create or replace function public.aqvero_cricket_send_chat_message(p_room_id uuid,p_message text)
+returns bigint
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare team_value text; message_id bigint; clean_message text;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  clean_message:=trim(coalesce(p_message,''));
+  if char_length(clean_message) not between 1 and 500 then raise exception 'Message must contain 1-500 characters'; end if;
+  select team_name into team_value from public.cricket_auction_members
+    where room_id=p_room_id and user_id=auth.uid();
+  if team_value is null then raise exception 'Only room participants can use this chat'; end if;
+  insert into public.cricket_auction_chat(room_id,sender_user_id,sender_team,message)
+    values(p_room_id,auth.uid(),team_value,clean_message)
+    returning id into message_id;
+  return message_id;
+end;
+$$;
+revoke all on function public.aqvero_cricket_send_chat_message(uuid,text) from public,anon;
+grant execute on function public.aqvero_cricket_send_chat_message(uuid,text) to authenticated;
+
+do $$
+begin
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_chat') then
+    alter publication supabase_realtime add table public.cricket_auction_chat;
+  end if;
+end $$;
