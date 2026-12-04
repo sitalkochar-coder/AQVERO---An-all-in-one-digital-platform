@@ -234,7 +234,7 @@ unmatched_names=defaultdict(lambda:defaultdict(int))
 
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
-      otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
+      otherRunouts=0,unclassifiedRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,battingInnings=0,bowlingInnings=0,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None)
@@ -273,7 +273,7 @@ def parse_file(data,source_format,players,totals,seen):
     match_seen=set()
     match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_balls_faced=defaultdict(list); innings_ducks=defaultdict(int)
     match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
-    match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0})
+    match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0,"unclassifiedRunouts":0})
     for innings in m.get("innings",[]):
       innings_bat=defaultdict(int); innings_balls=defaultdict(int)
       for over in innings.get("overs",[]):
@@ -306,7 +306,7 @@ def parse_file(data,source_format,players,totals,seen):
             elif kind=="stumped": match_field[fn]["stumpings"]+=1
             elif kind=="run out":
               # Cricsheet does not consistently encode directness; do not guess.
-              match_field[fn]["otherRunouts"]+=1
+              match_field[fn]["unclassifiedRunouts"]+=1
        # End of over: count maiden for bowler only when all legal balls and no runs conceded.
        if legal_in_over>=6 and conceded_in_over==0 and over.get("deliveries"):
           last_bowler=over["deliveries"][-1].get("bowler")
