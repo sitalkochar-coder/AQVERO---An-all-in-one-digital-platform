@@ -281,7 +281,9 @@ def main():
         # Career rate points: calculate the career rate once, then multiply by
         # the number of relevant innings as requested for the auction rulebook.
         sr_points=0
-        if s["ballsFaced"]>=10 and s["battingInnings"]>0:
+        matched_player=resolve_catalog_player(name,players)
+        player_role=matched_player[2] if matched_player else ""
+        if s["ballsFaced"]>=10 and s["battingInnings"]>0 and (fmt=="Test" or player_role!="Bowler"):
           sr=100*s["runs"]/s["ballsFaced"]
           if fmt in ("T20I","IPL","IPL 2026"):
             bracket=6 if sr>160 else 4 if sr>140 else 2 if sr>=120 else -2 if 50<=sr<=60 else -4 if 40<=sr<50 else -6 if sr<40 else 0
