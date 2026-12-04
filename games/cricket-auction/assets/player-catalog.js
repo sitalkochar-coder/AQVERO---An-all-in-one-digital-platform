@@ -296,6 +296,65 @@ window.AQVERO_GET_PLAYER_TIER=function(p){
  if(formats>=2||runs>=1500||wickets>=50)return 'Silver';
  return 'Emerging';
 };
+window.AQVERO_PLAYER_STYLES={
+ 'rishabh pant|india':['Left-hand bat','Right-arm medium'],
+ 'zaheer khan|india':['Left-hand bat','Left-arm fast'],
+ 'daniel vettori|new zealand':['Left-hand bat','Slow left-arm orthodox'],
+ 'sam curran|england':['Left-hand bat','Left-arm medium-fast'],
+ 'mitchell marsh|australia':['Right-hand bat','Right-arm medium-fast'],
+ 'daryl mitchell|new zealand':['Right-hand bat','Right-arm medium'],
+ 'josh inglis|australia':['Right-hand bat','Right-arm legbreak'],
+ 'jasprit bumrah|india':['Right-hand bat','Right-arm fast'],
+ 'nicholas pooran|west indies':['Left-hand bat','Right-arm offbreak'],
+ 'tim southee|new zealand':['Right-hand bat','Right-arm fast-medium'],
+ 'dwayne bravo|west indies':['Right-hand bat','Right-arm medium-fast'],
+ 'virat kohli|india':['Right-hand bat','Right-arm medium'],
+ 'sachin tendulkar|india':['Right-hand bat','Right-arm medium'],
+ 'ms dhoni|india':['Right-hand bat','Right-arm medium'],
+ 'rohit sharma|india':['Right-hand bat','Right-arm offbreak'],
+ 'yuvraj singh|india':['Left-hand bat','Slow left-arm orthodox'],
+ 'suresh raina|india':['Left-hand bat','Right-arm offbreak'],
+ 'ab de villiers|south africa':['Right-hand bat','Right-arm medium'],
+ 'chris gayle|west indies':['Left-hand bat','Right-arm offbreak'],
+ 'kane williamson|new zealand':['Right-hand bat','Right-arm offbreak'],
+ 'steve smith|australia':['Right-hand bat','Right-arm legbreak'],
+ 'david warner|australia':['Left-hand bat','Right-arm legbreak'],
+ 'joe root|england':['Right-hand bat','Right-arm offbreak'],
+ 'babar azam|pakistan':['Right-hand bat','Right-arm offbreak'],
+ 'shakib al hasan|bangladesh':['Left-hand bat','Slow left-arm orthodox'],
+ 'ravindra jadeja|india':['Left-hand bat','Slow left-arm orthodox'],
+ 'ravichandran ashwin|india':['Right-hand bat','Right-arm offbreak'],
+ 'mitchell starc|australia':['Left-hand bat','Left-arm fast'],
+ 'trent boult|new zealand':['Left-hand bat','Left-arm fast-medium'],
+ 'kagiso rabada|south africa':['Right-hand bat','Right-arm fast'],
+ 'rashid khan|afghanistan':['Right-hand bat','Right-arm legbreak'],
+ 'lasith malinga|sri lanka':['Right-hand bat','Right-arm fast'],
+ 'wasim akram|pakistan':['Left-hand bat','Left-arm fast'],
+ 'waqar younis|pakistan':['Right-hand bat','Right-arm fast'],
+ 'glenn mcgrath|australia':['Right-hand bat','Right-arm fast-medium'],
+ 'brian lara|west indies':['Left-hand bat','Right-arm legbreak'],
+ 'rahul dravid|india':['Right-hand bat','Right-arm offbreak'],
+ 'virender sehwag|india':['Right-hand bat','Right-arm offbreak'],
+ 'sourav ganguly|india':['Left-hand bat','Right-arm medium'],
+ 'mushfiqur rahim|bangladesh':['Right-hand bat','Right-arm offbreak'],
+ 'tamim iqbal|bangladesh':['Left-hand bat','Right-arm offbreak'],
+ 'alastair cook|england':['Left-hand bat','Right-arm offbreak'],
+ 'hashim amla|south africa':['Right-hand bat','Right-arm medium'],
+ 'stuart broad|england':['Right-hand bat','Right-arm fast-medium'],
+ 'rangana herath|sri lanka':['Left-hand bat','Slow left-arm orthodox'],
+ 'jhulan goswami|india':['Right-hand bat','Right-arm medium-fast'],
+ 'ellyse perry|australia':['Right-hand bat','Right-arm fast'],
+ 'meg lanning|australia':['Right-hand bat','Right-arm medium'],
+ 'stafanie taylor|west indies':['Right-hand bat','Right-arm offbreak'],
+ 'suzie bates|new zealand':['Right-hand bat','Right-arm medium'],
+ 'sophie devine|new zealand':['Right-hand bat','Right-arm medium-fast'],
+ 'chamari athapaththu|sri lanka':['Left-hand bat','Right-arm medium']
+};
+window.AQVERO_GET_PLAYER_STYLES=function(p){
+ const key=String(p?.name||'').trim().toLowerCase()+'|'+String(p?.country||'').trim().toLowerCase();
+ const v=window.AQVERO_PLAYER_STYLES[key]||[];
+ return {batting:p?.batting_style||v[0]||'Not listed',bowling:p?.bowling_style||v[1]||'Not listed'};
+};
 window.AQVERO_PLAYER_CATALOG_COUNT=playerDirectory.length;
 
 })();
