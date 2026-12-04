@@ -1,5 +1,10 @@
 name: Refresh cricket player statistics
 on:
+  push:
+    paths:
+      - 'scripts/cricket_stats_sync.py'
+      - 'games/cricket-auction/assets/player-catalog.js'
+      - '.github/workflows/refresh-cricket-player-stats.yml'
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
