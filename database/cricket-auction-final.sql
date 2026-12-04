@@ -1,3 +1,120 @@
+-- AQVERO Cricket Auction — consolidated Supabase setup
+-- Run this ONE file in the AQVERO Supabase SQL Editor.
+-- Includes the room/lobby schema, secure multiplayer auction RPCs,
+-- host-editable settings, team-name editing, lobby leave/host handover, and career stats feed.
+-- Re-runnable schema statements are used where supported; inspect existing
+-- custom policies/data before applying to a production project.
+
+-- PART 1: Rooms, members, events and membership security
+-- AQVERO Cricket Auction rooms: secure lobby + Realtime foundation
+-- Requires Supabase Auth. Enable Anonymous Sign-ins in Authentication -> Providers.
+-- Room creation/joining happen through RPCs so clients cannot forge membership.
+create table if not exists public.cricket_auction_rooms (
+  id uuid primary key default gen_random_uuid(),
+  room_code text not null unique check (room_code ~ '^[A-HJ-NP-Z2-9]{6}$'),
+  host_id uuid not null references auth.users(id) on delete cascade,
+  settings jsonb not null default '{}'::jsonb,
+  status text not null default 'lobby' check (status in ('lobby','auction','finished')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.cricket_auction_members (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid not null references public.cricket_auction_rooms(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  team_name text not null check (char_length(team_name) between 1 and 30),
+  joined_at timestamptz not null default now(),
+  unique(room_id,user_id)
+);
+
+create table if not exists public.cricket_auction_events (
+  id bigint generated always as identity primary key,
+  room_id uuid not null references public.cricket_auction_rooms(id) on delete cascade,
+  actor_id uuid references auth.users(id) on delete set null,
+  event_type text not null check (event_type in ('bid','pass','sold','unsold','start','settings')),
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- Keep the event constraint compatible with settings changes and auction completion.
+alter table public.cricket_auction_events drop constraint if exists cricket_auction_events_event_type_check;
+alter table public.cricket_auction_events add constraint cricket_auction_events_event_type_check
+  check (event_type in ('bid','pass','sold','unsold','start','settings'));
+
+alter table public.cricket_auction_rooms enable row level security;
+alter table public.cricket_auction_members enable row level security;
+alter table public.cricket_auction_events enable row level security;
+
+create or replace function public.aqvero_cricket_is_member(p_room_id uuid)
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.cricket_auction_members m
+    where m.room_id = p_room_id and m.user_id = auth.uid()
+  );
+$$;
+
+drop policy if exists "cricket members read rooms" on public.cricket_auction_rooms;
+create policy "cricket members read rooms" on public.cricket_auction_rooms
+for select to authenticated using (public.aqvero_cricket_is_member(id));
+
+drop policy if exists "cricket members read members" on public.cricket_auction_members;
+create policy "cricket members read members" on public.cricket_auction_members
+for select to authenticated using (public.aqvero_cricket_is_member(room_id));
+
+drop policy if exists "cricket members read events" on public.cricket_auction_events;
+create policy "cricket members read events" on public.cricket_auction_events
+for select to authenticated using (public.aqvero_cricket_is_member(room_id));
+
+create or replace function public.aqvero_cricket_create_room(
+  p_room_code text,
+  p_team_name text,
+  p_settings jsonb default '{}'::jsonb
+)
+returns table(room_id uuid, room_code text)
+language plpgsql security definer
+set search_path = public
+as $$
+declare v_room_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  if p_room_code !~ '^[A-HJ-NP-Z2-9]{6}$' then raise exception 'Invalid room code'; end if;
+  if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
+  insert into public.cricket_auction_rooms(room_code,host_id,settings)
+  values (p_room_code,auth.uid(),coalesce(p_settings,'{}'::jsonb))
+  returning id into v_room_id;
+  insert into public.cricket_auction_members(room_id,user_id,team_name)
+  values (v_room_id,auth.uid(),trim(p_team_name));
+  return query select v_room_id,p_room_code;
+end;
+$$;
+
+drop function if exists public.aqvero_cricket_start_room(uuid);
+
+revoke all on function public.aqvero_cricket_is_member(uuid) from public, anon;
+revoke all on function public.aqvero_cricket_create_room(text,text,jsonb) from public, anon;
+grant execute on function public.aqvero_cricket_is_member(uuid) to authenticated;
+grant execute on function public.aqvero_cricket_create_room(text,text,jsonb) to authenticated;
+
+-- Add tables to Realtime publication safely (re-running this script is supported).
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_rooms') then
+    alter publication supabase_realtime add table public.cricket_auction_rooms;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_members') then
+    alter publication supabase_realtime add table public.cricket_auction_members;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='cricket_auction_events') then
+    alter publication supabase_realtime add table public.cricket_auction_events;
+  end if;
+end $$;
+
+
+-- PART 2: Shared auction engine, bidding, player picks and state
 -- AQVERO Cricket Auction — final multiplayer upgrade
 -- The consolidated database/cricket-auction-complete.sql includes the room/lobby schema before this engine.
 -- This script does not store completed personal history: each device keeps its last 10 in IndexedDB.
@@ -21,7 +138,7 @@ returns table(room_id uuid,room_code text,room_status text)
 language plpgsql security definer
 set search_path=public,pg_temp
 as $$
-declare v_room public.cricket_auction_rooms%rowtype; member_count integer; team_limit integer;
+declare v_room public.cricket_auction_rooms%rowtype;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
@@ -29,12 +146,6 @@ begin
   where r.room_code=upper(trim(p_room_code)) for update;
   if not found then raise exception 'Room not found. Check the code.'; end if;
   if v_room.status<>'lobby' then raise exception 'This auction has already started'; end if;
-  if not exists(select 1 from public.cricket_auction_members m where m.room_id=v_room.id and m.user_id=auth.uid()) then
-    select count(*) into member_count from public.cricket_auction_members m where m.room_id=v_room.id;
-    team_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
-    if team_limit not between 2 and 10 then raise exception 'Room team limit must be between 2 and 10'; end if;
-    if member_count>=team_limit then raise exception 'This room is full'; end if;
-  end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values(v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
@@ -131,7 +242,6 @@ declare
   selection_mode text;
   format_value text;
   player_limit integer;
-  team_limit integer;
   picked_count integer;
   lots_value jsonb;
 begin
@@ -147,8 +257,7 @@ begin
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   format_value:=coalesce(cfg->>'format','T20I');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
-  team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -175,8 +284,6 @@ begin
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<1 then raise exception 'At least one team must be in the lobby before starting'; end if;
-  if m_count>team_limit then raise exception 'Room has more teams than configured'; end if;
-  if m_count>10 then raise exception 'A room can have at most 10 teams'; end if;
 
   select jsonb_agg(
     jsonb_build_object(
@@ -232,6 +339,9 @@ begin
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
   if s is null then raise exception 'Auction has not started'; end if;
   if s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
+  if nullif(s->>'starts_at','') is not null and now()<(s->>'starts_at')::timestamptz then
+    raise exception 'The 5-second auction countdown is still running';
+  end if;
 
   teams:=s->'teams';
   for i in 0..jsonb_array_length(teams)-1 loop
@@ -306,6 +416,9 @@ begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
   if s is null or s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
+  if nullif(s->>'starts_at','') is not null and now()<(s->>'starts_at')::timestamptz then
+    raise exception 'The 5-second auction countdown is still running';
+  end if;
   teams:=s->'teams';
   for i in 0..jsonb_array_length(teams)-1 loop
     if teams->i->>'user_id'=auth.uid()::text then is_member:=true; exit; end if;
@@ -514,6 +627,37 @@ $$;
 revoke all on function public.aqvero_cricket_update_room_settings(uuid,jsonb) from public,anon;
 grant execute on function public.aqvero_cricket_update_room_settings(uuid,jsonb) to authenticated;
 
+-- Members may leave a lobby; if the host leaves, the empty room is deleted.
+create or replace function public.aqvero_cricket_leave_room(p_room_id uuid)
+returns boolean
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare r public.cricket_auction_rooms%rowtype; removed integer; next_host uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select * into r from public.cricket_auction_rooms where id=p_room_id for update;
+  if not found then return false; end if;
+  if r.status<>'lobby' then raise exception 'You cannot leave after the auction has started'; end if;
+  if not exists(select 1 from public.cricket_auction_members where room_id=p_room_id and user_id=auth.uid()) then return false; end if;
+  if r.host_id=auth.uid() then
+    select user_id into next_host from public.cricket_auction_members
+      where room_id=p_room_id and user_id<>auth.uid()
+      order by joined_at,user_id limit 1;
+    if next_host is null then
+      delete from public.cricket_auction_rooms where id=p_room_id;
+      return true;
+    end if;
+    update public.cricket_auction_rooms set host_id=next_host,updated_at=now() where id=p_room_id;
+  end if;
+  delete from public.cricket_auction_members where room_id=p_room_id and user_id=auth.uid();
+  get diagnostics removed=row_count;
+  return removed=1;
+end;
+$$;
+revoke all on function public.aqvero_cricket_leave_room(uuid) from public,anon;
+grant execute on function public.aqvero_cricket_leave_room(uuid) to authenticated;
+
 -- Any participant may rename their own team while the room is still in the lobby.
 create or replace function public.aqvero_cricket_update_team_name(p_room_id uuid,p_team_name text)
 returns text
@@ -535,3 +679,42 @@ end;
 $$;
 revoke all on function public.aqvero_cricket_update_team_name(uuid,text) from public,anon;
 grant execute on function public.aqvero_cricket_update_team_name(uuid,text) to authenticated;
+
+
+
+-- PART 3: Career statistics feed used by Player Directory and final leaderboards.
+create table if not exists public.cricket_player_stats_feed (
+  player_key text not null,
+  player_name text not null,
+  country text not null,
+  format text not null check (format in ('Test','ODI','T20I','IPL','IPL 2026')),
+  stats jsonb not null default '{}'::jsonb,
+  matches integer not null default 0 check (matches >= 0),
+  source_name text,
+  source_url text,
+  synced_at timestamptz not null default now(),
+  primary key (player_key, format)
+);
+
+alter table public.cricket_player_stats_feed
+  add column if not exists player_key text,
+  add column if not exists player_name text,
+  add column if not exists country text,
+  add column if not exists format text,
+  add column if not exists stats jsonb not null default '{}'::jsonb,
+  add column if not exists matches integer not null default 0,
+  add column if not exists source_name text,
+  add column if not exists source_url text,
+  add column if not exists synced_at timestamptz not null default now();
+
+create unique index if not exists cricket_player_stats_feed_player_format_uidx
+  on public.cricket_player_stats_feed(player_key, format);
+
+alter table public.cricket_player_stats_feed enable row level security;
+drop policy if exists "authenticated read cricket stats feed" on public.cricket_player_stats_feed;
+create policy "authenticated read cricket stats feed"
+  on public.cricket_player_stats_feed for select to authenticated using (true);
+revoke all on public.cricket_player_stats_feed from anon, public;
+grant select on public.cricket_player_stats_feed to authenticated;
+grant all on public.cricket_player_stats_feed to service_role;
+
