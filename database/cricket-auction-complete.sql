@@ -1,7 +1,7 @@
 -- AQVERO Cricket Auction — consolidated Supabase setup
 -- Run this ONE file in the AQVERO Supabase SQL Editor.
 -- Includes the room/lobby schema, secure multiplayer auction RPCs,
--- host-editable settings, member team-name editing, and career stats feed.
+-- host-editable settings, team-name editing, lobby leave/host handover, and career stats feed.
 -- Re-runnable schema statements are used where supported; inspect existing
 -- custom policies/data before applying to a production project.
 
