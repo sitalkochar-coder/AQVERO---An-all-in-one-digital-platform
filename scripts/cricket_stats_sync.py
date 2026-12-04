@@ -130,7 +130,7 @@ unmatched_names=defaultdict(lambda:defaultdict(int))
 def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
-      ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
+      ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,battingInnings=0,bowlingInnings=0,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None)
 
@@ -223,7 +223,7 @@ def parse_file(data,source_format,players,totals,seen):
       s=totals[source_format][pk]
       if rawname in match_bat:
         runs=match_bat[rawname]; balls=match_balls[rawname]
-        s["runs"]+=runs; s["ballsFaced"]+=balls
+        s["runs"]+=runs; s["ballsFaced"]+=balls; s["battingInnings"]+=len(innings_runs[rawname])
         s["ducks"]+=innings_ducks[rawname]
         for inn in m.get("innings",[]):
           for ov in inn.get("overs",[]):
@@ -241,6 +241,7 @@ def parse_file(data,source_format,players,totals,seen):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
       if rawname in match_bowl:
+        s["bowlingInnings"]+=sum(1 for inn in m.get("innings",[]) if any(d.get("bowler")==rawname for ov in inn.get("overs",[]) for d in ov.get("deliveries",[])))
         b=match_bowl[rawname]; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
         s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
         s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
@@ -254,29 +255,7 @@ def parse_file(data,source_format,players,totals,seen):
         for k,v in match_field[rawname].items():
           if k!="directRunouts": s[k]+=v
         if match_field[rawname]["catches"]>=3: s["threeCatchMatches"]+=1
-      # Match-level rate bonuses. These are accumulated only after checking
-      # the format's minimum participation and role rules.
-      if rawname in match_bat:
-        if source_format in ("T20I","IPL","IPL 2026") and role!="Bowler" and match_balls[rawname]>=1:
-          sr=100*match_bat[rawname]/match_balls[rawname]
-          s["strikeRatePoints"] += 6 if sr>170 else 4 if sr>150 else 2 if sr>=130 else -2 if 60<=sr<=70 else -4 if 50<=sr<60 else -6 if sr<50 else 0
-        elif source_format=="ODI" and role!="Bowler" and match_balls[rawname]>=20:
-          sr=100*match_bat[rawname]/match_balls[rawname]
-          s["strikeRatePoints"] += 6 if sr>140 else 4 if sr>120 else 2 if sr>=100 else -2 if 40<=sr<=50 else -4 if 30<=sr<40 else -6 if sr<30 else 0
-        elif source_format=="Test":
-          for runs_in_innings,balls_in_innings in zip(innings_runs[rawname],innings_balls_faced[rawname]):
-            if balls_in_innings>=25:
-              sr=100*runs_in_innings/balls_in_innings
-              s["strikeRatePoints"] += 10 if sr>150 else 8 if sr>125 else 6 if sr>100 else 4 if sr>=80 else 0
-      if rawname in match_bowl and source_format in ("T20I","IPL","IPL 2026","ODI"):
-        b=match_bowl[rawname]
-        min_balls=12 if source_format in ("T20I","IPL","IPL 2026") else 30
-        if b["balls"]>=min_balls:
-          economy=6*b["runs"]/b["balls"]
-          if source_format in ("T20I","IPL","IPL 2026"):
-            s["economyPoints"] += 6 if economy<5 else 4 if economy<6 else 2 if economy<=7 else 0 if economy<10 else -2 if economy<=11 else -4 if economy<=12 else -6
-          else:
-            s["economyPoints"] += 6 if economy<2.5 else 4 if economy<3.5 else 2 if economy<=4.5 else 0 if economy<7 else -2 if economy<=8 else -4 if economy<=9 else -6
+      # Career strike-rate and economy points are calculated once after all innings are aggregated.
       s["matches"]+=1
     seen[source_format].add(os.path.basename(current_file))
 
@@ -299,6 +278,32 @@ def main():
     for fmt,by_player in totals.items():
       for pk,s in by_player.items():
         name,country=pk.split("|",1)
+        # Career rate points: calculate the career rate once, then multiply by
+        # the number of relevant innings as requested for the auction rulebook.
+        sr_points=0
+        if s["ballsFaced"]>=10 and s["battingInnings"]>0:
+          sr=100*s["runs"]/s["ballsFaced"]
+          if fmt in ("T20I","IPL","IPL 2026"):
+            bracket=6 if sr>160 else 4 if sr>140 else 2 if sr>=120 else -2 if 50<=sr<=60 else -4 if 40<=sr<50 else -6 if sr<40 else 0
+          elif fmt=="ODI" and s["ballsFaced"]>=20:
+            bracket=6 if sr>130 else 4 if sr>110 else 2 if sr>=90 else -2 if 30<=sr<=40 else -4 if 20<=sr<30 else -6 if sr<20 else 0
+          elif fmt=="Test" and s["ballsFaced"]>=25:
+            bracket=10 if sr>140 else 8 if sr>115 else 6 if sr>90 else 4 if sr>=70 else 0
+          else:
+            bracket=0
+          sr_points=bracket*s["battingInnings"]
+        s["strikeRatePoints"]=sr_points
+        economy_points=0
+        if s["ballsBowled"]>0 and s["bowlingInnings"]>0:
+          overs=s["ballsBowled"]/6
+          economy=6*s["runsConceded"]/s["ballsBowled"]
+          if fmt in ("T20I","IPL","IPL 2026") and overs>=2:
+            bracket=6 if economy<5 else 4 if economy<6 else 2 if economy<=7 else 0 if economy<10 else -2 if economy<=11 else -4 if economy<=12 else -6
+            economy_points=bracket*s["bowlingInnings"]
+          elif fmt=="ODI" and overs>=5:
+            bracket=6 if economy<2.5 else 4 if economy<3.5 else 2 if economy<=4.5 else 0 if economy<7 else -2 if economy<=8 else -4 if economy<=9 else -6
+            economy_points=bracket*s["bowlingInnings"]
+        s["economyPoints"]=economy_points
         stats={k:v for k,v in s.items() if k not in ("matches","ballsFaced","ballsBowled","runsConceded","batDismissals")}
         stats["battingAverage"]=round(s["runs"]/s["batDismissals"],2) if s["batDismissals"] else None
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
