@@ -83,7 +83,7 @@ grant select on public.aqvero_retention_notices to authenticated;
 -- relationship if this table existed before the foreign key was introduced.
 delete from public.aqvero_retention_notices n
 where not exists(select 1 from public.aqvero_user_data d where d.id=n.record_id);
-do $
+do $retention_fk$
 begin
   if not exists(
     select 1 from pg_constraint
@@ -95,7 +95,7 @@ begin
       foreign key(record_id) references public.aqvero_user_data(id) on delete cascade;
   end if;
 end;
-$;
+$retention_fk$;
 
 alter table public.aqvero_retention_notices enable row level security;
 
@@ -141,13 +141,31 @@ begin
 end;
 $$;
 
--- Enable pg_cron in Supabase Dashboard → Database → Extensions first.
--- Then run these two statements. The jobs queue advance notices daily and
--- purge expired data daily. Users should see the queued notice in Account.
--- select cron.schedule('aqvero-retention-notices', '15 2 * * *',
---   $$select public.aqvero_queue_retention_notices();$$);
--- select cron.schedule('aqvero-retention-purge', '30 2 * * *',
---   $$select public.aqvero_purge_expired_user_data();$$);
+-- Schedule jobs automatically when pg_cron is enabled. If it is not
+-- enabled in this Supabase project, the migration remains successful and
+-- prints a notice; enable pg_cron and rerun this file to schedule the jobs.
+do $retention_cron$
+declare cron_enabled boolean; job_exists boolean;
+begin
+  select exists(select 1 from pg_extension where extname='pg_cron') into cron_enabled;
+  if cron_enabled then
+    execute 'select exists(select 1 from cron.job where jobname=$1)'
+      into job_exists using 'aqvero-retention-notices';
+    if not job_exists then
+      execute 'select cron.schedule($1,$2,$3)'
+        using 'aqvero-retention-notices','15 2 * * *','select public.aqvero_queue_retention_notices();';
+    end if;
+    execute 'select exists(select 1 from cron.job where jobname=$1)'
+      into job_exists using 'aqvero-retention-purge';
+    if not job_exists then
+      execute 'select cron.schedule($1,$2,$3)'
+        using 'aqvero-retention-purge','30 2 * * *','select public.aqvero_purge_expired_user_data();';
+    end if;
+  else
+    raise notice 'pg_cron is not enabled; retention jobs were not scheduled.';
+  end if;
+end;
+$retention_cron$;
 
 -- Functions are intended for scheduled database execution, not public RPC.
 revoke all on function public.aqvero_queue_retention_notices() from public, anon, authenticated;
