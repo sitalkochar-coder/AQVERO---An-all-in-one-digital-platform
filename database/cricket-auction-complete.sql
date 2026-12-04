@@ -1,11 +1,11 @@
--- AQVERO Cricket Auction — single consolidated Supabase setup
--- Run this ONE file in Supabase SQL Editor after selecting the AQVERO project.
--- Includes room/lobby schema, shared auction RPCs, player-pick/state tables,
--- and the career-statistics feed used by the end-of-auction leaderboard.
--- Safe to re-run for the schema objects managed below; review any pre-existing
--- custom policies or tables before applying to a production project.
+-- AQVERO Cricket Auction — consolidated Supabase setup
+-- Run this ONE file in the AQVERO Supabase SQL Editor.
+-- It includes the room/lobby schema, secure multiplayer auction RPCs,
+-- host-editable settings, member team-name editing, and career stats feed.
+-- Re-runnable schema statements are used where supported; inspect existing
+-- custom policies/data before applying to a production project.
 
--- PART 1: Secure rooms, members and event foundation
+-- PART 1: Rooms, members, events and membership security
 -- AQVERO Cricket Auction rooms: secure lobby + Realtime foundation
 -- Requires Supabase Auth. Enable Anonymous Sign-ins in Authentication -> Providers.
 -- Room creation/joining happen through RPCs so clients cannot forge membership.
@@ -150,9 +150,9 @@ begin
 end $$;
 
 
--- PART 2: Shared auction engine, bidding, teams and completion
+-- PART 2: Shared auction engine, bidding, player picks and state
 -- AQVERO Cricket Auction — final multiplayer upgrade
--- Run this AFTER database/cricket-auction-rooms.sql (the room/lobby schema).
+-- The consolidated database/cricket-auction-complete.sql includes the room/lobby schema before this engine.
 -- This script does not store completed personal history: each device keeps its last 10 in IndexedDB.
 -- It adds the shared auction engine, live purse/squad state, pass support and one unsold-player return round.
 
@@ -612,11 +612,76 @@ end $$;
 -- Personal auction history is intentionally NOT written to Supabase.
 -- Each participant's browser stores their own latest 10 completed auctions in IndexedDB.
 
+-- Host-only lobby settings editor. Settings become immutable once bidding starts.
+create or replace function public.aqvero_cricket_update_room_settings(p_room_id uuid,p_settings jsonb)
+returns jsonb
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare r public.cricket_auction_rooms%rowtype; v jsonb; purse_value numeric; squad_limit integer; seconds_value integer; player_limit integer; selection_mode text; format_value text; visibility_value text;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  select * into r from public.cricket_auction_rooms where id=p_room_id for update;
+  if not found then raise exception 'Room not found'; end if;
+  if r.host_id<>auth.uid() then raise exception 'Only the host can edit room settings'; end if;
+  if r.status<>'lobby' then raise exception 'Room settings are locked after the auction starts'; end if;
+  purse_value:=coalesce(nullif(p_settings->>'purse','')::numeric,nullif(r.settings->>'purse','')::numeric,1000000000);
+  squad_limit:=coalesce(nullif(p_settings->>'squad_size','')::integer,nullif(r.settings->>'squad_size','')::integer,15);
+  seconds_value:=coalesce(nullif(p_settings->>'bid_seconds','')::integer,nullif(r.settings->>'bid_seconds','')::integer,10);
+  player_limit:=coalesce(nullif(p_settings->>'player_limit','')::integer,nullif(r.settings->>'player_limit','')::integer,100);
+  selection_mode:=coalesce(p_settings->>'selection_mode',r.settings->>'selection_mode','random');
+  format_value:=coalesce(p_settings->>'format',r.settings->>'format','T20I');
+  visibility_value:=coalesce(p_settings->>'visibility',r.settings->>'visibility','private');
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000)
+     or squad_limit not in (11,15,20,25)
+     or seconds_value not in (5,10,15,20)
+     or player_limit not between 1 and 1000
+     or selection_mode not in ('random','group')
+     or format_value not in ('Test','ODI','T20I','IPL','IPL 2026')
+     or visibility_value not in ('public','private') then
+    raise exception 'One or more room settings are invalid';
+  end if;
+  v:=coalesce(r.settings,'{}'::jsonb)||jsonb_build_object(
+    'purse',purse_value,'squad_size',squad_limit,'bid_seconds',seconds_value,
+    'player_limit',player_limit,'selection_mode',selection_mode,'format',format_value,
+    'visibility',visibility_value,
+    'fine_enabled',coalesce((p_settings->>'fine_enabled')::boolean,(r.settings->>'fine_enabled')::boolean,true),
+    'auto_start',coalesce((p_settings->>'auto_start')::boolean,(r.settings->>'auto_start')::boolean,true)
+  );
+  update public.cricket_auction_rooms set settings=v,updated_at=now() where id=p_room_id;
+  insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
+  values(p_room_id,auth.uid(),'settings',jsonb_build_object('updated',true));
+  return v;
+end;
+$$;
+revoke all on function public.aqvero_cricket_update_room_settings(uuid,jsonb) from public,anon;
+grant execute on function public.aqvero_cricket_update_room_settings(uuid,jsonb) to authenticated;
 
--- PART 3: Career statistics feed
+-- Any participant may rename their own team while the room is still in the lobby.
+create or replace function public.aqvero_cricket_update_team_name(p_room_id uuid,p_team_name text)
+returns text
+language plpgsql security definer
+set search_path=public,pg_temp
+as $$
+declare room_status text; result_name text;
+begin
+  if auth.uid() is null then raise exception 'Sign-in required'; end if;
+  if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
+  select status into room_status from public.cricket_auction_rooms where id=p_room_id;
+  if room_status is distinct from 'lobby' then raise exception 'Team names can only be changed before the auction starts'; end if;
+  update public.cricket_auction_members set team_name=trim(p_team_name)
+    where room_id=p_room_id and user_id=auth.uid()
+    returning team_name into result_name;
+  if result_name is null then raise exception 'You are not a member of this room'; end if;
+  return result_name;
+end;
+$$;
+revoke all on function public.aqvero_cricket_update_team_name(uuid,text) from public,anon;
+grant execute on function public.aqvero_cricket_update_team_name(uuid,text) to authenticated;
 
--- Career statistics feed used by the Player Directory and final auction leaderboard.
--- The sync script writes with service_role; signed-in anonymous/authenticated clients read.
+
+
+-- PART 3: Career statistics feed used by Player Directory and final leaderboards.
 create table if not exists public.cricket_player_stats_feed (
   player_key text not null,
   player_name text not null,
@@ -631,8 +696,10 @@ create table if not exists public.cricket_player_stats_feed (
 );
 
 alter table public.cricket_player_stats_feed
+  add column if not exists player_key text,
   add column if not exists player_name text,
   add column if not exists country text,
+  add column if not exists format text,
   add column if not exists stats jsonb not null default '{}'::jsonb,
   add column if not exists matches integer not null default 0,
   add column if not exists source_name text,
