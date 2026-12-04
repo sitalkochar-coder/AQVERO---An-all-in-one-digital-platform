@@ -116,30 +116,14 @@ begin
 end;
 $$;
 
-create or replace function public.aqvero_cricket_start_room(p_room_id uuid)
-returns void
-language plpgsql security definer
-set search_path = public
-as $$
-begin
-  if auth.uid() is null then raise exception 'Sign-in required'; end if;
-  update public.cricket_auction_rooms
-  set status='auction', updated_at=now()
-  where id=p_room_id and host_id=auth.uid() and status='lobby';
-  if not found then raise exception 'Only the room host can start this lobby'; end if;
-  insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
-  values(p_room_id,auth.uid(),'start','{}'::jsonb);
-end;
-$$;
+drop function if exists public.aqvero_cricket_start_room(uuid);
 
 revoke all on function public.aqvero_cricket_is_member(uuid) from public, anon;
 revoke all on function public.aqvero_cricket_create_room(text,text,jsonb) from public, anon;
 revoke all on function public.aqvero_cricket_join_room(text,text) from public, anon;
-revoke all on function public.aqvero_cricket_start_room(uuid) from public, anon;
 grant execute on function public.aqvero_cricket_is_member(uuid) to authenticated;
 grant execute on function public.aqvero_cricket_create_room(text,text,jsonb) to authenticated;
 grant execute on function public.aqvero_cricket_join_room(text,text) to authenticated;
-grant execute on function public.aqvero_cricket_start_room(uuid) to authenticated;
 
 -- Add tables to Realtime publication safely (re-running this script is supported).
 do $$
