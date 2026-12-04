@@ -36,7 +36,7 @@ AQVERO is a growing collection of practical digital tools designed to be simple,
 
 - **AQVERO Games** — Word Guess, Tic-Tac-Toe, Connect Four, Memory Match, 2048, Snake, Math Sprint, Quiz and Reaction Test. Word Guess includes six-attempt feedback and on-screen/physical keyboard input; Tic-Tac-Toe uses minimax and Connect Four uses tactical win/block logic.
 - **Cricket Auction** — Solo vs computer and shared public/private rooms, tiered pricing, room-wise end-of-auction leaderboards and local history.
-- The consolidated Supabase setup is `database/cricket-auction-complete.sql`; career-statistics sync is handled by `scripts/cricket_stats_sync.py`.
+- The single consolidated Supabase setup is `database/cricket-auction-final.sql`; career-statistics sync is handled by `scripts/cricket_stats_sync.py`.
 
 ## Privacy & Security
 - `tools/before-you-share/index.html` — manual screenshot redaction with solid masks; automatic sensitive-data detection is not implemented.
@@ -78,7 +78,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). A successful GitHub commit does not itself p
 - `tools/scientific-calculator/index.html` — Scientific calculator with degree/radian modes, trigonometry, logarithms, roots, powers, constants and recent history. Uses Math.js from a CDN.
 
 ### Shopping & Prices
-- `tools/price-tracker/index.html` — local product watchlist, manually recorded prices, target-price tracking and price history. Does not automatically fetch live retailer prices.
+- `tools/price-tracker/index.html` — local product watchlist, supported-store URL price extraction where available, manual price fallback, target-price tracking, history and JSON backup/restore. Extraction depends on retailer page access and is not a guaranteed live monitoring service.
 
 ### Education & Student Tools
 - `tools/student-toolkit/index.html` — study planner, weekly timetable, tasks/revision tracker and exam countdown. Data is stored locally in the browser.
