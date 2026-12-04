@@ -11,7 +11,7 @@
   function calculateCareer(stats,format){
     const r=FORMAT_RULES[format]; if(!r)return null;
     const s=stats&&typeof stats==="object"?stats:{}, has=(k)=>s[k]!==undefined&&s[k]!==null&&s[k]!=="";
-    const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","directRunouts","otherRunouts","ducks","economyPoints","strikeRatePoints"];
+    const required=["runs","fours","sixes","wickets","lbwBowled","catches","stumpings","otherRunouts","ducks","economyPoints","strikeRatePoints"];
     const supplied=required.filter(has);
     let points=n(s.runs)+4*n(s.fours)+6*n(s.sixes)+r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled)+8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts)+r.duck*n(s.ducks);
     const breakdown={batting:n(s.runs)+4*n(s.fours)+6*n(s.sixes),bowling:r.wicket*n(s.wickets)+r.lbw*n(s.lbwBowled),fielding:8*n(s.catches)+12*n(s.stumpings)+12*n(s.directRunouts)+6*n(s.otherRunouts),ducks:r.duck*n(s.ducks)};
