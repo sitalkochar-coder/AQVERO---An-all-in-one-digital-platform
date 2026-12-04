@@ -97,7 +97,7 @@ begin
   if v_room.status <> 'lobby' then raise exception 'This auction has already started'; end if;
   select count(*) into v_members from public.cricket_auction_members where room_id=v_room.id;
   v_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
-  if v_members>=v_limit then raise exception 'This room is full'; end if;
+  if v_members>=v_limit and not exists(select 1 from public.cricket_auction_members where room_id=v_room.id and user_id=auth.uid()) then raise exception 'This room is full'; end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values (v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
