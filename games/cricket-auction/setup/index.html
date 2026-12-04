@@ -98,7 +98,7 @@ const increments=p.category==='GOAT'?[20000000,50000000,100000000]:p.category===
 $('bidStep').innerHTML=increments.map(v=>'<option value="'+v+'">'+(v>=10000000?'₹'+(v/10000000)+' crore':'₹'+(v/100000)+' lakh')+'</option>').join('');$('bidStep').value=String(increments[0]);
 saveAuctionSession();$('lotCounter').textContent='Lot '+(state.idx+1)+' / '+state.pool.length;$('currentName').textContent=p.name;
 $('playerMeta').textContent=flagFor(p.country)+' '+p.country+' · '+String(p.status||'Active');
-$('currentInfo').textContent=[p.role,p.category,$('matchFormat').value].filter(Boolean).join(' · ');
+$('currentInfo').textContent=[p.role,p.category,$('matchFormat').value,String($('matchFormat').value).startsWith('IPL')&&p.ipl_team?'IPL team: '+p.ipl_team:''].filter(Boolean).join(' · ');
 $('currentSkills').innerHTML='<span class="pill">Batting: '+(p.batting_style||'Not listed')+'</span><span class="pill">Bowling: '+(p.bowling_style||'Not listed')+'</span>';
 $('currentBid').textContent=money(p.base)+' · Base price';$('currentLeader').textContent='Opening base bid';$('turnHint').textContent='You control '+state.teams[0].name+'. Computer franchises can bid after your opening bid.';renderTeams()}
 function renderTeams(){$('teamStats').innerHTML=state.teams.map((t,i)=>'<div class="stat"><small>'+(i===0?'⭐ ':'')+t.name+'</small><strong>'+money(t.purse-t.spent)+'</strong><small>Remaining · '+t.squad.length+'/'+state.max+' players</small></div>').join('');if(state.current){const step=state.leader<0?0:Number($('bidStep').value)||2500000;$('raiseBid').disabled=state.leader===0||!canBid(0,state.bid+step);$('raiseBid').textContent=state.leader<0?'Place base bid':'Place bid'}}
