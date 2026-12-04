@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build career aggregates from Cricsheet JSON scorecards and upsert to Supabase."""
-import io, json, os, re, zipfile, urllib.request, datetime, unicodedata
+import io, json, os, re, zipfile, urllib.request, datetime, unicodedata, time
 from collections import defaultdict
 
 SUPABASE_URL=os.environ["SUPABASE_URL"].rstrip("/")
@@ -136,9 +136,21 @@ def empty():
 
 def download_zip(name):
     url=ROOT+name+"_json.zip"
-    req=urllib.request.Request(url,headers={"User-Agent":"AQVERO-CricketStats/1.0"})
-    with urllib.request.urlopen(req,timeout=120) as response:
-        return zipfile.ZipFile(io.BytesIO(response.read())),url
+    last_error=None
+    for attempt,delay in enumerate((0,5,15,30),start=1):
+        if delay: time.sleep(delay)
+        req=urllib.request.Request(url,headers={"User-Agent":"AQVERO-CricketStats/1.0","Accept":"application/zip,application/octet-stream"})
+        try:
+            with urllib.request.urlopen(req,timeout=180) as response:
+                payload=response.read()
+            if not payload.startswith(b"PK") or not zipfile.is_zipfile(io.BytesIO(payload)):
+                preview=payload[:120].decode("utf-8","replace")
+                raise zipfile.BadZipFile("Cricsheet returned a non-ZIP response: "+preview)
+            return zipfile.ZipFile(io.BytesIO(payload)),url
+        except Exception as exc:
+            last_error=exc
+            print("Download attempt",attempt,"failed for",name,str(exc)[:240])
+    raise RuntimeError("Could not download valid Cricsheet archive "+name+": "+str(last_error))
 
 def parse_file(data,source_format,players,totals,seen):
     try: m=json.loads(data)
