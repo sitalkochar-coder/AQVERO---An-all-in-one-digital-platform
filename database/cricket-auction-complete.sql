@@ -100,7 +100,7 @@ returns table(room_id uuid, room_code text, room_status text)
 language plpgsql security definer
 set search_path = public
 as $$
-declare v_room public.cricket_auction_rooms%rowtype; v_members integer; v_limit integer;
+declare v_room public.cricket_auction_rooms%rowtype;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
@@ -109,8 +109,6 @@ begin
   if not found then raise exception 'Room not found. Check the code.'; end if;
   if v_room.status <> 'lobby' then raise exception 'This auction has already started'; end if;
   select count(*) into v_members from public.cricket_auction_members where room_id=v_room.id;
-  v_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
-  if v_members>=v_limit and not exists(select 1 from public.cricket_auction_members where room_id=v_room.id and user_id=auth.uid()) then raise exception 'This room is full'; end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values (v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
@@ -182,7 +180,7 @@ returns table(room_id uuid,room_code text,room_status text)
 language plpgsql security definer
 set search_path=public,pg_temp
 as $$
-declare v_room public.cricket_auction_rooms%rowtype; member_count integer; team_limit integer;
+declare v_room public.cricket_auction_rooms%rowtype;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   if char_length(trim(p_team_name)) not between 1 and 30 then raise exception 'Team name must be 1-30 characters'; end if;
@@ -190,12 +188,6 @@ begin
   where r.room_code=upper(trim(p_room_code)) for update;
   if not found then raise exception 'Room not found. Check the code.'; end if;
   if v_room.status<>'lobby' then raise exception 'This auction has already started'; end if;
-  if not exists(select 1 from public.cricket_auction_members m where m.room_id=v_room.id and m.user_id=auth.uid()) then
-    select count(*) into member_count from public.cricket_auction_members m where m.room_id=v_room.id;
-    team_limit:=coalesce(nullif(v_room.settings->>'team_count','')::integer,10);
-    if team_limit not between 2 and 10 then raise exception 'Room team limit must be between 2 and 10'; end if;
-    if member_count>=team_limit then raise exception 'This room is full'; end if;
-  end if;
   insert into public.cricket_auction_members(room_id,user_id,team_name)
   values(v_room.id,auth.uid(),trim(p_team_name))
   on conflict on constraint cricket_auction_members_room_id_user_id_key do update set team_name=excluded.team_name;
@@ -292,7 +284,6 @@ declare
   selection_mode text;
   format_value text;
   player_limit integer;
-  team_limit integer;
   picked_count integer;
   lots_value jsonb;
 begin
@@ -308,8 +299,7 @@ begin
   selection_mode:=coalesce(cfg->>'selection_mode','random');
   format_value:=coalesce(cfg->>'format','T20I');
   player_limit:=coalesce(nullif(cfg->>'player_limit','')::integer,100);
-  team_limit:=coalesce(nullif(cfg->>'team_count','')::integer,10);
-  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or team_limit not between 2 and 10 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
+  if purse_value not in (500000000,1000000000,1500000000,2000000000,2500000000) or squad_limit not in (11,15,20,25) or seconds_value not in (5,10,15,20) or player_limit not between 1 and 1000 or selection_mode not in ('random','group') or format_value not in ('Test','ODI','T20I','IPL','IPL 2026') then
     raise exception 'Room settings are invalid';
   end if;
 
@@ -336,8 +326,6 @@ begin
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
   if m_count<1 then raise exception 'At least one team must be in the lobby before starting'; end if;
-  if m_count>team_limit then raise exception 'Room has more teams than configured'; end if;
-  if m_count>10 then raise exception 'A room can have at most 10 teams'; end if;
 
   select jsonb_agg(
     jsonb_build_object(
