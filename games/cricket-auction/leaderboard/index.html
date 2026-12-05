@@ -128,3 +128,23 @@ $('notice').innerHTML='<div class="notice">Scores use the career figures current
 $('teams').innerHTML=teams.map((t,i)=>'<article class="team-card"><div class="team-head"><div><div class="rank">#'+(i+1)+'</div><div class="team-name">'+esc(t.name)+'</div></div><div class="score">'+t.points.toLocaleString('en-IN')+' pts</div></div><div class="team-meta">'+(t.canAssign?'Captain and vice-captain assigned':'Squad has fewer than two players')+' · Spent ₹'+(t.spent/10000000).toFixed(2)+' Cr · Purse ₹'+(t.remaining/10000000).toFixed(2)+' Cr</div><details class="players"><summary>Expand squad · '+t.total+' players</summary>'+t.displayPlayers.map(p=>'<div class="player-row"><div>'+esc(p.name)+(p.role?' · '+p.role+' ×'+p.mult:'')+'<small>'+esc(p.country||'')+' · '+esc(p.category||'')+' · '+esc(p.role||'')+' · Bought for ₹'+(p.price/10000000).toFixed(2)+' Cr</small></div><strong>'+p.final.toLocaleString('en-IN')+' pts</strong></div>').join('')+'</details></article>').join('')||'<div class="empty">No team data was found for this auction.</div>';
 const mine=(state.teams||[]).find(t=>t.user_id===auth.data.user.id);if(mine){const normal=t=>({name:t.name,remaining:Number(t.remaining)||0,spent:Number(t.spent)||0,fines:Number(t.fines)||0,squad:(t.squad||[]).map(x=>({name:x.player?.name||x.name||'Player',country:x.player?.country||'',role:x.player?.role||'',category:x.player?.category||'',price:Number(x.price)||0}))});const own=normal(mine);await AQCricketHistory.save({id:'room-'+room.id+'-'+auth.data.user.id,completedAt:Date.now(),mode:'Multiplayer',roomName:'Room '+room.code,format,teamName:mine.name,squad:own.squad,spent:own.spent,remaining:own.remaining,fines:own.fines,teams:(state.teams||[]).map(normal),bidHistory:state.bid_history||[],careerPoints:teams.map((t,i)=>({name:t.name,points:t.points,rank:i+1,total:t.total,known:t.total}))});}}catch(e){$('sub').textContent='Could not load leaderboard';$('notice').innerHTML='<div class="empty">'+esc(e.message||e)+'</div>'}})();
 </script></body></html>
+<style id="aqvero-cricket-finish-polish-v4">
+/* Restore the shared AQVERO logo treatment from /styles.css */
+.site-header .brand{color:#f4f6ff!important}
+.site-header .brand-mark{background:linear-gradient(135deg,#9b8cff,#6de0d2)!important;color:#101528!important;border:0!important;box-shadow:none!important}
+/* Restrained premium finish: charcoal surfaces, warm gold, and tiny teal/blue details */
+:root{--finish-gold:#ffcc4d;--finish-teal:#6de0d2;--finish-blue:#829ee8;--finish-border:rgba(255,204,77,.15)}
+body{background-color:#050607!important}
+.site-header{border-bottom:1px solid rgba(255,255,255,.08)!important}
+.panel,.hero,.team-card,.bidbox,.stat,.team,.member,.pick-card{border-color:var(--finish-border)!important;box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.025)!important}
+.btn:not(.primary){border-color:rgba(130,158,232,.32)!important}
+.btn.primary{background:linear-gradient(135deg,#ffda78,#eab54c)!important;border-color:#d9aa4b!important;color:#191407!important}
+.btn.primary:hover{filter:brightness(1.06)}
+.pill,.meta-pill{box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.remaining-categories summary{border-color:rgba(130,158,232,.35)!important}
+#timer,.timer{color:#6de0d2!important}
+.team:nth-child(3n+2),.team-card:nth-child(3n+2){border-color:rgba(130,158,232,.22)!important}
+.team:nth-child(3n),.team-card:nth-child(3n){border-color:rgba(155,140,255,.2)!important}
+.lot-outcome{border-color:rgba(109,224,210,.24)!important}
+@media(max-width:600px){.panel,.team-card,.hero{border-radius:15px!important}}
+</style>
