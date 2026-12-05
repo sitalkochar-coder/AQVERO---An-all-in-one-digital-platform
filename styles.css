@@ -8,3 +8,15 @@
 .footer-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.footer-links a{color:#aab7cd;text-decoration:none}.footer-links a:hover{color:var(--cyan)}
 
 .install-app{border:1px solid #6de0d2;background:#13283a;color:#b9fff2;border-radius:9px;padding:9px 12px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}.install-app[hidden]{display:none}.pwa-note{color:#9eabc2;font-size:12px}
+
+
+/* AQVERO premium interaction polish */
+.tool-card,.category-card{position:relative;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
+.tool-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,rgba(155,140,255,.8),rgba(109,224,210,.75));opacity:.55;pointer-events:none}
+.tool-card:hover{transform:translateY(-4px);border-color:rgba(109,224,210,.48);box-shadow:0 18px 42px rgba(0,0,0,.24),0 0 24px rgba(109,224,210,.055)}
+.category-card:hover{box-shadow:0 12px 28px rgba(0,0,0,.2),0 0 20px rgba(155,140,255,.07)}
+.tool-card a,.category-card,.nav a,.footer-links a,.primary-button,button{ -webkit-tap-highlight-color:transparent }
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.primary-button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+.primary-button:hover{box-shadow:0 9px 26px rgba(109,224,210,.12)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
