@@ -279,7 +279,7 @@ for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
-window.AQVERO_PLAYER_CATALOG=playerDirectory;
+const womensNames=new Set(["Meg Lanning","Alyssa Healy","Ellyse Perry","Beth Mooney","Ashleigh Gardner","Annabel Sutherland","Tahlia McGrath","Sophie Molineux","Smriti Mandhana","Harmanpreet Kaur","Shafali Verma","Jemimah Rodrigues","Richa Ghosh","Deepti Sharma","Renuka Singh","Sneh Rana","Poonam Yadav","Jhulan Goswami","Mithali Raj","Anjum Chopra","Sana Mir","Nida Dar","Bismah Maroof","Sidra Amin","Diana Baig","Sophie Ecclestone","Nat Sciver-Brunt","Heather Knight","Amy Jones","Danni Wyatt-Hodge","Sarah Glenn","Charlotte Edwards","Sarah Taylor","Sophie Devine","Amelia Kerr","Suzie Bates","Melie Kerr","Lea Tahuhu","Holly Huddleston","Laura Wolvaardt","Marizanne Kapp","Shabnim Ismail","Sune Luus","Chloe Tryon","Dane van Niekerk","Chamari Athapaththu","Harshitha Samarawickrama","Inoka Ranaweera","Shashikala Siriwardene","Nigar Sultana","Nahida Akter","Salma Khatun","Hayley Matthews","Stafanie Taylor","Deandra Dottin","Shemaine Campbelle","Anisa Mohammed"]);const mensPlayerDirectory=playerDirectory.filter(p=>!womensNames.has(String(p[0]).trim()));window.AQVERO_PLAYER_CATALOG=mensPlayerDirectory;
 window.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
 window.AQVERO_PLAYER_CATALOG_COUNT=playerDirectory.length;
 
