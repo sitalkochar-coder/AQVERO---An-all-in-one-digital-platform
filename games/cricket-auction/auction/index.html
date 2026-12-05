@@ -242,3 +242,24 @@ const saved=sessionStorage.getItem('aqveroCricketAuctionState');if(saved){try{st
 })();
 </script></body></html>
 <style id="aqvero-remaining-category-counts">.remaining-categories{margin:8px 0 12px;padding:0 2px;color:#e8d49d;font-size:12px}.remaining-categories summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #655020;border-radius:9px;background:#100d07;color:#ffdc82;font-weight:700}.remaining-categories summary::-webkit-details-marker{display:none}.remaining-categories summary:after{content:'＋';font-size:12px}.remaining-categories[open] summary:after{content:'−'}.remaining-category-list{display:flex;flex-wrap:wrap;gap:7px;padding:9px 0 2px}.remaining-category{display:inline-flex;gap:9px;align-items:center;padding:6px 9px;border-radius:8px;border:1px solid currentColor;background:#0a0a0a;font-size:11px}.remaining-category strong{font-size:12px;color:#fff}.remaining-category.cat-goat{color:#48c7b4}.remaining-category.cat-marquee{color:#c76a82}.remaining-category.cat-pro{color:#b18aff}.remaining-category.cat-platinum{color:#9eb6c8}.remaining-category.cat-gold{color:#e9bd4d}.remaining-category.cat-silver{color:#b9c2ca}.remaining-category.cat-emerging{color:#82c98b}</style>
+
+<style id="aqvero-cricket-finish-polish-v4">
+/* Restore the shared AQVERO logo treatment from /styles.css */
+.site-header .brand{color:#f4f6ff!important}
+.site-header .brand-mark{background:linear-gradient(135deg,#9b8cff,#6de0d2)!important;color:#101528!important;border:0!important;box-shadow:none!important}
+/* Restrained premium finish: charcoal surfaces, warm gold, and tiny teal/blue details */
+:root{--finish-gold:#ffcc4d;--finish-teal:#6de0d2;--finish-blue:#829ee8;--finish-border:rgba(255,204,77,.15)}
+body{background-color:#050607!important}
+.site-header{border-bottom:1px solid rgba(255,255,255,.08)!important}
+.panel,.hero,.team-card,.bidbox,.stat,.team,.member,.pick-card{border-color:var(--finish-border)!important;box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.025)!important}
+.btn:not(.primary){border-color:rgba(130,158,232,.32)!important}
+.btn.primary{background:linear-gradient(135deg,#ffda78,#eab54c)!important;border-color:#d9aa4b!important;color:#191407!important}
+.btn.primary:hover{filter:brightness(1.06)}
+.pill,.meta-pill{box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.remaining-categories summary{border-color:rgba(130,158,232,.35)!important}
+#timer,.timer{color:#6de0d2!important}
+.team:nth-child(3n+2),.team-card:nth-child(3n+2){border-color:rgba(130,158,232,.22)!important}
+.team:nth-child(3n),.team-card:nth-child(3n){border-color:rgba(155,140,255,.2)!important}
+.lot-outcome{border-color:rgba(109,224,210,.24)!important}
+@media(max-width:600px){.panel,.team-card,.hero{border-radius:15px!important}}
+</style>
