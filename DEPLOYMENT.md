@@ -27,8 +27,10 @@ The existing standalone BeforeYouShare project may remain active as a legacy dep
 
 - AQVERO is the public brand. Do not expose a personal name in page copy, titles, or tool branding.
 - The Cloudflare account's `workers.dev` subdomain is separate from the site's public brand and cannot be renamed by editing repository files.
-- Keep the current `pages.dev` address until a custom domain is affordable and configured.
-- A future custom domain can point to the same parent Pages project; tool routes remain under that domain.
+- Primary public domain: `https://aqvero.in/`.
+- Alternate hostname: `https://www.aqvero.in/`; configure it on the same Pages project and redirect it to the primary hostname once both are verified.
+- Canonical URLs, sitemap and robots.txt should use `https://aqvero.in/`; do not publish `pages.dev` URLs as canonical addresses.
+- Tool routes remain under the same parent domain.
 
 ## Deployment checks
 
