@@ -31,6 +31,37 @@ input,select,textarea,.field input,.field select,.field textarea{background:#080
 #chatInput{background:#070b0f!important;color:#fff!important;border-color:#46535f!important}
 #chatInput::placeholder{color:#9aa6b1!important}
 @media(max-width:600px){.panel,.choice{box-shadow:0 8px 22px #0009!important}}
+</style><style id="aqvero-true-black-final">
+:root{color-scheme:dark;--ca:#9adfd2}
+html,body{background:#000!important;background-image:none!important;color:#e9edf0!important}
+body{background:#000!important;background-image:none!important}
+main,.wrap{background:transparent!important;color:#e9edf0!important}
+.panel,.choice,.private-choice,.stat,.player,.player-card,.pick-card,.member,.team,.bidbox,.search-panel,.filter-panel,.room,.history-card{background:#101214!important;background-image:none!important;border-color:#292e33!important;color:#e9edf0!important;box-shadow:0 8px 22px #0009!important}
+h1,h2,h3,h4,h5,strong,b,label,summary{color:#f1f3f5!important}
+p,.muted,.hint,.small,.hero p,.choice p,.private-choice span,.career-stats label{color:#aeb6bd!important}
+.eyebrow,.accent,.tag,.price,.roomcode,.section-kicker,.section-title{color:#9adfd2!important}
+a:not(.btn){color:#9adfd2!important}
+.btn,.links a{background:#1a1d20!important;color:#edf1f3!important;border:1px solid #3b4248!important}
+.btn.primary,.save-stats{background:#285b53!important;color:#f1fffc!important;border-color:#47877c!important}
+input,select,textarea,.field input,.field select,.field textarea,.career-stats input{background:#080a0c!important;color:#f1f3f5!important;border:1px solid #394148!important}
+::placeholder{color:#929ba3!important;opacity:1}
+.pill,.meta-pill{background:#191d20!important;border-color:#41494f!important;color:#d9e0e4!important}
+.notice{background:#171a1d!important;border-color:#515960!important;color:#e0e5e8!important}
+.cat-goat{background:#17463f!important;color:#baf4e7!important;border-color:#398b7b!important}
+.cat-marquee{background:#451d2b!important;color:#ffc1cf!important;border-color:#9a5267!important}
+.cat-pro{background:#28233f!important;color:#d6c9ff!important;border-color:#685a9c!important}
+.cat-platinum{background:#263743!important;color:#c4e6f2!important;border-color:#527c8c!important}
+.cat-gold,.cat-silver,.cat-emerging{background:#202a31!important;color:#d8e1e7!important;border-color:#53616c!important}
+#lobbyChat,#auctionChat{background:#101214!important;background-image:none!important;border-color:#30363b!important}
+#chatMessages{background:#080a0c!important;border-color:#30363b!important;color:#f1f3f5!important}
+#chatMessages .chat-bubble{background:#191e22!important;border-color:#353d43!important;border-left-color:#75cdbd!important;color:#f1f3f5!important}
+#chatMessages .chat-bubble.chat-mine{background:#17231f!important;border-left-color:#9adfd2!important}
+#chatMessages .chat-name{color:#a9e8dc!important}
+#chatMessages .chat-time{color:#aeb6bd!important}
+#chatMessages .chat-text{color:#f1f3f5!important}
+#chatInput{background:#080a0c!important;color:#f1f3f5!important;border-color:#454e55!important}
+#chatInput::placeholder{color:#929ba3!important}
+@media(max-width:600px){.panel,.choice{box-shadow:0 6px 18px #0009!important}}
 </style></head><body><header class="site-header"><a class="brand" href="../../../"><span class="brand-mark">A</span><span>AQVERO</span></a><nav class="nav"><a href="../">Cricket Auction</a><a href="../../">Games</a></nav></header><main class="wrap"><div class="eyebrow">🏏 AQVERO · ON THIS DEVICE</div><h1>Auction History</h1><p class="muted">Your 10 most recent completed auctions are stored in this browser on this device. History is not synced to the cloud.</p><section class="panel"><div class="row" style="justify-content:space-between"><b id="count">Loading history…</b><div class="row"><button class="btn primary" id="export">Export to Excel</button><button class="btn" id="import">Import Excel</button><input id="importFile" type="file" accept=".xlsx,.xls" hidden><button class="btn" id="refresh">Refresh</button></div></div><p class="note">Export regularly before clearing browser data or changing devices. Import a previously exported AQVERO workbook to restore records. Excel includes summary, squads, room teams and bid history where available.</p></section><div id="history"></div><p class="muted">Maximum saved: 10 completed auctions. The oldest is replaced when a new completed auction is saved.</p></main><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="../assets/history.js"></script><script>
 (async()=>{const box=document.getElementById('history'),count=document.getElementById('count');let rows=[];async function load(){try{rows=await AQCricketHistory.all();count.textContent=rows.length+' / 10 auctions saved';AQCricketHistory.render(box,rows)}catch(e){count.textContent='Could not read local history';box.textContent=e.message}}document.getElementById('refresh').onclick=load;document.getElementById('export').onclick=()=>AQCricketHistory.exportXlsx(rows);const picker=document.getElementById('importFile');document.getElementById('import').onclick=()=>picker.click();picker.onchange=async()=>{if(!picker.files?.[0])return;try{const n=await AQCricketHistory.importXlsx(picker.files[0]);count.textContent=n+' auction(s) imported';await load()}catch(e){alert('Import failed: '+e.message)}finally{picker.value=''}};await load()})();
 </script></body></html>
