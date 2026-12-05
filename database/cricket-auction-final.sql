@@ -237,7 +237,6 @@ begin
   end loop;
   if team_index<0 then raise exception 'You are not a participant in this auction'; end if;
   passed:=coalesce(s->'passed_user_ids','[]'::jsonb);
-  if passed @> jsonb_build_array(auth.uid()::text) then raise exception 'You have passed on this player'; end if;
 
   t:=teams->team_index;
   if s->>'leader_user_id'=auth.uid()::text then raise exception 'You are currently leading. You can bid again after another team outbids you'; end if;
@@ -282,6 +281,7 @@ begin
   s:=jsonb_set(s,'{current_bid}',to_jsonb(bid_value),true);
   s:=jsonb_set(s,'{leader_user_id}',to_jsonb(auth.uid()::text),true);
   s:=jsonb_set(s,'{bid_count}',to_jsonb(bid_count+1),true);
+  s:=jsonb_set(s,'{passed_user_ids}','[]'::jsonb,true);
   s:=jsonb_set(s,'{deadline_at}',to_jsonb((now()+make_interval(secs=>seconds_value))::text),true);
   history_value:=coalesce(s->'bid_history','[]'::jsonb)||jsonb_build_array(
     jsonb_build_object('user_id',auth.uid(),'team',t->>'name','emoji',coalesce(t->>'emoji','🏏'),'amount',bid_value,'fine',fine_value,'at',now())
@@ -300,25 +300,34 @@ returns jsonb
 language plpgsql security definer
 set search_path=public,pg_temp
 as $$
-declare s jsonb; teams jsonb; i integer; is_member boolean:=false; passed jsonb;
+declare
+  s jsonb; teams jsonb; i integer; is_member boolean:=false; passed jsonb;
+  eligible_count integer:=0; passed_count integer:=0; leader text;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
   if s is null or s->>'status'<>'auction' then raise exception 'Auction is not active'; end if;
-  teams:=s->'teams';
+  teams:=s->'teams'; leader:=s->>'leader_user_id';
   for i in 0..jsonb_array_length(teams)-1 loop
-    if teams->i->>'user_id'=auth.uid()::text then is_member:=true; exit; end if;
+    if teams->i->>'user_id'=auth.uid()::text then is_member:=true; end if;
+    if teams->i->>'user_id' is distinct from leader then eligible_count:=eligible_count+1; end if;
   end loop;
   if not is_member then raise exception 'You are not a participant in this auction'; end if;
-  if s->>'leader_user_id'=auth.uid()::text then raise exception 'The highest bidder cannot pass'; end if;
+  if leader=auth.uid()::text then raise exception 'The highest bidder cannot pass'; end if;
   passed:=coalesce(s->'passed_user_ids','[]'::jsonb);
   if not (passed @> jsonb_build_array(auth.uid()::text)) then
     passed:=passed||jsonb_build_array(auth.uid()::text);
     s:=jsonb_set(s,'{passed_user_ids}',passed,true);
-    update public.cricket_auction_state set state=s,version=version+1,updated_at=now() where room_id=p_room_id;
     insert into public.cricket_auction_events(room_id,actor_id,event_type,payload)
     values(p_room_id,auth.uid(),'pass',jsonb_build_object('lot_index',(s->>'index')::integer));
   end if;
+  select count(*) into passed_count from jsonb_array_elements_text(passed) as x(uid)
+    where exists(select 1 from jsonb_array_elements(teams) as t(team) where t.team->>'user_id'=x.uid)
+      and x.uid is distinct from leader;
+  if eligible_count>0 and passed_count>=eligible_count then
+    s:=jsonb_set(s,'{deadline_at}',to_jsonb(now()::text),true);
+  end if;
+  update public.cricket_auction_state set state=s,version=version+1,updated_at=now() where room_id=p_room_id;
   return s;
 end;
 $$;
@@ -331,7 +340,7 @@ as $$
 declare
   s jsonb; teams jsonb; idx integer; leader text; i integer; t jsonb; lot jsonb;
   next_idx integer; closing_bid numeric; unsold jsonb; round_no integer;
-  seconds_value integer; event_name text;
+  seconds_value integer; event_name text; winning_team text;
 begin
   if auth.uid() is null then raise exception 'Sign-in required'; end if;
   select state into s from public.cricket_auction_state where room_id=p_room_id for update;
@@ -351,11 +360,13 @@ begin
   unsold:=coalesce(s->'unsold_lots','[]'::jsonb);
   round_no:=coalesce((s->>'round')::integer,1);
 
+  winning_team:=null;
   if leader is not null and leader<>'null' then
     for i in 0..jsonb_array_length(teams)-1 loop
       t:=teams->i;
       if t->>'user_id'=leader then
         if (t->>'remaining')::numeric<closing_bid then raise exception 'Winning team no longer has enough purse'; end if;
+        winning_team:=t->>'name';
         t:=jsonb_set(t,'{remaining}',to_jsonb((t->>'remaining')::numeric-closing_bid),true);
         t:=jsonb_set(t,'{spent}',to_jsonb(coalesce((t->>'spent')::numeric,0)+closing_bid),true);
         t:=jsonb_set(t,'{squad}',coalesce(t->'squad','[]'::jsonb)||jsonb_build_array(jsonb_build_object('player',lot,'price',closing_bid)),true);
@@ -369,6 +380,7 @@ begin
     event_name:='unsold';
   end if;
 
+  s:=jsonb_set(s,'{last_lot_result}',jsonb_build_object('player',lot->>'name','base_price',coalesce((lot->>'base_price')::numeric,0),'final_bid',case when event_name='sold' then closing_bid else 0 end,'status',event_name,'sold_to',winning_team,'round',round_no),true);
   next_idx:=idx+1;
   s:=jsonb_set(s,'{teams}',teams,true);
   s:=jsonb_set(s,'{unsold_lots}',unsold,true);
