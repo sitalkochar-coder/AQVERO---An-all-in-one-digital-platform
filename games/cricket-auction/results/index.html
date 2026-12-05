@@ -13,7 +13,18 @@ body{background:radial-gradient(ellipse at 50% -15%,#254467 0%,#0b192b 48%,#060d
 .btn.primary{background:linear-gradient(135deg,#8df0d8,#62cdbb);color:#06202a;border-color:#8df0d8;font-weight:900}
 @media(max-width:600px){.wrap{padding:14px 12px 48px}.panel{padding:15px}.teamrow{flex-wrap:wrap}}
 
-</style><script src="/analytics.js" defer></script></head><body><header class="site-header"><a class="brand" href="../../../"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="../history/">My history</a><a href="../../">Games</a><a href="../../../">Home</a></nav></header>
+</style><script src="/analytics.js" defer></script><style id="aqvero-results-black-gold">
+:root{--ca:#ffcc4d}
+html,body{background:#000!important;background-image:none!important;color:#f2e4bd!important}
+.panel,#resultsBody>.panel{background:#08090a!important;background-image:none!important;border-color:#252321!important;box-shadow:0 10px 28px #000b!important}
+h1,h2,h3,strong,b,.teamrow strong,#resultsBody .teamrow strong{color:#ffcc4d!important}
+p,.hint,.muted,.hero p{color:#dfc77f!important}
+.eyebrow,.tag,.price,.roomcode{color:#ffcc4d!important}
+.pill{background:#171207!important;border-color:#6c5726!important;color:#ffdc82!important}
+.btn.primary{background:#ffcc4d!important;color:#171000!important;border-color:#ffcc4d!important}
+.btn:not(.primary){background:#111!important;color:#ffdc82!important;border-color:#5a4821!important}
+.teamrow{border-color:#302817!important}
+</style></head><body><header class="site-header"><a class="brand" href="../../../"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="../history/">My history</a><a href="../../">Games</a><a href="../../../">Home</a></nav></header>
 <main class="wrap results-only"><section class="hero"><div class="eyebrow">🏏 AQVERO GAMES · LIVE AUCTION</div><h1>Auction <span style="color:var(--ca)">Results</span></h1><p>Your completed auction and squad summaries.</p><div class="row"><a class="btn" href="../setup/">← Back to setup</a><a class="btn" href="../players/">Player directory</a></div></section><section class="hero"><div class="eyebrow">🏏 AQVERO GAMES · AUCTION ARENA</div><h1>Cricket <span style="color:var(--ca)">Auction</span></h1><p>Build a world-class squad. Set your purse, choose your player pool and outbid rival franchises. Play a local auction now, or prepare a private room for friends.</p><div class="row"><span class="pill">International stars</span><span class="pill">Retired legends</span><span class="pill">Custom purse</span><span class="pill">Country & role filters</span></div></section>
 <section class="panel" id="setup"><h2>⚙️ Set up your auction</h2><div class="grid">
 <div class="field"><label for="teamCount">Number of franchises (2–10)</label><input id="teamCount" type="number" min="2" max="10" value="4"></div>
@@ -81,7 +92,7 @@ function finish(){if(!location.pathname.includes('/results/')){saveAuctionSessio
     const detail=document.createElement('p');detail.className='hint';detail.textContent='Captain: '+(team.captain?.name||'—')+' (2×) · Vice-captain: '+(team.vice?.name||'—')+' (1.5×)';panel.appendChild(detail);
     team.players.forEach(player=>{const line=document.createElement('div');line.className='teamrow';const who=document.createElement('span');who.textContent=player.name+(player.role?' · '+player.role+' ×'+player.multiplier:'');const pts=document.createElement('strong');pts.textContent='0 pts';line.append(who,pts);panel.appendChild(line)});
   });
-  $('resultsBody').appendChild(panel);
+  $('resultsBody').appendChild(panel);panel.id='generatedLeaderboard';setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),120);
   try{if(window.AQCricketHistory&&state.historyId){const mine=state.teams[0];await AQCricketHistory.save({id:'local-'+state.historyId,completedAt:Date.now(),mode:'Solo / local',completionStatus:state.abandonedAt?'Ended early':'Completed',format:state.format||'T20I',teamName:mine?.name||'My team',roomName:'Solo auction',squad:mine?.squad||[],spent:mine?.spent||0,remaining:(mine?.purse||0)-(mine?.spent||0),teams:state.teams.map(t=>({name:t.name,remaining:(t.purse||0)-(t.spent||0),spent:t.spent||0,squad:t.squad||[]})),careerPoints:ranked})}}catch(saveError){console.warn('Could not save fallback leaderboard',saveError)}
 })}
 async function loadCareerLeaderboard(){
