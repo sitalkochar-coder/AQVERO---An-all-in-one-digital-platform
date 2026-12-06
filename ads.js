@@ -40,9 +40,12 @@
   function run() {
     if (ran || document.visibilityState === 'hidden') return;
     ran = true;
-    if (bannerPages.has(path) && safeGet('aq_banner_loaded_' + path) !== '1') {
-      safeSet('aq_banner_loaded_' + path, '1');
-      inject('https://nap5k.com/tag.min.js', '12434207');
+    if (bannerPages.has(path)) {
+      const lastBanner = Number(safeGet('aq_ads_last_banner') || 0);
+      if (Date.now() - lastBanner >= 5 * 60 * 1000) {
+        safeSet('aq_ads_last_banner', String(Date.now()));
+        inject('https://nap5k.com/tag.min.js', '12434207');
+      }
     }
 
     const placement = disruptiveZones[path];
