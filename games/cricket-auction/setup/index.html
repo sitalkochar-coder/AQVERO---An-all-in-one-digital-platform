@@ -123,14 +123,14 @@ hr,.divider{border-color:#29251b!important}
 <section class="panel hidden" id="results"><h2>🏆 Auction results</h2><div id="resultsBody"></div><button class="btn primary" id="restartSetup">New auction</button></section>
 <section class="panel" id="playerDirectory"><h2>👥 Player directory</h2><p class="hint">Browse the complete player pool on its own page. Filter by country, role, category and career status.</p><a class="btn primary" href="../players/">Open player directory →</a></section>
 </main><footer>AQVERO Cricket Auction · Fan-made cricket game. Not affiliated with IPL, BCCI or any cricket board.</footer>
-<script src="../assets/history.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/player-catalog.js"></script><script>
+<script src="../assets/history.js"></script><script src="/account/account-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/player-catalog.js"></script><script src="../assets/player-tiers.js"></script><script>
 (()=>{
-const players=window.AQVERO_PLAYER_CATALOG;
+const rawPlayers=window.AQVERO_PLAYER_CATALOG;const players=(Array.isArray(rawPlayers)?rawPlayers:[]).map((p,i)=>Array.isArray(p)?{id:i+1,name:String(p[0]||'').trim(),country:String(p[1]||'Unknown').trim(),role:String(p[2]||'Other').trim(),status:String(p[3]||'Unknown').trim(),rating:Number(p[4])||0}:p&&typeof p==='object'?{...p}:null).filter(p=>p&&p.name);
 const $=id=>document.getElementById(id), money=n=>{n=Number(n)||0;return n>=10000000?'₹'+(n/10000000).toFixed(n%10000000?2:0)+' cr':n>=100000?'₹'+(n/100000).toFixed(n%100000?1:0)+' lakh':'₹'+n.toLocaleString('en-IN')};
 const countries=[...new Set(players.map(p=>p.country))].sort();
-let state=null,roomCode='';
-function category(p){if(p.status==='Retired')return 'Legend';if(p.rating>=950)return 'Marquee';if(p.rating>=850)return 'Gold';if(p.rating>=750)return 'Silver';return 'Newbie'}
-function basePrice(c){return c==='Marquee'?20000000:(c==='Legend'||c==='Gold')?10000000:c==='Silver'?5000000:2000000}
+let state=null,roomCode='',tierStats=Object.create(null);
+function category(p){return window.AQVEROPlayerTiers?.category(p,tierStats)||'Emerging'}
+function basePrice(c){return window.AQVEROPlayerTiers?.basePrice(c)||2000000}
 function skills(p){let r=p.rating,fmt=$('matchFormat').value,bat=p.role==='Bowler'?Math.round(r*.42):p.role==='Wicketkeeper'?Math.round(r*.88):p.role==='All-rounder'?Math.round(r*.82):r,bowl=p.role==='Batter'?Math.round(r*.25):p.role==='Wicketkeeper'?Math.round(r*.32):p.role==='All-rounder'?Math.round(r*.78):r,keep=p.role==='Wicketkeeper'?r:Math.round(r*.08),f=fmt==='T20I'?(p.role==='Bowler'?1.05:p.role==='All-rounder'?1.04:1.08):fmt==='Test'?(p.role==='Bowler'?1.12:p.role==='Batter'?1.08:.96):(p.role==='All-rounder'?1.06:1);return {bat:Math.min(1000,Math.round(bat*f)),bowl:Math.min(1000,Math.round(bowl*f)),keep:Math.min(1000,keep),overall:Math.min(1000,Math.round((bat*.45+bowl*.45+keep*.1)*f))}}
 $('matchFormat').addEventListener('change',()=>{});
 $('showRoom').onclick=()=>$('roomPanel').classList.toggle('hidden');
@@ -154,9 +154,10 @@ let n=Math.max(2,Math.min(10,Number($('teamCount').value)||4)),purse=Math.max(10
 // Every player in AQVERO's curated directory is selectable in every auction format.
  // Historical ICC Top 100 evidence and a format-specific verified scorecard are not
  // prerequisites: they incorrectly blocked the majority of the catalogue.
-let eligibleNames=null;if(chosenFormat==='IPL 2026'){const cfg=window.AQVERO_AUTH_CONFIG;if(!cfg?.url||!cfg?.anonKey||!window.supabase?.createClient)throw Error('Cannot verify IPL 2026 appearances: database connection unavailable.');const db=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await db.from('cricket_player_stats_feed').select('player_key,player_name,country,matches').eq('format','IPL 2026');if(error)throw error;eligibleNames=new Set((data||[]).filter(x=>Number(x.matches)>0).map(x=>(String(x.player_name||'').trim().toLowerCase()+'|'+String(x.country||'').trim().toLowerCase())));if(!eligibleNames.size)throw Error('No IPL 2026 appearance records are available yet.');}
-let pool=players.filter(p=>(p.status==='Active'?$('includeActive').checked:$('includeRetired').checked)&&(!eligibleNames||eligibleNames.has(String(p.name).trim().toLowerCase()+'|'+String(p.country).trim().toLowerCase())))
- .map(p=>({...p,category:category(p),skills:skills(p),base:basePrice(category(p))}));
+tierStats=Object.create(null);
+try{const db=await ensureGuest();const {data,error}=await db.from('cricket_player_stats_feed').select('player_name,country,format,matches,stats').in('format',['Test','ODI','T20I']);if(error)throw error;tierStats=window.AQVEROPlayerTiers.aggregate(data||[]);}catch(_){tierStats=Object.create(null)}
+let pool=players.filter(p=>(p.status==='Active'?$('includeActive').checked:$('includeRetired').checked))
+ .map(p=>{const tier=category(p);return {...p,category:tier,skills:skills(p),base:basePrice(tier)}});
 const limit=Math.min(playerLimit(),pool.length);
 if(pool.length<1){alert('No players are available. Check the active/retired player filters and reload the directory.');return}
 pool=pool.slice(0,limit);pool.sort(()=>Math.random()-.5);state={teams:Array.from({length:n},(_,i)=>({name:i===0?($('roomName').value||'My Franchise'):'Franchise '+(i+1),purse,spent:0,squad:[]})),pool,idx:0,current:null,bid:0,leader:-1,mode:'cpu',format:chosenFormat,passed:new Set(),sold:[],max,playerLimit:limit};if(typeof window.aqveroTrack==='function')window.aqveroTrack('cricket_quick_play_started',{format:chosenFormat,player_count:limit,team_count:n});sessionStorage.setItem('aqveroCricketAuctionState',JSON.stringify({...state,passed:[]}));location.href='../auction/';
