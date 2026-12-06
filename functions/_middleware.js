@@ -1,7 +1,7 @@
 /**
  * Keep the legacy Cloudflare Pages hostname from serving a duplicate copy.
  * Preserve the requested path and query string on the canonical domain.
- * Ensure the shared Monetag loader is present on every HTML page.
+ * Ensure shared AQVERO scripts are present on every HTML page.
  */
 const LEGACY_HOST = "aqvero---an-all-in-one-digital-platform.pages.dev";
 const CANONICAL_ORIGIN = "https://aqvero.in";
@@ -28,14 +28,26 @@ export async function onRequest(context) {
   }
 
   const html = await response.text();
-  if (/\bsrc\s*=\s*["']\/ads\.js["']/i.test(html)) {
-    return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+  const additions = [];
+  if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) {
+    additions.push('<script src="/script.js" defer></script>');
+  }
+  if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?ads\.js(?:[?#][^"']*)?["']/i.test(html)) {
+    additions.push('<script src="/ads.js" defer></script>');
   }
 
-  const script = '<script src="/ads.js" defer></script>';
+  if (!additions.length) {
+    return new Response(html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers
+    });
+  }
+
+  const injection = additions.join("");
   const updated = /<\/body\s*>/i.test(html)
-    ? html.replace(/<\/body\s*>/i, script + "</body>")
-    : html + script;
+    ? html.replace(/<\/body\s*>/i, injection + "</body>")
+    : html + injection;
 
   const headers = new Headers(response.headers);
   headers.delete("content-length");
