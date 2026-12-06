@@ -1,0 +1,25 @@
+name: AQVERO ChatGPT tools tests
+
+on:
+  pull_request:
+    paths:
+      - "chatgpt-app/**"
+      - ".github/workflows/chatgpt-app-tests.yml"
+  push:
+    branches:
+      - "feature/chatgpt-tools-mcp"
+    paths:
+      - "chatgpt-app/**"
+      - ".github/workflows/chatgpt-app-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run calculation tests
+        working-directory: chatgpt-app
+        run: npm test
