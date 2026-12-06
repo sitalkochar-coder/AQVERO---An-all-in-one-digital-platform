@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const INTERNATIONAL = new Set(['Test', 'ODI', 'T20I']);
-  const key = player => String(player?.name ?? player?.player_name ?? '').trim().toLowerCase() + '|'
+  const key = player => String(player?.name ?? player?.player_name ?? '').trim().toLowerCase() + '|' +
     String(player?.country || '').trim().toLowerCase();
 
   function aggregate(rows) {
