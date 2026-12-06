@@ -1,28 +1,48 @@
 /* AQVERO Monetag pacing.
-   One Multitag request per two minutes of an active visit, with a
-   45-second first-visit delay. Monetag controls actual ad fill and format. */
+   One verified tag request per two minutes of an active visit, with a
+   45-second first-visit delay. Tags rotate so formats remain available
+   without firing every zone at once. Monetag controls actual ad fill. */
 (() => {
   'use strict';
   const LAST_KEY='aq_ads_last_load_v1';
   const START_KEY='aq_ads_session_started';
+  const ROTATION_KEY='aq_ads_tag_rotation_v2';
   const get=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}};
   const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
   const started=Number(get(START_KEY))||Date.now();
   set(START_KEY,String(started));
-  const path=location.pathname.replace(/index\.html$/,'');
+  const path=location.pathname.replace(/index\\.html$/,'');
   // Keep cricket-auction pages ad-free; enable the arcade and Minesweeper.
   const allowed=path==='/'||path.startsWith('/tools/')||path==='/games/'||path==='/games/play/'||path==='/games/minesweeper/';
   if(!allowed)return;
 
-  const MULTITAGS=['321347','321342'];
+  // Only installation codes supplied/verified so far. Multitag variants
+  // without their own installation snippets are intentionally not guessed.
+  const TAGS=[
+    {kind:'multitag',zone:'321347'},
+    {kind:'multitag',zone:'321342'},
+    {kind:'zone',zone:'12433383',src:'https://al5sm.com/tag.min.js'},
+    {kind:'zone',zone:'12434207',src:'https://nap5k.com/tag.min.js'},
+    {kind:'zone',zone:'12436658',src:'https://al5sm.com/tag.min.js'},
+    {kind:'url',src:'https://5gvci.com/act/files/tag.min.js?z=12434214'},
+    {kind:'zone',zone:'12434210',src:'https://al5sm.com/tag.min.js'},
+    {kind:'zone',zone:'12434203',src:'https://n6wxm.com/vignette.min.js'}
+  ];
   let timer=null;
-  function injectMultitag(){
-    const next=Number(get('aq_ads_multitag_next')||0)%MULTITAGS.length;
-    const zone=MULTITAGS[next];
-    set('aq_ads_multitag_next',String((next+1)%MULTITAGS.length));
+  function injectNextTag(){
+    const next=Number(get(ROTATION_KEY)||0)%TAGS.length;
+    const tag=TAGS[next];
+    set(ROTATION_KEY,String((next+1)%TAGS.length));
     const s=document.createElement('script');
-    s.src='https://quge5.com/88/tag.min.js';
-    s.dataset.zone=zone;
+    if(tag.kind==='multitag'){
+      s.src='https://quge5.com/88/tag.min.js';
+      s.dataset.zone=tag.zone;
+    } else if(tag.kind==='url'){
+      s.src=tag.src;
+    } else {
+      s.src=tag.src;
+      s.dataset.zone=tag.zone;
+    }
     s.async=true;
     s.setAttribute('data-cfasync','false');
     (document.head||document.documentElement).appendChild(s);
@@ -38,7 +58,7 @@
     const wait=Math.max(firstDelay,cooldownDelay);
     timer=setTimeout(()=>{
       timer=null;
-      if(document.visibilityState==='visible')injectMultitag();
+      if(document.visibilityState==='visible')injectNextTag();
       schedule();
     },wait);
   }
