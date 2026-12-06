@@ -34,7 +34,18 @@
       if(url.origin!==location.origin)return;
       var path=url.pathname;
       var kind=path.indexOf('/games/cricket-auction/')===0?'cricket_auction_navigation':path.indexOf('/games/')===0?'game_navigation':path.indexOf('/tools/')===0?'tool_navigation':'internal_navigation';
-      event(kind,{destination_path:path,page_path:location.pathname});
+      var params={destination_path:path,page_path:location.pathname};
+      var game=el.getAttribute('data-game'),category=el.getAttribute('data-category');
+      if(game&&/^[a-z0-9_-]{1,32}$/.test(game))params.game_id=game;
+      if(category&&/^[a-z0-9_-]{1,32}$/.test(category))params.game_category=category;
+      event(kind,params);
+    },true);
+    document.addEventListener('click',function(e){
+      var gameEl=e.target&&e.target.closest?e.target.closest('[data-game]'):null;
+      if(gameEl&&gameEl.tagName!=='A'){
+        var game=gameEl.getAttribute('data-game')||'';
+        if(/^[a-z0-9_-]{1,32}$/.test(game))event('game_select',{game_id:game,page_path:location.pathname});
+      }
     },true);
     document.addEventListener('click',function(e){
       var el=e.target&&e.target.closest?e.target.closest('[data-track]'):null;
