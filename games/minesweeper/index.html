@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Play Minesweeper free at AQVERO. Find safe squares, flag hidden mines and beat your best time.">
+<link rel="canonical" href="https://aqvero.in/games/minesweeper/">
+<link rel="stylesheet" href="../../styles.css">
+<script src="/analytics.js" defer></script>
+<title>Minesweeper — AQVERO Games</title>
+<style>
+.mine-hero{max-width:900px;margin:auto;padding:48px 22px 22px}.mine-wrap{max-width:900px;margin:auto;padding:12px 18px 70px}.mine-panel{background:linear-gradient(145deg,#17213a,#10182a);border:1px solid #394766;border-radius:18px;padding:clamp(15px,4vw,28px)}.mine-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.mine-stats{display:flex;gap:9px;flex-wrap:wrap}.mine-stat{background:#0c1527;border:1px solid #394766;border-radius:10px;padding:9px 13px;min-width:86px;text-align:center}.mine-stat small{display:block;color:#9eabc2;font-size:11px}.mine-stat strong{font-size:19px;font-variant-numeric:tabular-nums}.mine-btn{border:1px solid #52617d;background:#202d47;color:#f4f6ff;border-radius:9px;padding:10px 14px;font:600 14px inherit;cursor:pointer}.mine-btn.primary{background:#dff8f3;color:#142033;border-color:#dff8f3}.mine-btn[aria-pressed=true]{background:#7659a8;border-color:#a98be0}.mine-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;max-width:470px;margin:16px auto}.mine-cell{aspect-ratio:1;min-width:0;border:1px solid #52617d;border-radius:5px;background:#34435f;color:#fff;font-weight:800;font-size:clamp(13px,3.4vw,19px);padding:0;cursor:pointer;touch-action:manipulation}.mine-cell.open{background:#dce5ee;color:#172033;border-color:#b8c6d8;cursor:default}.mine-cell.flag{background:#59486e}.mine-cell.mine-hit{background:#b84b5c}.mine-cell:disabled{opacity:1}.mine-help{color:#aeb9cc;font-size:13px;line-height:1.6;text-align:center}.mine-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.mine-status{text-align:center;min-height:28px;color:#7cebd0;font-weight:700;margin:12px 0}.mine-foot{text-align:center;color:#8795ad;font-size:12px;margin-top:20px}@media(max-width:480px){.mine-board{gap:3px}.mine-cell{border-radius:4px}.mine-stat{min-width:72px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="/#categories">Categories</a><a href="/#tools">All tools</a><a href="/games/">Games</a></nav></header>
+<main>
+<section class="mine-hero"><div class="eyebrow">AQVERO GAMES · THINK BEFORE YOU TAP</div><h1 style="font-size:clamp(34px,7vw,56px);letter-spacing:-1.5px;margin:12px 0">Minesweeper</h1><p style="color:var(--muted);max-width:650px;line-height:1.7">Clear the board without hitting a mine. Numbers tell you how many mines touch that square. Flag the danger, reveal the safe path and beat your best time.</p></section>
+<section class="mine-wrap"><div class="mine-panel">
+<div class="mine-toolbar"><div class="mine-stats"><div class="mine-stat"><small>MINES LEFT</small><strong id="mineCount">10</strong></div><div class="mine-stat"><small>TIME</small><strong id="mineTime">000</strong></div><div class="mine-stat"><small>BEST</small><strong id="mineBest">—</strong></div></div><button class="mine-btn primary" id="newGame">New game ↻</button></div>
+<div class="mine-controls"><button class="mine-btn" id="flagMode" aria-pressed="false">⚑ Flag mode: off</button><button class="mine-btn" id="hintBtn">How to play</button></div>
+<div class="mine-status" id="mineStatus" aria-live="polite">Tap a square to begin. Your first tap is always safe.</div>
+<div class="mine-board" id="mineBoard" role="grid" aria-label="Minesweeper board"></div>
+<p class="mine-help" id="mineHelp">Tap to reveal. Long-press is not required: switch on Flag mode to mark a suspected mine. Clear all safe squares to win.</p>
+</div><p class="mine-foot">Free to play · No sign-up · Best time saved only on this device</p><p style="text-align:center;margin-top:18px"><a href="/games/" style="color:var(--cyan);text-decoration:none">← Back to AQVERO Games</a></p></section>
+</main>
+<footer><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><span>© <span id="year"></span> AQVERO</span><nav class="footer-links"><a href="/privacy-policy.html">Privacy</a><a href="/terms.html">Terms</a></nav></footer>
+<script src="../../script.js"></script>
+<script>
+(()=>{
+const SIZE=9,MINES=10,board=document.getElementById('mineBoard'),countEl=document.getElementById('mineCount'),timeEl=document.getElementById('mineTime'),bestEl=document.getElementById('mineBest'),statusEl=document.getElementById('mineStatus'),flagBtn=document.getElementById('flagMode');
+let cells=[],started=false,ended=false,flagMode=false,flags=0,seconds=0,timer=null;
+const key='aqveroMinesweeperBest';
+function best(){try{return Number(localStorage.getItem(key))||null}catch(e){return null}}
+function showBest(){const b=best();bestEl.textContent=b===null?'—':String(b).padStart(3,'0')}
+function update(){countEl.textContent=String(MINES-flags).padStart(2,'0');timeEl.textContent=String(seconds).padStart(3,'0')}
+function neighbours(i){const r=Math.floor(i/SIZE),c=i%SIZE,out=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){if(!x&&!y)continue;let nr=r+y,nc=c+x;if(nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE)out.push(nr*SIZE+nc)}return out}
+function placeMines(safe){let pool=Array.from({length:SIZE*SIZE},(_,i)=>i).filter(i=>i!==safe);for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}pool.slice(0,MINES).forEach(i=>cells[i].mine=true);cells.forEach((cell,i)=>cell.n=neighbours(i).filter(n=>cells[n].mine).length)}
+function startTimer(){if(started)return;started=true;timer=setInterval(()=>{if(ended)return;seconds=Math.min(999,seconds+1);update()},1000)}
+function draw(){board.innerHTML=cells.map((c,i)=>{let cls='mine-cell'+(c.open?' open':'')+(c.flag?' flag':'')+(c.hit?' mine-hit':'');let value=c.flag?'⚑':c.open?(c.mine?'✹':c.n||''):'';return '<button type="button" class="'+cls+'" data-i="'+i+'" role="gridcell" aria-label="Square '+(i+1)+(c.open?(c.mine?', mine':', '+(c.n?c.n+' nearby mines':'empty')):c.flag?', flagged':', hidden')+'" '+(c.open||ended?'disabled':'')+'>'+value+'</button>'}).join('');board.querySelectorAll('[data-i]').forEach(b=>{b.addEventListener('click',()=>act(+b.dataset.i));b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(+b.dataset.i)})})}
+function newGame(){clearInterval(timer);cells=Array.from({length:SIZE*SIZE},()=>({mine:false,n:0,open:false,flag:false,hit:false}));started=false;ended=false;flagMode=false;flags=0;seconds=0;flagBtn.setAttribute('aria-pressed','false');flagBtn.textContent='⚑ Flag mode: off';statusEl.textContent='Tap a square to begin. Your first tap is always safe.';update();draw()}
+function toggleFlag(i){if(ended||cells[i].open)return;if(!cells[i].flag&&flags>=MINES){statusEl.textContent='You have used all 10 flags.';return}cells[i].flag=!cells[i].flag;flags+=cells[i].flag?1:-1;update();draw();checkWin()}
+function reveal(i){if(cells[i].open||cells[i].flag||ended)return;if(!started){placeMines(i);startTimer()}cells[i].open=true;if(cells[i].mine){cells[i].hit=true;ended=true;clearInterval(timer);cells.forEach(c=>{if(c.mine)c.open=true});statusEl.textContent='Boom! You found a mine. Start a new game and try again.';draw();return}if(cells[i].n===0)neighbours(i).forEach(n=>{if(!cells[n].open&&!cells[n].mine)revealSafe(n)});draw();checkWin()}
+function revealSafe(i){if(cells[i].open||cells[i].flag||cells[i].mine)return;cells[i].open=true;if(cells[i].n===0)neighbours(i).forEach(revealSafe)}
+function act(i){if(flagMode)toggleFlag(i);else reveal(i)}
+function checkWin(){if(ended)return;let safe=cells.filter(c=>!c.mine&&!c.open).length;if(safe===0){ended=true;clearInterval(timer);statusEl.textContent='Board cleared! 🎉 Your time: '+seconds+' seconds.';let b=best();if(b===null||seconds<b){try{localStorage.setItem(key,String(seconds))}catch(e){}showBest();statusEl.textContent+=' New personal best!'}draw()}}
+flagBtn.addEventListener('click',()=>{flagMode=!flagMode;flagBtn.setAttribute('aria-pressed',String(flagMode));flagBtn.textContent='⚑ Flag mode: '+(flagMode?'on':'off');statusEl.textContent=flagMode?'Flag mode on — tap squares to mark mines.':'Reveal mode on — tap squares to open them.'});
+document.getElementById('newGame').addEventListener('click',newGame);
+document.getElementById('hintBtn').addEventListener('click',()=>{document.getElementById('mineHelp').textContent='Each number shows how many mines touch that square, including diagonals. Use those clues to decide which squares are safe. Right-click also toggles a flag on desktop. Reveal every non-mine square to win.'});
+showBest();newGame();
+})();
+</script>
+</body>
+</html>
