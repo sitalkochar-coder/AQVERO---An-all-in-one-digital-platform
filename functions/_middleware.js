@@ -36,19 +36,14 @@ export async function onRequest(context) {
     additions.push('<script src="/ads.js" defer></script>');
   }
 
-  if (!additions.length) {
-    return new Response(html, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: response.headers
-    });
-  }
+  const updated = additions.length
+    ? (/<\/body\s*>/i.test(html)
+        ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>")
+        : html + additions.join(""))
+    : html;
 
-  const injection = additions.join("");
-  const updated = /<\/body\s*>/i.test(html)
-    ? html.replace(/<\/body\s*>/i, injection + "</body>")
-    : html + injection;
-
+  // The body has been decoded into text and is being reconstructed. Remove
+  // transport headers tied to the original encoded byte stream in every case.
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
