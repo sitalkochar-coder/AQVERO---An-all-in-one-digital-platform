@@ -28,7 +28,8 @@
     { zone: '321347', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '321342', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '12434207', src: 'https://nap5k.com/tag.min.js', format: 'inpage' },
-    pushNotifications
+    pushNotifications,
+    { zone: '12434203', src: 'https://n6wxm.com/vignette.min.js', format: 'vignette' }
   ];
 
   function inject(tag) {
