@@ -1,6 +1,6 @@
 /* AQVERO Monetag pacing.
    One Multitag request per two minutes of an active visit, with a
-   60-second first-visit delay. Monetag controls actual ad fill and format. */
+   45-second first-visit delay. Monetag controls actual ad fill and format. */
 (() => {
   'use strict';
   const LAST_KEY='aq_ads_last_load_v1';
@@ -32,7 +32,7 @@
     timer=null;
     if(document.visibilityState!=='visible')return;
     const last=Number(get(LAST_KEY)||0);
-    const firstDelay=Math.max(0,60000-(Date.now()-started));
+    const firstDelay=Math.max(0,45000-(Date.now()-started));
     const cooldownDelay=last?Math.max(0,120000-(Date.now()-last)):0;
     const wait=Math.max(firstDelay,cooldownDelay);
     timer=setTimeout(()=>{
