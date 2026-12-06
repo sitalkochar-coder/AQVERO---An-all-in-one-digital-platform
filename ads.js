@@ -9,8 +9,9 @@
   const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
   const started=Number(get(START_KEY))||Date.now();
   set(START_KEY,String(started));
-  const path=location.pathname.replace(/index\\.html$/,'');
-  const allowed=path==='/'||path==='/tools/'||path==='/games/';
+  const path=location.pathname.replace(/index\.html$/,'');
+  // Keep cricket-auction pages ad-free; enable the arcade and Minesweeper.
+  const allowed=path==='/'||path.startsWith('/tools/')||path==='/games/'||path==='/games/play/'||path==='/games/minesweeper/';
   if(!allowed)return;
 
   const MULTITAGS=['321347','321342'];
