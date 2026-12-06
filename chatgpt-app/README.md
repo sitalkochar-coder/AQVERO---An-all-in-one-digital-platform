@@ -9,9 +9,10 @@ Free, no AQVERO account required. First release: deterministic percentage, GST/V
 ## Architecture
 
 - ChatGPT app UI: OpenAI Apps SDK.
-- Tool protocol: Model Context Protocol (MCP), using the currently supported Streamable HTTP transport.
+- Tool protocol: a small native Fetch-based MCP Streamable HTTP handler for Cloudflare Workers (stateless JSON-RPC; no Node HTTP adapter).
 - Hosting target: a separate Cloudflare Worker/service, not the main Pages Functions bundle.
 - Calculation core: `src/calculations.js`, pure JavaScript with no network or storage access.
+- MCP endpoint: `src/worker.js`, handles `initialize`, `notifications/initialized`, `ping`, `tools/list`, and `tools/call` over JSON-RPC.
 - No database or user account in v1.
 
 ## Safety and correctness
@@ -35,7 +36,7 @@ Do not add a route to the main website, modify its redirects, or deploy this ser
 
 ## Local calculation core
 
-The pure functions are in `src/calculations.js`. They can be imported by a future MCP adapter and tested independently. No external dependency is needed for this calculation module.
+The pure functions are in `src/calculations.js`. The native Worker handler in `src/worker.js` exposes them over MCP. Protocol and calculation tests run with Node's built-in test runner. Wrangler is the only runtime deployment dependency.
 
 ## Next implementation steps
 
