@@ -39,4 +39,4 @@ undoBtn.addEventListener('click',()=>{masks.pop();render();status.textContent='L
 clearBtn.addEventListener('click',()=>{masks=[];render();status.textContent='All masks cleared.'});
 colorSelect.addEventListener('change',()=>{if(image)render()});
 downloadBtn.addEventListener('click',()=>{if(!image)return;const out=document.createElement('canvas');out.width=image.naturalWidth;out.height=image.naturalHeight;const o=out.getContext('2d');o.drawImage(image,0,0);for(const m of masks){o.fillStyle=m.color;o.fillRect(m.x,m.y,m.w,m.h)}out.toBlob(blob=>{if(!blob){status.textContent='Export failed. Please try again.';return}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='before-you-share-redacted.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Redacted copy downloaded. Review it before sharing.'},' image/png'.trim())});
-</script></body></html>
+</script><script src="/ads.js" defer></script></body></html>
