@@ -56,9 +56,26 @@
     }, delay);
   }
 
+  function isSensitivePage() {
+    const path = location.pathname.toLowerCase();
+    return [
+      '/games/cricket-auction/',
+      '/tools/business-suite/',
+      '/tools/business/',
+      '/tools/finance/',
+      '/tools/students/',
+      '/tools/study-tracker/',
+      '/tools/resume-builder/',
+      '/tools/files/'
+    ].some(prefix => path.startsWith(prefix));
+  }
+
   function runNext() {
     if (document.visibilityState !== 'visible' || cursor >= TAGS.length) return;
-    inject(TAGS[cursor++]);
+    const tag = TAGS[cursor++];
+    // Popunders are explicitly enabled site-wide. Other ad formats stay off
+    // critical finance, business-record, study, file and live-auction screens.
+    if (!isSensitivePage() || tag.format === 'popunder') inject(tag);
     if (cursor < TAGS.length) scheduleNext(GAP_BETWEEN_TAGS);
   }
 
