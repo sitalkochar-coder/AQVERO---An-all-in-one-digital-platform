@@ -50,4 +50,4 @@ $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c
 $('exportCsv').onclick=()=>{const rows=[['Invoice','Date','Customer','Subtotal','Tax','Discount','Total','Paid','Status'],...db.invoices.map(i=>[i.number,i.date,i.customer,i.subtotal,i.tax,i.discount,i.total,i.paid,i.status])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aqvero-invoices.csv';a.click();URL.revokeObjectURL(a.href)};
 $('invoiceDate').value=new Date().toISOString().slice(0,10);fillSettings();refresh();renderLines();
 })();
-</script></body></html>
+</script><script src="/ads.js" defer></script></body></html>
