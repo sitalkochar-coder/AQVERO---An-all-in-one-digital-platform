@@ -1,43 +1,41 @@
-/* AQVERO Monetag pacing.
-   One verified tag request per two minutes of an active visit, with a
-   45-second first-visit delay. Tags rotate so formats remain available
-   without firing every zone at once. Monetag controls actual ad fill. */
+/* AQVERO Monetag integration.
+   One tag request per 2 minutes in a visible tab; first request after 45 seconds.
+   Popunder tags receive priority. Monetag controls fill, frequency caps and impressions. */
 (() => {
   'use strict';
   const LAST_KEY='aq_ads_last_load_v1';
   const START_KEY='aq_ads_session_started';
-  const ROTATION_KEY='aq_ads_tag_rotation_v2';
+  const ROTATION_KEY='aq_ads_tag_rotation_v3';
   const get=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}};
   const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
   const started=Number(get(START_KEY))||Date.now();
   set(START_KEY,String(started));
-  const path=location.pathname.replace(/index\\.html$/,'');
-  // Keep cricket-auction pages ad-free; enable the arcade and Minesweeper.
-  const allowed=path==='/'||path.startsWith('/tools/')||path==='/games/'||path==='/games/play/'||path==='/games/minesweeper/';
-  if(!allowed)return;
 
-  // Only installation codes supplied/verified so far. Multitag variants
-  // without their own installation snippets are intentionally not guessed.
+  // Popunders are deliberately weighted first. Other confirmed formats and
+  // Multitags remain in rotation; never inject all zones simultaneously.
   const TAGS=[
-    {kind:'multitag',zone:'321347'},
-    {kind:'multitag',zone:'321342'},
-    {kind:'zone',zone:'12433383',src:'https://al5sm.com/tag.min.js'},
-    {kind:'zone',zone:'12434207',src:'https://nap5k.com/tag.min.js'},
-    {kind:'zone',zone:'12436658',src:'https://al5sm.com/tag.min.js'},
-    {kind:'url',src:'https://5gvci.com/act/files/tag.min.js?z=12434214'},
-    {kind:'zone',zone:'12434210',src:'https://al5sm.com/tag.min.js'},
-    {kind:'zone',zone:'12434203',src:'https://n6wxm.com/vignette.min.js'}
+    {type:'zone',zone:'12434210',src:'https://al5sm.com/tag.min.js',format:'popunder'},
+    {type:'zone',zone:'12433383',src:'https://al5sm.com/tag.min.js',format:'popunder'},
+    {type:'multitag',zone:'321347'},
+    {type:'zone',zone:'12434210',src:'https://al5sm.com/tag.min.js',format:'popunder'},
+    {type:'zone',zone:'12433383',src:'https://al5sm.com/tag.min.js',format:'popunder'},
+    {type:'multitag',zone:'321342'},
+    {type:'zone',zone:'12434207',src:'https://nap5k.com/tag.min.js',format:'well-to-do'},
+    {type:'url',src:'https://5gvci.com/act/files/tag.min.js?z=12434214',format:'push'},
+    {type:'zone',zone:'12434203',src:'https://n6wxm.com/vignette.min.js',format:'vignette'},
+    {type:'zone',zone:'12436658',src:'https://al5sm.com/tag.min.js',format:'unconfirmed'}
   ];
+
   let timer=null;
   function injectNextTag(){
     const next=Number(get(ROTATION_KEY)||0)%TAGS.length;
     const tag=TAGS[next];
     set(ROTATION_KEY,String((next+1)%TAGS.length));
     const s=document.createElement('script');
-    if(tag.kind==='multitag'){
+    if(tag.type==='multitag'){
       s.src='https://quge5.com/88/tag.min.js';
       s.dataset.zone=tag.zone;
-    } else if(tag.kind==='url'){
+    } else if(tag.type==='url'){
       s.src=tag.src;
     } else {
       s.src=tag.src;
@@ -55,17 +53,16 @@
     const last=Number(get(LAST_KEY)||0);
     const firstDelay=Math.max(0,45000-(Date.now()-started));
     const cooldownDelay=last?Math.max(0,120000-(Date.now()-last)):0;
-    const wait=Math.max(firstDelay,cooldownDelay);
     timer=setTimeout(()=>{
       timer=null;
       if(document.visibilityState==='visible')injectNextTag();
       schedule();
-    },wait);
+    },Math.max(firstDelay,cooldownDelay));
   }
   schedule();
   document.addEventListener('visibilitychange',schedule);
 
-  // Optional sponsored link after a successful tool output; never blocks results.
+  // Optional direct-link sponsorship after a successful tool output.
   window.AQVEROAds=window.AQVEROAds||{};
   window.AQVEROAds.outputReady=function(detail={}){
     const target=detail.container;
