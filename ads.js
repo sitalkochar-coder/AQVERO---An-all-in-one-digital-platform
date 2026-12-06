@@ -72,7 +72,28 @@
       window.setTimeout(startAds, remaining);
       return;
     }
-    if (document.visibilityState === 'visible') runNext();
+    if (document.visibilityState === 'visible') {
+      runNext();
+      if (!sensitiveWorkflow()) mountDirectLink();
+    }
+  }
+
+  function mountDirectLink() {
+    if (document.querySelector('[data-aqvero-direct-link]')) return;
+    const box = document.createElement('aside');
+    box.dataset.aqveroDirectLink = 'true';
+    box.setAttribute('aria-label', 'Sponsored offer');
+    box.style.cssText = 'box-sizing:border-box;max-width:100%;margin:20px auto;padding:10px 14px;border:1px solid #354461;border-radius:10px;background:#111b30;color:#aab5ca;font:13px/1.5 system-ui,sans-serif;text-align:center';
+    const label = document.createElement('strong');
+    label.textContent = 'Sponsored';
+    const link = document.createElement('a');
+    link.href = 'https://uplcm.com/4/12434201';
+    link.target = '_blank';
+    link.rel = 'sponsored noopener noreferrer';
+    link.textContent = ' View optional offer';
+    link.style.cssText = 'color:#b5a8ff;font-weight:700;text-decoration:underline';
+    box.append(label, link);
+    (document.querySelector('footer') || document.body).append(box);
   }
 
   document.addEventListener('visibilitychange', () => {
