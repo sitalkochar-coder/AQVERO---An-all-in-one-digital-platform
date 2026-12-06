@@ -164,14 +164,24 @@ export default {
     try {
       await server.connect(transport);
       const response = await transport.handleRequest(request);
-      return withCors(response);
+      const body = response.body
+        ? response.body.pipeThrough(new TransformStream({
+            async flush() {
+              try { await transport.close(); } catch {}
+              try { await server.close(); } catch {}
+            }
+          }))
+        : null;
+      return withCors(new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers
+      }));
     } catch (error) {
       console.error("AQVERO MCP request failed", error);
-      return Response.json({ error: "AQVERO tool request failed" }, { status: 500, headers: corsHeaders });
-    } finally {
-      // The transport is request-scoped; close resources after the response completes.
       try { await transport.close(); } catch {}
       try { await server.close(); } catch {}
+      return Response.json({ error: "AQVERO tool request failed" }, { status: 500, headers: corsHeaders });
     }
   }
 };
