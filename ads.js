@@ -8,7 +8,16 @@
   window.__AQVERO_AD_ROTATOR__ = true;
 
   const TAGS = [
-    // Multitag zones supplied by the site owner.
+    // Popunders are deliberately first: attempt them immediately on every page,
+    // including games and live Cricket Auction screens.
+    {kind:'zone', zone:'12434210', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+    {kind:'zone', zone:'12433383', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+
+    // Remaining supplied formats and multitag zones.
+    {kind:'zone', zone:'12434207', src:'https://nap5k.com/tag.min.js', format:'well-to-do'},
+    {kind:'url', src:'https://5gvci.com/act/files/tag.min.js?z=12434214', format:'push'},
+    {kind:'zone', zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'},
+    {kind:'zone', zone:'12436658', src:'https://al5sm.com/tag.min.js', format:'unconfirmed'},
     {kind:'multitag', zone:'321347'},
     {kind:'multitag', zone:'321342'},
     {kind:'multitag', zone:'12433385'},
@@ -18,22 +27,12 @@
     {kind:'multitag', zone:'12433472'},
     {kind:'multitag', zone:'12433473'},
     {kind:'multitag', zone:'12433474'},
-    {kind:'multitag', zone:'12433475'},
-
-    // Individual formats supplied by the site owner.
-    {kind:'zone', zone:'12434210', src:'https://al5sm.com/tag.min.js', format:'popunder'},
-    {kind:'zone', zone:'12433383', src:'https://al5sm.com/tag.min.js', format:'popunder'},
-    {kind:'zone', zone:'12434207', src:'https://nap5k.com/tag.min.js', format:'well-to-do'},
-    {kind:'url', src:'https://5gvci.com/act/files/tag.min.js?z=12434214', format:'push'},
-    {kind:'zone', zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'},
-    {kind:'zone', zone:'12436658', src:'https://al5sm.com/tag.min.js', format:'unconfirmed'}
+    {kind:'multitag', zone:'12433475'}
   ];
 
-  const START_DELAY = 45000;
+  // No AQVERO-imposed start delay or cross-visit rotation/cooldown.
   const GAP_BETWEEN_TAGS = 12000;
-  const KEY = 'aqvero_ad_tag_index_v4';
   let cursor = 0;
-  try { cursor = Number(localStorage.getItem(KEY) || 0) % TAGS.length; } catch (_) {}
   let timer = null;
   let started = false;
 
@@ -76,7 +75,7 @@
     else if (timer === null && cursor < TAGS.length) runNext();
   }
 
-  window.setTimeout(begin, START_DELAY);
+  // Start as soon as the document is ready; never wait for a session timer.\n  if (document.readyState === 'loading') {\n    document.addEventListener('DOMContentLoaded', begin, {once:true});\n  } else {\n    begin();\n  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' && timer !== null) {
       window.clearTimeout(timer);
