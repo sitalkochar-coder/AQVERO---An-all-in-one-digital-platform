@@ -3,9 +3,18 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Isolated calculation core for the AQVERO ChatGPT app",
+  "description": "AQVERO ChatGPT tools MCP Worker and calculation core",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test src/calculations.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   },
   "engines": {
     "node": ">=20"
