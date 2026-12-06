@@ -1,0 +1,19 @@
+{
+  "name": "aqvero-chatgpt-tools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AQVERO ChatGPT tools MCP Worker and calculation core",
+  "scripts": {
+    "test": "node --test src/*.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
