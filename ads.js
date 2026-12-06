@@ -9,7 +9,7 @@
 
   const FIRST_AD_DELAY = 45000;
   const GAP_BETWEEN_TAGS = 12000;
-  const REVIVE_AD_HOLD = 20000;
+  const REVIVE_AD_HOLD = 30000;
   const TAGS = [
     {zone:'12434210', src:'https://al5sm.com/tag.min.js', format:'popunder'},
     {zone:'12433383', src:'https://al5sm.com/tag.min.js', format:'popunder'},
@@ -45,6 +45,7 @@
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
     (document.head || document.documentElement).appendChild(script);
+    return script;
   }
 
   function scheduleNext(delay) {
@@ -126,11 +127,16 @@
     window.setTimeout(() => {
       // Monetag vignette/interstitial zone is requested only after the player
       // explicitly chooses Revive. The game resumes after the ad-break window.
-      inject({zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'});
-      window.setTimeout(() => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
         reviveInProgress = false;
         if (typeof onComplete === 'function') onComplete();
-      }, REVIVE_AD_HOLD);
+      };
+      const adScript = inject({zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'});
+      adScript.addEventListener('error', finish, {once:true});
+      window.setTimeout(finish, REVIVE_AD_HOLD);
     }, waitForStart);
     return true;
   };
