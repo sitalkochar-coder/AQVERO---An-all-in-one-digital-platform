@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run calculation tests
+      - name: Install dependencies
+        working-directory: chatgpt-app
+        run: npm install
+      - name: Run calculation and MCP protocol tests
         working-directory: chatgpt-app
         run: npm test
