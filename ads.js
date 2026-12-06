@@ -1,41 +1,50 @@
-/* AQVERO Monetag placements.
-   Loads after 60 seconds on public landing pages. No forced navigation,
-   no push-permission prompts, and no ads inside active tools or auctions. */
+/* AQVERO Monetag pacing.
+   One Multitag request per two minutes of an active visit, with a
+   60-second first-visit delay. Monetag controls actual ad fill and format. */
 (() => {
   'use strict';
   const LAST_KEY='aq_ads_last_load_v1';
-  const startedKey='aq_ads_session_started';
+  const START_KEY='aq_ads_session_started';
   const get=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}};
   const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
-  const started=Number(get(startedKey))||Date.now();
-  set(startedKey,String(started));
-  const path=location.pathname.replace(/index\.html$/,'');
+  const started=Number(get(START_KEY))||Date.now();
+  set(START_KEY,String(started));
+  const path=location.pathname.replace(/index\\.html$/,'');
   const allowed=path==='/'||path==='/tools/'||path==='/games/';
-  if(!allowed||document.visibilityState==='hidden')return;
-  const lastLoaded=Number(get(LAST_KEY)||0);
-  if(Date.now()-lastLoaded<5*60*1000)return;
+  if(!allowed)return;
 
-  function inject(src,zone,attribute='zone'){
+  const MULTITAGS=['321347','321342'];
+  let timer=null;
+  function injectMultitag(){
+    const next=Number(get('aq_ads_multitag_next')||0)%MULTITAGS.length;
+    const zone=MULTITAGS[next];
+    set('aq_ads_multitag_next',String((next+1)%MULTITAGS.length));
     const s=document.createElement('script');
-    s.dataset[attribute]=zone;
-    s.src=src;s.async=true;s.setAttribute('data-cfasync','false');
+    s.src='https://quge5.com/88/tag.min.js';
+    s.dataset.zone=zone;
+    s.async=true;
+    s.setAttribute('data-cfasync','false');
     (document.head||document.documentElement).appendChild(s);
-  }
-  function load(){
-    if(document.visibilityState!=='visible'||Date.now()-Number(get(LAST_KEY)||0)<5*60*1000)return;
     set(LAST_KEY,String(Date.now()));
-    // Multitag and display placements. Monetag decides availability/fill.
-    inject('https://quge5.com/88/tag.min.js','321347');
-    inject('https://nap5k.com/tag.min.js','12434207');
-    inject('https://n6wxm.com/vignette.min.js','12434203');
-    // One user-approved OnClick zone per session; never stack both popunder zones.
-    const popZone=get('aq_pop_zone_next')==='12433383'?'12433383':'12434210';
-    set('aq_pop_zone_next',popZone==='12434210'?'12433383':'12434210');
-    inject('https://al5sm.com/tag.min.js',popZone);
   }
-  const wait=Math.max(0,60000-(Date.now()-started));
-  window.setTimeout(load,wait);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-started>=60000)load()});
+  function schedule(){
+    if(timer!==null)clearTimeout(timer);
+    timer=null;
+    if(document.visibilityState!=='visible')return;
+    const last=Number(get(LAST_KEY)||0);
+    const firstDelay=Math.max(0,60000-(Date.now()-started));
+    const cooldownDelay=last?Math.max(0,120000-(Date.now()-last)):0;
+    const wait=Math.max(firstDelay,cooldownDelay);
+    timer=setTimeout(()=>{
+      timer=null;
+      if(document.visibilityState==='visible')injectMultitag();
+      schedule();
+    },wait);
+  }
+  schedule();
+  document.addEventListener('visibilitychange',schedule);
+
+  // Optional sponsored link after a successful tool output; never blocks results.
   window.AQVEROAds=window.AQVEROAds||{};
   window.AQVEROAds.outputReady=function(detail={}){
     const target=detail.container;
