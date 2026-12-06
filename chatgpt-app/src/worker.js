@@ -11,16 +11,16 @@ const corsHeaders = {
   "Vary": "Origin"
 };
 
-function jsonRpc(id, result) {
+function jsonRpc(id, result, protocolVersion = "2025-03-26") {
   return Response.json({ jsonrpc: "2.0", id, result }, {
-    headers: { ...corsHeaders, "MCP-Protocol-Version": "2025-03-26" }
+    headers: { ...corsHeaders, "MCP-Protocol-Version": protocolVersion }
   });
 }
 
-function jsonRpcError(id, code, message) {
+function jsonRpcError(id, code, message, protocolVersion = "2025-03-26") {
   return Response.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, {
     status: 200,
-    headers: { ...corsHeaders, "MCP-Protocol-Version": "2025-03-26" }
+    headers: { ...corsHeaders, "MCP-Protocol-Version": protocolVersion }
   });
 }
 
@@ -31,16 +31,16 @@ function textResult(value, isError = false) {
   return result;
 }
 
-async function handleRpc(message) {
+async function handleRpc(message, protocolVersion = "2025-03-26") {
   if (!message || typeof message !== "object" || Array.isArray(message) || message.jsonrpc !== "2.0" || typeof message.method !== "string") {
-    return jsonRpcError(message?.id, -32600, "Invalid JSON-RPC request");
+    return jsonRpcError(message?.id, -32600, "Invalid JSON-RPC request", protocolVersion);
   }
 
   const hasId = Object.prototype.hasOwnProperty.call(message, "id");
   const id = message.id;
 
   if (message.method === "notifications/initialized" || message.method.startsWith("notifications/")) {
-    return new Response(null, { status: 202, headers: corsHeaders });
+    return new Response(null, { status: 202, headers: { ...corsHeaders, "MCP-Protocol-Version": protocolVersion } });
   }
 
   if (message.method === "initialize") {
@@ -58,25 +58,25 @@ async function handleRpc(message) {
     }, { headers: { ...corsHeaders, "MCP-Protocol-Version": negotiated } });
   }
 
-  if (!hasId) return new Response(null, { status: 202, headers: corsHeaders });
-  if (message.method === "ping") return jsonRpc(id, {});
-  if (message.method === "tools/list") return jsonRpc(id, { tools: toolDefinitions });
+  if (!hasId) return new Response(null, { status: 202, headers: { ...corsHeaders, "MCP-Protocol-Version": protocolVersion } });
+  if (message.method === "ping") return jsonRpc(id, {}, protocolVersion);
+  if (message.method === "tools/list") return jsonRpc(id, { tools: toolDefinitions }, protocolVersion);
 
   if (message.method === "tools/call") {
     const name = message.params?.name;
     const args = message.params?.arguments ?? {};
     if (typeof name !== "string" || !args || typeof args !== "object" || Array.isArray(args)) {
-      return jsonRpcError(id, -32602, "Invalid tool name or arguments");
+      return jsonRpcError(id, -32602, "Invalid tool name or arguments", protocolVersion);
     }
     try {
       const result = callCalculationTool(name, args);
-      return jsonRpc(id, textResult(result));
+      return jsonRpc(id, textResult(result), protocolVersion);
     } catch (error) {
-      return jsonRpc(id, textResult(error instanceof Error ? error.message : "Invalid tool input", true));
+      return jsonRpc(id, textResult(error instanceof Error ? error.message : "Invalid tool input", true), protocolVersion);
     }
   }
 
-  return jsonRpcError(id, -32601, "Method not found");
+  return jsonRpcError(id, -32601, "Method not found", protocolVersion);
 }
 
 export default {
@@ -104,6 +104,8 @@ export default {
     } catch {
       return jsonRpcError(null, -32700, "Parse error");
     }
-    return handleRpc(message);
+    const requestedVersion = request.headers.get("MCP-Protocol-Version");
+    const protocolVersion = protocolVersions.includes(requestedVersion) ? requestedVersion : "2025-03-26";
+    return handleRpc(message, protocolVersion);
   }
 };
