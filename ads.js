@@ -1,18 +1,87 @@
-/* AQVERO advertising controls.
-   Intrusive auto-loading popunders, push redirects and unverified zones are
-   intentionally not started site-wide. Tool pages may request a labelled
-   sponsored offer after their result is ready; core results remain usable. */
+/* AQVERO Monetag advertising.
+   All ad loading is held for the first 45 seconds of each page session.
+   Popunder zones are attempted site-wide; remaining supplied zones follow
+   gradually. The vignette zone is reserved for the game revive ad break. */
 (() => {
   'use strict';
-  if (window.__AQVERO_ADS__) return;
-  window.__AQVERO_ADS__ = true;
+  if (window.__AQVERO_AD_ROTATOR__) return;
+  window.__AQVERO_AD_ROTATOR__ = true;
+
+  const FIRST_AD_DELAY = 45000;
+  const GAP_BETWEEN_TAGS = 12000;
+  const REVIVE_AD_HOLD = 20000;
+  const TAGS = [
+    {zone:'12434210', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+    {zone:'12433383', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+    {zone:'12434207', src:'https://nap5k.com/tag.min.js', format:'display'},
+    {zone:'321347', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'321342', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433385', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433386', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433387', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433388', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433472', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433473', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433474', src:'https://quge5.com/88/tag.min.js', format:'multitag'},
+    {zone:'12433475', src:'https://quge5.com/88/tag.min.js', format:'multitag'}
+  ];
+
+  const pageStartedAt = Date.now();
+  let cursor = 0;
+  let nextTimer = null;
+  let firstTimer = null;
+  let reviveInProgress = false;
+
+  function inject(tag) {
+    const script = document.createElement('script');
+    script.src = tag.src;
+    script.dataset.zone = tag.zone;
+    script.dataset.aqveroZone = tag.zone;
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    (document.head || document.documentElement).appendChild(script);
+  }
+
+  function scheduleNext(delay) {
+    if (nextTimer !== null || cursor >= TAGS.length) return;
+    nextTimer = window.setTimeout(() => {
+      nextTimer = null;
+      runNext();
+    }, delay);
+  }
+
+  function runNext() {
+    if (document.visibilityState !== 'visible' || cursor >= TAGS.length) return;
+    inject(TAGS[cursor++]);
+    if (cursor < TAGS.length) scheduleNext(GAP_BETWEEN_TAGS);
+  }
+
+  function startAds() {
+    if (Date.now() - pageStartedAt < FIRST_AD_DELAY) {
+      firstTimer = window.setTimeout(startAds, FIRST_AD_DELAY - (Date.now() - pageStartedAt));
+      return;
+    }
+    firstTimer = null;
+    if (document.visibilityState === 'visible') runNext();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') {
+      if (nextTimer !== null) {
+        window.clearTimeout(nextTimer);
+        nextTimer = null;
+      }
+      return;
+    }
+    if (Date.now() - pageStartedAt >= FIRST_AD_DELAY && cursor < TAGS.length) {
+      scheduleNext(500);
+    }
+  });
 
   window.AQVEROAds = window.AQVEROAds || {};
-
   window.AQVEROAds.outputReady = function(detail = {}) {
     const target = detail.container;
     if (!(target instanceof Element) || target.querySelector(':scope > [data-aqvero-sponsored]')) return false;
-
     const box = document.createElement('aside');
     box.dataset.aqveroSponsored = 'true';
     box.setAttribute('aria-label', 'Sponsored offer');
@@ -32,7 +101,29 @@
     return true;
   };
 
+  window.AQVEROAds.showReviveAd = function(onComplete) {
+    if (reviveInProgress) return false;
+    reviveInProgress = true;
+    const waitForStart = Math.max(0, FIRST_AD_DELAY - (Date.now() - pageStartedAt));
+    window.setTimeout(() => {
+      // Monetag vignette/interstitial zone is requested only after the player
+      // explicitly chooses Revive. The game resumes after the ad-break window.
+      inject({zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'});
+      window.setTimeout(() => {
+        reviveInProgress = false;
+        if (typeof onComplete === 'function') onComplete();
+      }, REVIVE_AD_HOLD);
+    }, waitForStart);
+    return true;
+  };
+
   window.addEventListener('aqvero:output-ready', event => {
     window.AQVEROAds.outputReady(event.detail || {});
   });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startAds, {once:true});
+  } else {
+    startAds();
+  }
 })();
