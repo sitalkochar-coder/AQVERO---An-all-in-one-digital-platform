@@ -61,12 +61,25 @@
     if (cursor < TAGS.length) scheduleNext(GAP_BETWEEN_TAGS);
   }
 
+  let adSenseStarted = false;
+  function injectAdSense() {
+    if (adSenseStarted) return;
+    adSenseStarted = true;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3689176550968742';
+    script.crossOrigin = 'anonymous';
+    script.dataset.aqveroAdSense = 'true';
+    (document.head || document.documentElement).appendChild(script);
+  }
+
   function startAds() {
     if (Date.now() - pageStartedAt < FIRST_AD_DELAY) {
       firstTimer = window.setTimeout(startAds, FIRST_AD_DELAY - (Date.now() - pageStartedAt));
       return;
     }
     firstTimer = null;
+    injectAdSense();
     if (document.visibilityState === 'visible') runNext();
   }
 
