@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1020">
+<title>Page not found · AQVERO</title>
+<link rel="icon" href="/icons/aqvero.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.not-found{min-height:78vh;display:grid;place-items:center;padding:36px 18px;text-align:center}
+.not-found-card{width:min(100%,620px);padding:clamp(24px,5vw,48px);border:1px solid rgba(164,174,196,.2);border-radius:24px;background:linear-gradient(145deg,rgba(24,34,57,.96),rgba(13,19,35,.98));box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.not-found-code{font:700 clamp(64px,15vw,112px)/.95 'Space Grotesk',sans-serif;letter-spacing:-.08em;background:linear-gradient(120deg,#9b8cff,#6de0d2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.not-found h1{margin:18px 0 10px;font:700 clamp(24px,5vw,34px) 'Space Grotesk',sans-serif;color:#f4f6ff}
+.not-found p{max-width:440px;margin:0 auto 24px;color:#a4aec4;line-height:1.7}
+.not-found-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.not-found-actions a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700}
+.not-found-actions .primary{background:linear-gradient(135deg,#9b8cff,#6de0d2);color:#101528}
+.not-found-actions .secondary{border:1px solid rgba(164,174,196,.3);color:#f4f6ff}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><nav class="nav"><a href="/#tools">Tools</a><a href="/games/">Games</a><a href="/about.html">About</a></nav></header>
+<main class="not-found"><section class="not-found-card" aria-labelledby="notFoundTitle"><div class="not-found-code" aria-hidden="true">404</div><h1 id="notFoundTitle">This page took a wrong turn.</h1><p>The address may be outdated, or the page may have moved. Your next useful tool is only a click away.</p><div class="not-found-actions"><a class="primary" href="/">Back to AQVERO</a><a class="secondary" href="/#tools">Explore tools</a><a class="secondary" href="/games/">Play games</a></div></section></main>
+<footer><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><span>© <span id="year"></span> AQVERO</span></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body></html>
