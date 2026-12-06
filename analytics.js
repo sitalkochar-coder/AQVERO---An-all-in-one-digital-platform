@@ -3,14 +3,16 @@
   var ID='G-DFSJ1NP9WC';
   var KEY='aqvero_analytics_consent_v1';
   var loaded=false;
+  var analyticsAllowed=false;
   var tracked={engaged:false,scroll50:false,scroll90:false};
   function event(name,params){
-    if(!loaded||typeof window.gtag!=='function')return;
+    if(!loaded||!analyticsAllowed||typeof window.gtag!=='function')return;
     window.gtag('event',name,params||{});
   }
   function loadAnalytics(){
-    if(loaded)return;
+    if(loaded){analyticsAllowed=true;return;}
     loaded=true;
+    analyticsAllowed=true;
     window.dataLayer=window.dataLayer||[];
     window.gtag=function(){window.dataLayer.push(arguments);};
     window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});
@@ -57,6 +59,8 @@
   }
   function save(value){
     try{localStorage.setItem(KEY,value);}catch(e){}
+    analyticsAllowed=value==='accepted';
+    if(loaded&&typeof window.gtag==='function')window.gtag('consent','update',{analytics_storage:analyticsAllowed?'granted':'denied'});
     var banner=document.getElementById('aq-analytics-consent');
     if(banner)banner.remove();
     if(value==='accepted')loadAnalytics();
@@ -83,5 +87,6 @@
   }
   var choice=null;try{choice=localStorage.getItem(KEY);}catch(e){}
   if(choice==='accepted')loadAnalytics();
+  else analyticsAllowed=false;
   if(choice==='accepted'||choice==='rejected')showSettings();else showBanner();
 })();
