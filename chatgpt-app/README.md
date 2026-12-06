@@ -44,3 +44,24 @@ The pure functions are in `src/calculations.js`. They can be imported by a futur
 3. Implement the MCP server adapter and its `/mcp` endpoint as a separate Cloudflare Worker.
 4. Add a compact result component only where it improves the experience.
 5. Test, then prepare an app submission package. Publication is subject to OpenAI review and availability.
+
+
+## MCP Worker deployment (manual only)
+
+The Worker is intentionally deployed as a separate Cloudflare service named `aqvero-chatgpt-tools`; it does not use the AQVERO Pages project or the `aqvero.in` hostname.
+
+A repository maintainer must add these GitHub Actions repository secrets before deployment:
+- `CLOUDFLARE_API_TOKEN`: a scoped Cloudflare API token with permission to edit Workers Scripts for the target account.
+- `CLOUDFLARE_ACCOUNT_ID`: the target Cloudflare account ID.
+
+Then run **Actions → Deploy AQVERO ChatGPT MCP Worker → Run workflow** on this feature branch. The workflow installs dependencies, runs tests, and only then deploys. It is manual-only; pushes and pull requests never deploy.
+
+After successful deployment, Wrangler prints the Worker URL. Verify:
+- `https://<worker-host>/health` returns the AQVERO service health JSON.
+- Configure the ChatGPT app's remote MCP server URL as `https://<worker-host>/mcp`.
+
+Do not use `aqvero.in` as the Worker route unless a separate reviewed routing change is intentionally planned. Do not commit Cloudflare tokens or other secrets to the repository.
+
+## ChatGPT connection status
+
+The MCP endpoint is the tool backend. A ChatGPT app connection and public directory listing are separate steps that require the deployed HTTPS endpoint and OpenAI's current app setup/review flow. This repository does not claim that AQVERO is already connected to ChatGPT or approved for public listing.
