@@ -3,7 +3,7 @@
    no push-permission prompts, and no ads inside active tools or auctions. */
 (() => {
   'use strict';
-  const KEY='aq_ads_loaded_v1';
+  const LAST_KEY='aq_ads_last_load_v1';
   const startedKey='aq_ads_session_started';
   const get=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}};
   const set=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
@@ -12,7 +12,8 @@
   const path=location.pathname.replace(/index\.html$/,'');
   const allowed=path==='/'||path==='/tools/'||path==='/games/';
   if(!allowed||document.visibilityState==='hidden')return;
-  if(get(KEY)==='yes')return;
+  const lastLoaded=Number(get(LAST_KEY)||0);
+  if(Date.now()-lastLoaded<5*60*1000)return;
 
   function inject(src,zone,attribute='zone'){
     const s=document.createElement('script');
@@ -21,8 +22,8 @@
     (document.head||document.documentElement).appendChild(s);
   }
   function load(){
-    if(document.visibilityState!=='visible'||get(KEY)==='yes')return;
-    set(KEY,'yes');
+    if(document.visibilityState!=='visible'||Date.now()-Number(get(LAST_KEY)||0)<5*60*1000)return;
+    set(LAST_KEY,String(Date.now()));
     // Multitag and display placements. Monetag decides availability/fill.
     inject('https://quge5.com/88/tag.min.js','321347');
     inject('https://nap5k.com/tag.min.js','12434207');
