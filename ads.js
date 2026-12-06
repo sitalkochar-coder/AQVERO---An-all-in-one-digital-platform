@@ -1,46 +1,92 @@
-/* AQVERO Monetag tags.
-   Load the confirmed Multitag and Popunder once per page after 45 seconds.
-   Monetag controls actual delivery, formats, eligibility and frequency caps.
-   Script requests do not guarantee visible ads or counted impressions. */
+/* AQVERO Monetag integration.
+   All supplied zones are configured below. Loads are staggered on visible pages
+   so the page does not inject every ad script at once. Monetag controls fill,
+   eligibility, frequency caps and counted impressions. */
 (() => {
   'use strict';
-  if (window.__AQVERO_AD_TAGS_LOADED__) return;
-  window.__AQVERO_AD_TAGS_LOADED__ = true;
+  if (window.__AQVERO_AD_ROTATOR__) return;
+  window.__AQVERO_AD_ROTATOR__ = true;
 
-  const loadTag = (src, zone) => {
-    const script = document.createElement('script');
-    script.src = src;
-    if (zone) script.dataset.zone = zone;
-    script.async = true;
-    script.setAttribute('data-cfasync', 'false');
-    (document.head || document.documentElement).appendChild(script);
-  };
+  const TAGS = [
+    // Multitag zones supplied by the site owner.
+    {kind:'multitag', zone:'321347'},
+    {kind:'multitag', zone:'321342'},
+    {kind:'multitag', zone:'12433385'},
+    {kind:'multitag', zone:'12433386'},
+    {kind:'multitag', zone:'12433387'},
+    {kind:'multitag', zone:'12433388'},
+    {kind:'multitag', zone:'12433472'},
+    {kind:'multitag', zone:'12433473'},
+    {kind:'multitag', zone:'12433474'},
+    {kind:'multitag', zone:'12433475'},
 
-  const start = () => {
-    if (document.visibilityState !== 'visible') {
-      document.addEventListener('visibilitychange', function onVisible() {
-        if (document.visibilityState !== 'visible') return;
-        document.removeEventListener('visibilitychange', onVisible);
-        loadConfirmedTags();
-      });
-      return;
+    // Individual formats supplied by the site owner.
+    {kind:'zone', zone:'12434210', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+    {kind:'zone', zone:'12433383', src:'https://al5sm.com/tag.min.js', format:'popunder'},
+    {kind:'zone', zone:'12434207', src:'https://nap5k.com/tag.min.js', format:'well-to-do'},
+    {kind:'url', src:'https://5gvci.com/act/files/tag.min.js?z=12434214', format:'push'},
+    {kind:'zone', zone:'12434203', src:'https://n6wxm.com/vignette.min.js', format:'vignette'},
+    {kind:'zone', zone:'12436658', src:'https://al5sm.com/tag.min.js', format:'unconfirmed'}
+  ];
+
+  const START_DELAY = 45000;
+  const GAP_BETWEEN_TAGS = 12000;
+  const KEY = 'aqvero_ad_tag_index_v4';
+  let cursor = 0;
+  try { cursor = Number(localStorage.getItem(KEY) || 0) % TAGS.length; } catch (_) {}
+  let timer = null;
+  let started = false;
+
+  function inject(tag) {
+    const s = document.createElement('script');
+    if (tag.kind === 'multitag') {
+      s.src = 'https://quge5.com/88/tag.min.js';
+      s.dataset.zone = tag.zone;
+    } else {
+      s.src = tag.src;
+      if (tag.zone) s.dataset.zone = tag.zone;
     }
-    loadConfirmedTags();
-  };
-
-  let loaded = false;
-  function loadConfirmedTags() {
-    if (loaded) return;
-    loaded = true;
-    // User-provided Multitag (multi-format inventory).
-    loadTag('https://quge5.com/88/tag.min.js', '321347');
-    // User-provided Popunder zone. Network frequency/eligibility rules apply.
-    loadTag('https://al5sm.com/tag.min.js', '12434210');
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    s.dataset.aqveroZone = tag.zone || tag.format || 'direct';
+    (document.head || document.documentElement).appendChild(s);
   }
 
-  window.setTimeout(start, 45000);
+  function runNext() {
+    if (document.visibilityState !== 'visible' || cursor >= TAGS.length) return;
+    const tag = TAGS[cursor++];
+    inject(tag);
+    try { localStorage.setItem(KEY, String(cursor % TAGS.length)); } catch (_) {}
+    if (cursor < TAGS.length) timer = window.setTimeout(runNext, GAP_BETWEEN_TAGS);
+  }
 
-  // Optional direct-link sponsorship after a successful tool output.
+  function begin() {
+    if (started) return;
+    if (document.visibilityState !== 'visible') {
+      document.addEventListener('visibilitychange', onVisible);
+      return;
+    }
+    started = true;
+    runNext();
+  }
+  function onVisible() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', onVisible);
+    if (!started) begin();
+    else if (timer === null && cursor < TAGS.length) runNext();
+  }
+
+  window.setTimeout(begin, START_DELAY);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' && timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    } else if (document.visibilityState === 'visible' && started && timer === null && cursor < TAGS.length) {
+      timer = window.setTimeout(() => { timer = null; runNext(); }, 1000);
+    }
+  });
+
+  // Optional, clearly labelled direct-link placement after a tool output.
   window.AQVEROAds = window.AQVEROAds || {};
   window.AQVEROAds.outputReady = function(detail = {}) {
     const target = detail.container;
