@@ -29,7 +29,7 @@ export async function onRequest(context) {
 
   const html = await response.text();
   if (/\bsrc\s*=\s*["']\/ads\.js["']/i.test(html)) {
-    return new Response(html, response);
+    return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
   }
 
   const script = '<script src="/ads.js" defer></script>';
