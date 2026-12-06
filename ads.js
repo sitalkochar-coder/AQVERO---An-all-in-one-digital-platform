@@ -32,21 +32,10 @@
 
   // A successful output is an explicit exception to the first-minute delay.
   // Multitags are alternated so two all-format scripts never compete at once.
-  function outputReady(detail={}) {
-    if (!loadMultitag()) return false;
-    const container = detail.container instanceof Element ? detail.container : null;
-    if (container && !container.querySelector('[data-aqvero-sponsored]')) {
-      const box = document.createElement('aside');
-      box.dataset.aqveroSponsored = 'true';
-      box.style.cssText = 'margin:16px 0;padding:14px 16px;border:1px solid #354461;border-radius:12px;background:#111b30;color:#aab5ca;font:13px/1.5 system-ui,sans-serif';
-      const label = document.createElement('strong'); label.textContent = 'Sponsored';
-      const link = document.createElement('a'); link.href = directUrl; link.target = '_blank';
-      link.rel = 'sponsored noopener noreferrer'; link.textContent = ' Explore this optional offer ↗';
-      link.style.cssText = 'color:#b5a8ff;font-weight:700';
-      const note = document.createElement('div'); note.textContent = 'Opens separately. Your result and downloads remain available.';
-      box.append(label, link, note); container.append(box);
-    }
-    return true;
+  function outputReady() {
+    // Explicit output event: exempt from the 60-second delay, but still
+    // subject to the shared five-minute Multitag cooldown.
+    return loadMultitag();
   }
   window.AQVEROAds = window.AQVEROAds || {};
   window.AQVEROAds.outputReady = outputReady;
