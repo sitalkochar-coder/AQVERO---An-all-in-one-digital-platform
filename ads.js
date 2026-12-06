@@ -26,7 +26,12 @@
     {zone:'12433475', src:'https://quge5.com/88/tag.min.js', format:'multitag'}
   ];
 
-  const pageStartedAt = Date.now();
+  let pageStartedAt = Date.now();
+  try {
+    const savedStart = Number(sessionStorage.getItem('aqveroAdSessionStartedAt'));
+    if (savedStart > 0 && savedStart <= Date.now()) pageStartedAt = savedStart;
+    else sessionStorage.setItem('aqveroAdSessionStartedAt', String(pageStartedAt));
+  } catch (_) {}
   let cursor = 0;
   let nextTimer = null;
   let firstTimer = null;
