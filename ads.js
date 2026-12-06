@@ -63,7 +63,7 @@
 
   let adSenseStarted = false;
   function injectAdSense() {
-    if (adSenseStarted) return;
+    if (adSenseStarted || document.body?.dataset.aqveroAdsense !== 'true') return;
     adSenseStarted = true;
     const script = document.createElement('script');
     script.async = true;
