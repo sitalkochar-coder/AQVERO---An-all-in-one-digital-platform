@@ -15,7 +15,7 @@ const serverInfo = {
   version: "0.1.0"
 };
 
-function createMcpServer() {
+export function createMcpServer() {
   const server = new McpServer(serverInfo, {
     instructions: "AQVERO provides free arithmetic and unit-conversion utilities. State assumptions and units clearly. GST is arithmetic only, not tax advice. EMI is an estimate and excludes lender fees."
   });
