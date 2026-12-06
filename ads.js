@@ -1,6 +1,6 @@
 /* AQVERO Monetag integration.
    First ad attempt is delayed 45 seconds from the first page in this tab session.
-   Popunder scripts are site-wide; additional formats are kept off sensitive workflows.
+   All configured formats are eligible on every page after the session delay.
    MultiTag IDs 321347 and 321342 represent the dashboard's eight MULTI sub-zones. */
 (() => {
   'use strict';
@@ -43,24 +43,11 @@
     return script;
   }
 
-  function sensitiveWorkflow() {
-    const path = location.pathname.toLowerCase();
-    return [
-      '/games/cricket-auction/',
-      '/tools/business-suite/',
-      '/tools/business/',
-      '/tools/finance/',
-      '/tools/students/',
-      '/tools/resume-builder/',
-      '/tools/files/'
-    ].some(prefix => path.startsWith(prefix));
-  }
-
   function runNext() {
     if (document.visibilityState !== 'visible' || cursor >= queue.length) return;
     const tag = queue[cursor++];
-    // Popunders are intentionally enabled across AQVERO; other formats avoid sensitive workflows.
-    if (!sensitiveWorkflow() || tag.format === 'popunder') inject(tag);
+    // Every configured format is eligible site-wide.
+    inject(tag);
     if (cursor < queue.length) {
       timer = window.setTimeout(() => { timer = null; runNext(); }, GAP_BETWEEN_TAGS);
     }
@@ -74,7 +61,7 @@
     }
     if (document.visibilityState === 'visible') {
       runNext();
-      if (!sensitiveWorkflow()) mountDirectLink();
+      mountDirectLink();
     }
   }
 
