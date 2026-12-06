@@ -51,7 +51,7 @@ body{background:radial-gradient(ellipse at 85% 0,#202b4c 0,transparent 42%),var(
 <div class="uc-controls"><label class="uc-field">Output format<select id="pdfImageFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label><label class="uc-field">Resolution<select id="pdfScale"><option value="1">Standard</option><option value="1.5" selected>High</option><option value="2">Very high</option></select></label></div>
 <div class="uc-actions"><button class="uc-btn" id="renderPdf" disabled>Convert PDF pages</button></div>
 </div>
-<p class="uc-status" id="status" role="status" aria-live="polite"></p><div class="uc-output" id="outputs"></div><div class="uc-actions"><button class="uc-btn secondary uc-hidden" id="downloadZip">Download all as ZIP</button><button class="uc-btn secondary uc-hidden" id="clearResults">Clear results</button></div>
+<p class="uc-status" id="status" role="status" aria-live="polite"></p><div class="uc-output" id="outputs"></div><div id="uc-sponsored" class="uc-info uc-hidden" style="margin-top:16px"><small style="display:block;letter-spacing:.08em;text-transform:uppercase;color:#9daac5;margin-bottom:6px">Sponsored</small><a href="https://uplcm.com/4/12434201" target="_blank" rel="sponsored noopener noreferrer" style="color:#9b8cff;font-weight:700">Explore this sponsored link ↗</a><span style="display:block;color:#aab5ca;font-size:12px;margin-top:5px">Optional · Opens separately. Your downloads remain available here.</span></div><div class="uc-actions"><button class="uc-btn secondary uc-hidden" id="downloadZip">Download all as ZIP</button><button class="uc-btn secondary uc-hidden" id="clearResults">Clear results</button></div>
 <p class="uc-ad-note">Your files are processed locally. AQVERO does not receive or store the files you select.</p>
 </section>
 </div>
@@ -64,12 +64,13 @@ body{background:radial-gradient(ellipse at 85% 0,#202b4c 0,transparent 42%),var(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (()=> {
+window.__aqveroSessionStart=window.__aqveroSessionStart||Date.now();
 const $=id=>document.getElementById(id),status=$('status'),out=$('outputs');let resultFiles=[];
 const say=t=>status.textContent=t;
 const clean=()=>{resultFiles.forEach(x=>URL.revokeObjectURL(x.url));resultFiles=[];out.innerHTML='';$('downloadZip').classList.add('uc-hidden');$('clearResults').classList.add('uc-hidden');};
 function safeName(n){return (n||'file').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||'file';}
 function addResult(blob,name,type){const url=URL.createObjectURL(blob);resultFiles.push({blob,name,url});const row=document.createElement('div');row.className='uc-file';const meta=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small'),a=document.createElement('a');strong.textContent=name;small.textContent=(blob.size/1024).toFixed(1)+' KB';a.href=url;a.download=name;a.textContent='Download';meta.append(strong,small);row.append(meta,a);out.append(row);$('clearResults').classList.remove('uc-hidden');return url;}
-function finish(){if(resultFiles.length>1)$('downloadZip').classList.remove('uc-hidden');}
+function finish(){if(resultFiles.length>1)$('downloadZip').classList.remove('uc-hidden');try{const now=Date.now(),last=Number(sessionStorage.getItem('aq_uc_direct_last')||0),eligible=(now-(window.__aqveroSessionStart||now))>=60000&&(now-last)>=300000;if(resultFiles.length&&eligible){$('uc-sponsored').classList.remove('uc-hidden');sessionStorage.setItem('aq_uc_direct_last',String(now));}}catch(e){/* Keep conversion usable if storage is unavailable. */}}
 async function run(fn){clean();try{await fn();finish();}catch(e){say(e?.message||'Could not process these files. Try a smaller file or another format.');}}
 document.querySelectorAll('.uc-nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.uc-nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.uc-panel').forEach(x=>x.classList.toggle('uc-hidden',x.id!=='panel-'+b.dataset.tool));say('');clean();}));
 $('imageQuality').oninput=()=>$('qualityValue').textContent=$('imageQuality').value+'%';
