@@ -27,10 +27,10 @@ function createMcpServer() {
       description: "Calculate a percentage of a number.",
       inputSchema: { value: z.number(), percentage: z.number() }
     },
-    async ({ value, percentage }) => ({
-      content: [{ type: "text", text: JSON.stringify(calculatePercentage(value, percentage)) }],
-      structuredContent: calculatePercentage(value, percentage)
-    })
+    async ({ value, percentage }) => {
+      const result = calculatePercentage(value, percentage);
+      return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
+    }
   );
 
   server.registerTool(
@@ -164,14 +164,21 @@ export default {
     try {
       await server.connect(transport);
       const response = await transport.handleRequest(request);
-      const body = response.body
-        ? response.body.pipeThrough(new TransformStream({
-            async flush() {
-              try { await transport.close(); } catch {}
-              try { await server.close(); } catch {}
-            }
-          }))
-        : null;
+      if (!response.body) {
+        try { await transport.close(); } catch {}
+        try { await server.close(); } catch {}
+        return withCors(response);
+      }
+      const body = response.body.pipeThrough(new TransformStream({
+        async flush() {
+          try { await transport.close(); } catch {}
+          try { await server.close(); } catch {}
+        },
+        async cancel() {
+          try { await transport.close(); } catch {}
+          try { await server.close(); } catch {}
+        }
+      }));
       return withCors(new Response(body, {
         status: response.status,
         statusText: response.statusText,
