@@ -1,0 +1,13 @@
+{
+  "name": "aqvero-chatgpt-tools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Isolated calculation core for the AQVERO ChatGPT app",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
