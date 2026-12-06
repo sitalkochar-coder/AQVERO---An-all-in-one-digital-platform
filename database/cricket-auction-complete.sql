@@ -1,4 +1,14 @@
--- AQVERO CRICKET AUCTION — COMPLETE SUPABASE SETUP\n-- Single-file setup: rooms, shared auction engine, automatic stats feed, lobby editing/chat, premium bidding.\n-- Run this entire file once in Supabase SQL Editor. It is designed to be re-runnable for safe policy/function updates.\n-- Automatic Cricsheet coverage is incomplete by player/era/competition; missing records are not fabricated.\n\n\n-- ============================================================================\n-- SECTION 1: database/cricket-auction-rooms.sql\n-- ============================================================================\n\n-- AQVERO Cricket Auction rooms: secure lobby + Realtime foundation
+-- AQVERO CRICKET AUCTION — COMPLETE SUPABASE SETUP
+-- Single-file setup: rooms, shared auction engine, automatic stats feed, lobby editing/chat, premium bidding.
+-- Run this entire file once in Supabase SQL Editor. It is designed to be re-runnable for safe policy/function updates.
+-- Automatic Cricsheet coverage is incomplete by player/era/competition; missing records are not fabricated.
+
+
+-- ============================================================================
+-- SECTION 1: database/cricket-auction-rooms.sql
+-- ============================================================================
+
+-- AQVERO Cricket Auction rooms: secure lobby + Realtime foundation
 -- Requires Supabase Auth. Enable Anonymous Sign-ins in Authentication -> Providers.
 -- Room creation/joining happen through RPCs so clients cannot forge membership.
 create table if not exists public.cricket_auction_rooms (
@@ -140,7 +150,13 @@ begin
     alter publication supabase_realtime add table public.cricket_auction_events;
   end if;
 end $$;
-\n\n-- ============================================================================\n-- SECTION 2: database/cricket-auction-final.sql\n-- ============================================================================\n\n-- AQVERO Cricket Auction — final multiplayer upgrade
+
+
+-- ============================================================================
+-- SECTION 2: database/cricket-auction-final.sql
+-- ============================================================================
+
+-- AQVERO Cricket Auction — final multiplayer upgrade
 -- Run this AFTER database/cricket-auction-rooms.sql (the room/lobby schema).
 -- This script does not store completed personal history: each device keeps its last 10 in IndexedDB.
 -- It adds the shared auction engine, live purse/squad state, pass support and one unsold-player return round.
@@ -613,7 +629,13 @@ end $$;
 
 -- Personal auction history is intentionally NOT written to Supabase.
 -- Each participant's browser stores their own latest 10 completed auctions in IndexedDB.
-\n\n-- ============================================================================\n-- SECTION 3: games/cricket-auction/database/20261203_automatic_player_stats_feed.sql\n-- ============================================================================\n\n-- AQVERO automatic scorecard statistics feed
+
+
+-- ============================================================================
+-- SECTION 3: games/cricket-auction/database/20261203_automatic_player_stats_feed.sql
+-- ============================================================================
+
+-- AQVERO automatic scorecard statistics feed
 -- Safe additive migration. The scheduled GitHub workflow writes this table using
 -- the Supabase service-role key; authenticated players can read synced aggregates.
 create table if not exists public.cricket_player_stats_feed (
@@ -635,7 +657,13 @@ create policy "authenticated users read automatic player stats"
 grant select on public.cricket_player_stats_feed to authenticated;
 comment on table public.cricket_player_stats_feed is
   'Automatically refreshed career aggregates from Cricsheet ball-by-ball scorecards. Coverage depends on available scorecards; not a complete official world-record database.';
-\n\n-- ============================================================================\n-- SECTION 4: games/cricket-auction/database/20261204_lobby_chat_and_editing.sql\n-- ============================================================================\n\n-- AQVERO Cricket Auction: lobby editing and room chat
+
+
+-- ============================================================================
+-- SECTION 4: games/cricket-auction/database/20261204_lobby_chat_and_editing.sql
+-- ============================================================================
+
+-- AQVERO Cricket Auction: lobby editing and room chat
 -- Apply once in Supabase SQL Editor after the multiplayer room schema.
 
 alter table public.cricket_auction_events
@@ -667,7 +695,13 @@ for update to authenticated
 using (host_id = auth.uid() and status = 'lobby')
 with check (host_id = auth.uid() and status = 'lobby');
 grant update (settings) on public.cricket_auction_rooms to authenticated;
-\n\n-- ============================================================================\n-- SECTION 5: games/cricket-auction/database/20261205_premium_auction_bidding.sql\n-- ============================================================================\n\n-- AQVERO Cricket Auction: reversible pass, all-pass auto-close and compact lot outcome
+
+
+-- ============================================================================
+-- SECTION 5: games/cricket-auction/database/20261205_premium_auction_bidding.sql
+-- ============================================================================
+
+-- AQVERO Cricket Auction: reversible pass, all-pass auto-close and compact lot outcome
 -- Run this migration once in the Supabase SQL Editor.
 begin;
 create or replace function public.aqvero_cricket_shared_bid(p_room_id uuid,p_increment numeric)
