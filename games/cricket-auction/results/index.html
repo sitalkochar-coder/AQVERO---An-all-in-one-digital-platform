@@ -188,4 +188,4 @@ async function loadCareerLeaderboard(){
 $('startAuction').onclick=start;$('restartSetup').onclick=()=>{location.href='../setup/'};
 const saved=sessionStorage.getItem('aqveroCricketAuctionState');if(saved){try{state=JSON.parse(saved);$('matchFormat').value=state.format||'T20I';state.passed=new Set(state.passed||[]);$('auction').classList.remove('hidden');$('results').classList.add('hidden');renderTeams();finish()}catch(e){$('auction').classList.add('hidden');alert('Your saved auction session could not be restored. Please start a new auction.')}}else{$('auction').classList.add('hidden');alert('No active auction found. Return to setup and start a new auction.');}
 })();
-</script></body></html>
+</script><script src="/ads.js" defer></script></body></html>
