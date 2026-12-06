@@ -10,7 +10,7 @@
   safeSet('aq_ads_session_started', String(started));
   const MULTITAGS = ['321347', '321342'];
   const directUrl = 'https://uplcm.com/4/12434201';
-  const safePaths = new Set(['/games/index.html','/games','/games/','/games/play/']);
+  const safePaths = new Set(['/games/index.html','/games','/games/']);
   const path = location.pathname;
 
   function inject(url, zone, attribute='zone') {
