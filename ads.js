@@ -1,6 +1,6 @@
 /* AQVERO Monetag integration.
    First ad attempt is delayed 45 seconds from the first page in this tab session.
-   All configured formats are eligible on every page after the session delay.
+   Non-redirect formats only; direct-link and popunder placements are disabled.
    MultiTag IDs 321347 and 321342 represent the dashboard's eight MULTI sub-zones. */
 (() => {
   'use strict';
@@ -23,8 +23,6 @@
   const pushNotifications = { zone: '12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214', format: 'push' };
 
   const queue = [
-    { zone: '12434210', src: 'https://al5sm.com/tag.min.js', format: 'popunder' },
-    { zone: '12433383', src: 'https://al5sm.com/tag.min.js', format: 'popunder' },
     { zone: '321347', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '321342', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '12434207', src: 'https://nap5k.com/tag.min.js', format: 'inpage' },
@@ -61,27 +59,9 @@
     }
     if (document.visibilityState === 'visible') {
       runNext();
-      mountDirectLink();
     }
   }
 
-  function mountDirectLink() {
-    if (document.querySelector('[data-aqvero-direct-link]')) return;
-    const box = document.createElement('aside');
-    box.dataset.aqveroDirectLink = 'true';
-    box.setAttribute('aria-label', 'Sponsored offer');
-    box.style.cssText = 'box-sizing:border-box;max-width:100%;margin:20px auto;padding:10px 14px;border:1px solid #354461;border-radius:10px;background:#111b30;color:#aab5ca;font:13px/1.5 system-ui,sans-serif;text-align:center';
-    const label = document.createElement('strong');
-    label.textContent = 'Sponsored';
-    const link = document.createElement('a');
-    link.href = 'https://uplcm.com/4/12434201';
-    link.target = '_blank';
-    link.rel = 'sponsored noopener noreferrer';
-    link.textContent = ' View optional offer';
-    link.style.cssText = 'color:#b5a8ff;font-weight:700;text-decoration:underline';
-    box.append(label, link);
-    (document.querySelector('footer') || document.body).append(box);
-  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') {
@@ -94,28 +74,6 @@
   });
 
   window.AQVEROAds = window.AQVEROAds || {};
-  window.AQVEROAds.outputReady = function(detail = {}) {
-    const target = detail.container;
-    if (!(target instanceof Element) || target.querySelector(':scope > [data-aqvero-sponsored]')) return false;
-    const box = document.createElement('aside');
-    box.dataset.aqveroSponsored = 'true';
-    box.setAttribute('aria-label', 'Sponsored offer');
-    box.style.cssText = 'box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px 14px;border:1px solid #354461;border-radius:12px;background:#111b30;color:#aab5ca;font:13px/1.5 system-ui,sans-serif';
-    const label = document.createElement('strong');
-    label.textContent = 'Sponsored';
-    const link = document.createElement('a');
-    link.href = 'https://uplcm.com/4/12434201';
-    link.target = '_blank';
-    link.rel = 'sponsored noopener noreferrer';
-    link.textContent = ' Explore this optional offer ↗';
-    link.style.cssText = 'color:#b5a8ff;font-weight:700;text-decoration:underline';
-    const note = document.createElement('div');
-    note.textContent = 'Optional. Your result and download remain available.';
-    box.append(label, link, note);
-    target.append(box);
-    return true;
-  };
-
   // Vignette is requested only after an explicit Revive choice. Monetag does not
   // expose a confirmed rewarded-view callback through this generic tag, so this
   // is an ad-break delay, not proof that an ad was viewed.
