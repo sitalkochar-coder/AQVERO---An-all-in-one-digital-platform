@@ -364,6 +364,66 @@
     }, wait);
   }
 
+  // Network pop/in-page tags are loaded only after the first 60 seconds and on eligible pages.
+  // One tag is armed per deliberate page interaction; no tag is loaded during games or auctions.
+  const NETWORK_TAG_HISTORY_KEY = 'aqveroNetworkTagOpportunityHistory';
+  const NETWORK_TAG_LOADED_KEY = 'aqveroNetworkTagLoaded';
+  const NETWORK_TAGS = [
+    { name: 'Adsterra popunder', src: 'https://abscloud.org/1/1dcc43f8030c6f3dfd4a66193104dde1' },
+    { name: 'Monetag zone 12433383', src: 'https://al5sm.com/tag.min.js', zone: '12433383' },
+    { name: 'Monetag zone 321347', src: 'https://quge5.com/88/tag.min.js', zone: '321347' },
+    { name: 'Monetag in-page zone 12434207', src: 'https://nap5k.com/tag.min.js', zone: '12434207' }
+  ];
+  let networkTagIndex = 0;
+  function readNetworkTagHistory() {
+    try {
+      const now = Date.now();
+      const raw = JSON.parse(sessionStorage.getItem(NETWORK_TAG_HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > now - AD_WINDOW && t <= now) : [];
+    } catch (_) { return []; }
+  }
+  function armNextNetworkTag() {
+    if (!eligiblePage || auctionActivePage || gamePage || anyGameActive() ||
+        Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
+    const history = readNetworkTagHistory();
+    if (history.length >= 2) return;
+    const used = (() => {
+      try { return JSON.parse(sessionStorage.getItem(NETWORK_TAG_LOADED_KEY) || '[]'); }
+      catch (_) { return []; }
+    })();
+    let tag = null;
+    for (let i = 0; i < NETWORK_TAGS.length; i++) {
+      const candidate = NETWORK_TAGS[(networkTagIndex + i) % NETWORK_TAGS.length];
+      if (!used.includes(candidate.src)) {
+        tag = candidate;
+        networkTagIndex = (networkTagIndex + i + 1) % NETWORK_TAGS.length;
+        break;
+      }
+    }
+    if (!tag) return;
+    // Record before insertion to avoid duplicate loads from rapid taps.
+    history.push(Date.now());
+    used.push(tag.src);
+    try {
+      sessionStorage.setItem(NETWORK_TAG_HISTORY_KEY, JSON.stringify(history));
+      sessionStorage.setItem(NETWORK_TAG_LOADED_KEY, JSON.stringify(used));
+    } catch (_) { return; }
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = tag.src;
+    script.setAttribute('data-cfasync', 'false');
+    if (tag.zone) script.dataset.zone = tag.zone;
+    script.dataset.aqveroNetworkTag = tag.name;
+    (document.head || document.documentElement).appendChild(script);
+  }
+  // The provider tag may react to subsequent user gestures according to its own settings.
+  // We only arm at most two distinct tags in a rolling five-minute session window.
+  document.addEventListener('click', () => {
+    if (Date.now() - sessionStartedAt < FIRST_AD_DELAY) return;
+    if (isUserBusy() || anyGameActive() || auctionActivePage || gamePage) return;
+    armNextNetworkTag();
+  }, true);
+
   function scheduleAds() {
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
