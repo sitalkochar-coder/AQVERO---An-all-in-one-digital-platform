@@ -29,6 +29,11 @@
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
+  const ADSTERRA_HOME_END_ZONES = [
+    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 479 },
+    { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 480, max: 767 },
+    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
+  ];
 
   let sessionStartedAt = Date.now();
   try {
@@ -142,6 +147,7 @@
   let monetagLoaded = false;
   let adsterraLoaded = false;
   let activeAdSlot = null;
+  const persistentAdSlots = [];
   let adsterraExpiryTimer = null;
   let monetagTimer = null;
   let lastInteractiveActionAt = 0;
@@ -180,18 +186,21 @@
     if (intro) return intro;
     return main.querySelector(':scope > section') || main.firstElementChild;
   }
-  function createAdsterraSlot(placement = 'bottom', retryAttempt = 0) {
-    if (adsterraLoaded || document.visibilityState !== 'visible') return;
+  function createAdsterraSlot(placement = 'bottom', retryAttempt = 0, options = {}) {
+    if (document.visibilityState !== 'visible') return;
     let finalPlacement = placement;
-    let anchor = finalPlacement === 'in-content' ? findInContentAnchor() : null;
-    if (finalPlacement === 'in-content' && !anchor) finalPlacement = 'bottom';
-    const zone = selectedZone(finalPlacement);
+    let anchor = finalPlacement === 'in-content' || finalPlacement === 'home-end' ? findInContentAnchor() : null;
+    if (finalPlacement === 'home-end') anchor = document.querySelector('main');
+    if ((finalPlacement === 'in-content' || finalPlacement === 'home-end') && !anchor) finalPlacement = 'bottom';
+    const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    const zone = finalPlacement === 'home-end'
+      ? ADSTERRA_HOME_END_ZONES.find(z => width >= z.min && width <= z.max)
+      : selectedZone(finalPlacement);
     if (!zone) return;
-    adsterraLoaded = true;
+    if (options.scheduled) adsterraLoaded = true;
     const section = document.createElement('section');
     section.className = finalPlacement === 'bottom' ? 'aqvero-ad-slot aqvero-ad-bottom' : 'aqvero-ad-slot aqvero-ad-inline';
     section.setAttribute('aria-label', 'Advertisement');
-    activeAdSlot = section;
     section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
     const frame = document.createElement('div');
     frame.className = 'aqvero-ad-frame';
@@ -202,6 +211,11 @@
     if (finalPlacement === 'bottom') {
       document.body.appendChild(section);
       document.body.classList.add('aqvero-has-bottom-ad');
+      if (options.persistent) persistentAdSlots.push(section);
+    } else if (finalPlacement === 'home-end') {
+      const footer = document.querySelector('footer');
+      (footer || anchor).insertAdjacentElement('beforebegin', section);
+      if (options.persistent) persistentAdSlots.push(section);
     } else {
       anchor.insertAdjacentElement('afterend', section);
     }
@@ -211,32 +225,28 @@
       style.textContent = '.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}';
       document.head.appendChild(style);
     }
-    window.atOptions = { key: zone.key, format: 'iframe', height: zone.height, width: zone.width, params: {} };
-    const script = document.createElement('script');
-    script.src = 'https://bauval.org/22/' + zone.key;
-    script.async = true;
-    script.setAttribute('data-cfasync', 'false');
-    script.onerror = () => {
-      script.remove();
-      section.remove();
-      if (activeAdSlot === section) activeAdSlot = null;
-      if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
-      if (finalPlacement === 'bottom') document.body.classList.remove('aqvero-has-bottom-ad');
-      adsterraLoaded = false;
-      if (retryAttempt < 2 && document.visibilityState === 'visible') {
-        window.setTimeout(() => createAdsterraSlot(finalPlacement, retryAttempt + 1), 30000);
-      }
-    };
-    frame.appendChild(script);
-    if (adsterraExpiryTimer) clearTimeout(adsterraExpiryTimer);
-    adsterraExpiryTimer = window.setTimeout(() => {
-      if (activeAdSlot) activeAdSlot.remove();
-      activeAdSlot = null;
-      document.body.classList.remove('aqvero-has-bottom-ad');
-      adsterraLoaded = false;
-      adsterraExpiryTimer = null;
-      scheduleAds();
-    }, MIN_AD_INTERVAL);
+    // Isolate each Adsterra tag so simultaneous responsive units do not overwrite window.atOptions.
+    const iframe = document.createElement('iframe');
+    iframe.title = 'Advertisement';
+    iframe.width = String(zone.width);
+    iframe.height = String(zone.height);
+    iframe.loading = 'eager';
+    iframe.scrolling = 'no';
+    iframe.style.cssText = 'display:block;border:0;max-width:100%;overflow:hidden';
+    iframe.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><script>var atOptions={key:"' + zone.key + '",format:"iframe",height:' + zone.height + ',width:' + zone.width + ',params:{}};<\/script><script async data-cfasync="false" src="https://bauval.org/22/' + zone.key + '"><\/script></head><body style="margin:0"></body></html>';
+    frame.appendChild(iframe);
+    if (options.scheduled) {
+      activeAdSlot = section;
+      if (adsterraExpiryTimer) clearTimeout(adsterraExpiryTimer);
+      adsterraExpiryTimer = window.setTimeout(() => {
+        section.remove();
+        activeAdSlot = null;
+        document.body.classList.remove('aqvero-has-bottom-ad');
+        adsterraLoaded = false;
+        adsterraExpiryTimer = null;
+        scheduleAds();
+      }, MIN_AD_INTERVAL);
+    }
   }
   function isUserBusy() {
     const active = document.activeElement;
@@ -319,6 +329,18 @@
     }
     scheduleAds();
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleAds, { once: true });
-  else scheduleAds();
+  function loadImmediateCorePlacements() {
+    if (document.visibilityState !== 'visible' || anyGameActive()) return;
+    createAdsterraSlot('bottom', 0, { persistent: true });
+    if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      loadImmediateCorePlacements();
+      scheduleAds();
+    }, { once: true });
+  } else {
+    loadImmediateCorePlacements();
+    scheduleAds();
+  }
 })();
