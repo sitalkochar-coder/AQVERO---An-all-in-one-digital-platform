@@ -253,6 +253,7 @@
         scheduleAds();
       }, MIN_AD_INTERVAL);
     }
+    return section;
   }
   function isUserBusy() {
     const active = document.activeElement;
@@ -359,7 +360,6 @@
   function handleGenerateDownloadAction(event) {
     if (!isGenerateOrDownloadAction(event.target)) return;
     if (protectedToolPage || auctionActivePage || gamePage || anyGameActive()) return;
-    if (isUserBusy()) return;
     let count = 0;
     try {
       count = Number(sessionStorage.getItem(ACTION_COUNT_KEY) || 0) + 1;
@@ -370,8 +370,11 @@
     window.setTimeout(() => {
       if (document.visibilityState !== 'visible' || anyGameActive()) return;
       if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
-      actionAdSlot = null;
-      createAdsterraSlot('in-content');
+      actionAdSlot = createAdsterraSlot('in-content');
+      if (actionAdSlot) window.setTimeout(() => {
+        if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
+        actionAdSlot = null;
+      }, MIN_AD_INTERVAL);
     }, 700);
   }
   document.addEventListener('click', handleGenerateDownloadAction, true);
