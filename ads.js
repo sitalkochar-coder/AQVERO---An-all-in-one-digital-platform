@@ -8,22 +8,26 @@
   window.__AQVERO_AD_ROTATOR__ = true;
 
   const FIRST_AD_DELAY = 60000;
-  const MIN_AD_INTERVAL = 5 * 60 * 1000;
-  const LAST_AD_KEY = 'aqveroLastAdTriggerAt';
+  const MIN_AD_INTERVAL = 90 * 1000;
+  const MAX_ADS_PER_WINDOW = 3;
+  const AD_WINDOW = 5 * 60 * 1000;
+  const AD_HISTORY_KEY = 'aqveroAdOpportunityHistory';
   const NEXT_FORMAT_KEY = 'aqveroNextAdFormat';
+  const NEXT_MOBILE_PLACEMENT_KEY = 'aqveroNextMobilePlacement';
   const ACTIVE_GAMES_KEY = 'aqveroActiveGameTabs';
   const MONETAG_INPAGE = {
     zone: '12434207',
     src: 'https://nap5k.com/tag.min.js'
   };
 
-  const ADSTERRA_ZONES = [
-    { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 479 },
-    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 480, max: 767 },
+  const ADSTERRA_BOTTOM_ZONES = [
+    { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 767 },
     { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 768, max: 1023 },
-    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 1024, max: 1199 },
-    { key: '23cfb23c971687252aeecfc83331ade7', width: 160, height: 300, min: 1200, max: 1439 },
-    { key: 'bdba3209a52412d23573c87ccb0a767d', width: 160, height: 600, min: 1440, max: Infinity }
+    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 1024, max: Infinity }
+  ];
+  const ADSTERRA_IN_CONTENT_ZONES = [
+    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
+    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
 
   let sessionStartedAt = Date.now();
@@ -34,19 +38,19 @@
   } catch (_) {}
 
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  const postGamePage = /^\/games\/cricket-auction\/results\/?$/.test(path);
-  const gamePage = /^\/games\/(play|minesweeper)\/?$/.test(path);
-  const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)\/?$/.test(path);
+  const postGamePage = /^\/games\/cricket-auction\/results(?:\.html)?$/.test(path);
+  const gamePage = /^\/games\/(play|minesweeper)(?:\/|\.html|$)/.test(path);
+  const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)(?:\/|\.html|$)/.test(path);
+  const isToolDirectory = path === '/tools' || path === '/tools/';
+  const isIndividualTool = /^\/tools\/[^/]+(?:\/index\.html)?$/.test(path) && !isToolDirectory;
   const eligiblePage =
     path === '/' ||
-    path === '/tools' ||
-    path === '/tools/' ||
+    isToolDirectory ||
+    isIndividualTool ||
     path === '/games' ||
     path === '/games/' ||
-    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path) ||
-    postGamePage ||
-    gamePage ||
-    path === '/tools/business-suite';
+    /^\/(about|faq|contact)(?:\.html)?$/.test(path) ||
+    postGamePage;
 
   function runAdBlockNotice() {
     const dismissedKey = 'aqveroAdBlockNoticeDismissedUntil';
@@ -151,17 +155,31 @@
     script.setAttribute('data-cfasync', 'false');
     (document.head || document.documentElement).appendChild(script);
   }
-  function selectedZone() {
+  function selectedZone(placement) {
     const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-    return ADSTERRA_ZONES.find(zone => width >= zone.min && width <= zone.max) || null;
+    const zones = placement === 'in-content' ? ADSTERRA_IN_CONTENT_ZONES : ADSTERRA_BOTTOM_ZONES;
+    return zones.find(zone => width >= zone.min && width <= zone.max) || null;
   }
-  function createAdsterraSlot(retryAttempt = 0) {
+  function findInContentAnchor() {
+    if (path === '/tools/business-suite' || path === '/tools/business-suite/index.html') return null;
+    const main = document.querySelector('main');
+    if (!main) return null;
+    const hero = main.querySelector('.home-hero, .games-hero');
+    if (hero) return hero;
+    const intro = main.querySelector('.hero-copy, .info-lead');
+    if (intro) return intro;
+    return main.querySelector(':scope > section') || main.firstElementChild;
+  }
+  function createAdsterraSlot(placement = 'bottom', retryAttempt = 0) {
     if (adsterraLoaded || document.visibilityState !== 'visible') return;
-    const zone = selectedZone();
+    let finalPlacement = placement;
+    let anchor = finalPlacement === 'in-content' ? findInContentAnchor() : null;
+    if (finalPlacement === 'in-content' && !anchor) finalPlacement = 'bottom';
+    const zone = selectedZone(finalPlacement);
     if (!zone) return;
     adsterraLoaded = true;
     const section = document.createElement('section');
-    section.className = 'aqvero-ad-slot';
+    section.className = finalPlacement === 'bottom' ? 'aqvero-ad-slot aqvero-ad-bottom' : 'aqvero-ad-slot aqvero-ad-inline';
     section.setAttribute('aria-label', 'Advertisement');
     section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
     const frame = document.createElement('div');
@@ -170,12 +188,16 @@
     frame.style.maxWidth = '100%';
     frame.style.minHeight = zone.height + 'px';
     section.appendChild(frame);
-    document.body.appendChild(section);
-    document.body.classList.add('aqvero-has-bottom-ad');
+    if (finalPlacement === 'bottom') {
+      document.body.appendChild(section);
+      document.body.classList.add('aqvero-has-bottom-ad');
+    } else {
+      anchor.insertAdjacentElement('afterend', section);
+    }
     if (!document.getElementById('aqvero-bottom-ad-style')) {
       const style = document.createElement('style');
       style.id = 'aqvero-bottom-ad-style';
-      style.textContent = '.aqvero-ad-slot{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(8,14,29,.96);border-top:1px solid rgba(130,145,170,.3);box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(' + (zone.height + 30) + 'px + env(safe-area-inset-bottom,0px))!important}';
+      style.textContent = '.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}';
       document.head.appendChild(style);
     }
     window.atOptions = { key: zone.key, format: 'iframe', height: zone.height, width: zone.width, params: {} };
@@ -186,27 +208,36 @@
     script.onerror = () => {
       script.remove();
       section.remove();
-      document.body.classList.remove('aqvero-has-bottom-ad');
+      if (finalPlacement === 'bottom') document.body.classList.remove('aqvero-has-bottom-ad');
       adsterraLoaded = false;
-      // Retry this same ad slot only; it does not create a new ad opportunity
-      // or reset the five-minute frequency limit.
       if (retryAttempt < 2 && document.visibilityState === 'visible') {
-        window.setTimeout(() => createAdsterraSlot(retryAttempt + 1), 30000);
+        window.setTimeout(() => createAdsterraSlot(finalPlacement, retryAttempt + 1), 30000);
       }
     };
     frame.appendChild(script);
   }
+  function readAdHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(AD_HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > Date.now() - AD_WINDOW && t <= Date.now()) : [];
+    } catch (_) { return []; }
+  }
   function scheduleAds() {
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
+      if (monetagTimer) clearTimeout(monetagTimer);
       monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
     if (document.visibilityState !== 'visible' || anyGameActive()) return;
-    let lastAdAt = 0;
-    try { lastAdAt = Number(localStorage.getItem(LAST_AD_KEY) || 0); } catch (_) {}
-    const remaining = MIN_AD_INTERVAL - (Date.now() - lastAdAt);
-    if (remaining > 0) {
+    const history = readAdHistory();
+    if (history.length >= MAX_ADS_PER_WINDOW) {
+      if (monetagTimer) clearTimeout(monetagTimer);
+      monetagTimer = window.setTimeout(scheduleAds, Math.max(1000, history[0] + AD_WINDOW - Date.now()));
+      return;
+    }
+    const remaining = MIN_AD_INTERVAL - (Date.now() - (history.length ? Math.max(...history) : 0));
+    if (history.length && remaining > 0) {
       if (monetagTimer) clearTimeout(monetagTimer);
       monetagTimer = window.setTimeout(scheduleAds, remaining);
       return;
@@ -215,11 +246,22 @@
     let next = 'adsterra';
     try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
     try {
-      localStorage.setItem(LAST_AD_KEY, String(Date.now()));
+      history.push(Date.now());
+      localStorage.setItem(AD_HISTORY_KEY, JSON.stringify(history));
       localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
     } catch (_) {}
-    if (next === 'monetag') injectMonetagInpage();
-    else createAdsterraSlot();
+    if (next === 'monetag') {
+      injectMonetagInpage();
+    } else {
+      let placement = 'bottom';
+      if (window.innerWidth <= 767) {
+        try {
+          placement = localStorage.getItem(NEXT_MOBILE_PLACEMENT_KEY) || 'bottom';
+          localStorage.setItem(NEXT_MOBILE_PLACEMENT_KEY, placement === 'bottom' ? 'in-content' : 'bottom');
+        } catch (_) {}
+      }
+      createAdsterraSlot(placement);
+    }
   }
   window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
