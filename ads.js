@@ -153,6 +153,22 @@
   let adsterraLoaded = false;
   let activeAdSlot = null;
   const persistentAdSlots = [];
+
+  // Analytics consent must always remain usable above advertising placements.
+  function syncAnalyticsConsentAdPriority() {
+    const consentOpen = Boolean(document.getElementById('aq-analytics-consent'));
+    document.documentElement.classList.toggle('aqvero-analytics-consent-open', consentOpen);
+    const consent = document.getElementById('aq-analytics-consent');
+    if (consent) consent.style.zIndex = '2147483001';
+    const settings = document.getElementById('aq-analytics-settings');
+    if (settings) {
+      settings.style.zIndex = '2147483001';
+      settings.style.bottom = 'calc(var(--aqvero-bottom-ad-space, 0px) + 12px + env(safe-area-inset-bottom,0px))';
+    }
+  }
+  const analyticsConsentObserver = new MutationObserver(syncAnalyticsConsentAdPriority);
+  analyticsConsentObserver.observe(document.documentElement, { childList: true, subtree: true });
+  syncAnalyticsConsentAdPriority();
   let adsterraExpiryTimer = null;
   let monetagTimer = null;
   let lastInteractiveActionAt = 0;
@@ -235,7 +251,7 @@
     if (!document.getElementById('aqvero-bottom-ad-style')) {
       const style = document.createElement('style');
       style.id = 'aqvero-bottom-ad-style';
-      style.textContent = '.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))!important}.aqvero-has-bottom-ad main,.aqvero-has-bottom-ad footer{scroll-margin-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))}';
+      style.textContent = '.aqvero-analytics-consent-open .aqvero-ad-bottom{display:none!important;pointer-events:none!important}.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))!important}.aqvero-has-bottom-ad main,.aqvero-has-bottom-ad footer{scroll-margin-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))}';
       document.head.appendChild(style);
     }
     // Isolate each Adsterra tag so simultaneous responsive units do not overwrite window.atOptions.
