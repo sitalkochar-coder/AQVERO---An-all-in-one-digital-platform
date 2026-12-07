@@ -37,6 +37,49 @@
     path === '/tools/' ||
     /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path);
 
+  // Lightweight, non-blocking ad-block notice on every page that loads /ads.js.
+  // This only detects common cosmetic blocking; it never bypasses blockers or blocks content.
+  function runAdBlockNotice() {
+    const dismissedKey = 'aqveroAdBlockNoticeDismissedUntil';
+    try {
+      if (Number(localStorage.getItem(dismissedKey) || 0) > Date.now()) return;
+    } catch (_) {}
+
+    const bait = document.createElement('div');
+    bait.className = 'ads ad adsbox ad-banner';
+    bait.setAttribute('aria-hidden', 'true');
+    bait.style.cssText = 'position:absolute!important;left:-10000px!important;top:-10000px!important;width:10px!important;height:10px!important;pointer-events:none!important;';
+    (document.body || document.documentElement).appendChild(bait);
+
+    window.setTimeout(() => {
+      let blocked = bait.offsetHeight === 0 || bait.offsetWidth === 0 ||
+        window.getComputedStyle(bait).display === 'none' ||
+        window.getComputedStyle(bait).visibility === 'hidden';
+      bait.remove();
+      if (!blocked || document.getElementById('aqvero-adblock-notice')) return;
+
+      const notice = document.createElement('aside');
+      notice.id = 'aqvero-adblock-notice';
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      notice.innerHTML = '<span><strong>Enjoying AQVERO?</strong> Ads help keep the platform free. If you are comfortable, consider allowing ads on AQVERO. All tools remain available either way.</span><button type="button" aria-label="Dismiss ad-block notice">Dismiss</button>';
+      notice.style.cssText = 'position:fixed;z-index:2147483000;left:12px;right:12px;bottom:12px;max-width:620px;margin:0 auto;display:flex;align-items:center;gap:14px;justify-content:space-between;padding:13px 15px;background:#111c30;color:#f4f7ff;border:1px solid #52617a;border-radius:13px;box-shadow:0 8px 30px rgba(0,0,0,.28);font:13px/1.45 system-ui,sans-serif;';
+      const button = notice.querySelector('button');
+      button.style.cssText = 'flex:0 0 auto;border:1px solid #71809a;border-radius:8px;background:transparent;color:inherit;padding:7px 10px;font:inherit;cursor:pointer;';
+      button.addEventListener('click', () => {
+        try { localStorage.setItem(dismissedKey, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch (_) {}
+        notice.remove();
+      });
+      document.body.appendChild(notice);
+    }, 350);
+  }
+
+  function startAdBlockNotice() {
+    if (document.body) runAdBlockNotice();
+    else document.addEventListener('DOMContentLoaded', runAdBlockNotice, { once: true });
+  }
+  startAdBlockNotice();
+
   // Never place ads inside active tools, games, forms, uploads or Cricket Auction.
   if (!eligiblePage) return;
 
