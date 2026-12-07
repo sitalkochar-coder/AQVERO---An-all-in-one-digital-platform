@@ -96,10 +96,6 @@
     return true;
   };
 
-  window.addEventListener('aqvero:output-ready', event => {
-    window.AQVEROAds.outputReady(event.detail || {});
-  });
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAds, { once: true });
   else startAds();
 })();
