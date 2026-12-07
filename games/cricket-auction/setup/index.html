@@ -18,6 +18,34 @@ body{background:radial-gradient(ellipse at 50% -15%,#254467 0%,#0b192b 48%,#060d
 .notice{background:#2b2a25;border-left-color:#f5d27d}
 @media(max-width:600px){.wrap{padding:14px}.hero{padding:14px 0}.panel{padding:15px}.row .btn{flex:1 1 145px}}
 
+
+/* Compact auction setup: remove unnecessary vertical whitespace */
+@media(max-width:700px){
+  .wrap{padding:10px 12px 36px!important}
+  .hero{padding:8px 0 10px!important}
+  .hero h1{font-size:clamp(30px,8vw,42px)!important;margin:5px 0 7px!important}
+  .hero p{margin:6px 0 10px!important;line-height:1.45!important}
+  .hero .row{gap:6px}
+  .hero .pill{padding:4px 8px}
+  #setup.panel{margin:8px 0!important;padding:13px!important}
+  #setup h2{font-size:18px!important;margin:0!important}
+  #setup>.row:first-child{gap:8px;margin-bottom:12px}
+  #setup>.row:first-child .btn{min-height:38px;padding:8px 10px;font-size:12px}
+  #setup .grid{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #setup .field label{font-size:11px;margin-bottom:4px}
+  #setup .field input,#setup .field select{min-height:42px;padding:9px;font-size:14px}
+  #setup>.field{margin-top:9px!important}
+  #setup .hint{font-size:11px;line-height:1.4;margin:8px 0}
+  #setup .check{margin:8px 0;font-size:12px;line-height:1.35}
+  #setup .row:not(:first-child){gap:8px}
+  #setup .row:not(:first-child) .btn{flex:1 1 130px;min-height:44px}
+  #roomPanel.panel{margin-top:10px;padding:13px}
+}
+@media(max-width:360px){
+  #setup .grid{grid-template-columns:1fr}
+  #setup .row:first-child{align-items:flex-start!important;flex-direction:column}
+}
+
 </style><script src="/analytics.js" defer></script><style id="aqvero-auction-vibrant">:root{--ca:#ffcc4d;--panel:#182b46;--muted2:#c3d2e8}body{background:radial-gradient(ellipse at 12% 0%,#344f83 0%,#14243d 42%,#091321 100%)!important;color:#f7f9ff}.panel,.choice{background:linear-gradient(145deg,#213957,#142842)!important;border-color:#54749a!important;box-shadow:0 14px 34px #02081766}.player,.player-card,.stat,.pick-card,.member{background:linear-gradient(145deg,#1c3553,#10243b)!important;border-color:#456487!important}.btn.primary,.save-stats{background:linear-gradient(135deg,#ffd76a,#ff9e45)!important;color:#241708!important;border-color:#ffd76a!important}.accent,.tag,.price,.roomcode{color:#ffd76a!important}.pill{border-color:#718bab!important;color:#e3edfa!important}.field input,.field select,.field textarea{background:#0c1a2d!important;border-color:#6683a5!important;color:#fff!important}.hint,.muted,.hero p,.choice p{color:#c1cee0!important}.bidbox{background:radial-gradient(ellipse at 50% 0,#3b5680,#172c49 75%)!important;border-color:#7896bc!important}.bidbox .bid{background:#0c1c31!important;color:#ffd76a!important;border-color:#7896bc!important}.btn{border-color:#718bab!important}.btn:not(.primary){background:#294665!important;color:#fff!important}.notice{background:#45351e!important;border-color:#ffc85a!important;color:#fff0c9!important}a{--ca:#ffd76a}@media(max-width:600px){.panel{box-shadow:0 8px 22px #02081755!important}}</style><style id="aqvero-premium-black">
 :root{--ca:#83d8c9;--panel:#11161c;--muted2:#aeb8c2;color-scheme:dark}
 .site-header,header.site-header{background:#050608!important;border-color:#242a31!important;box-shadow:0 4px 18px #0009!important}.site-header .nav a{color:#dce3e9!important}html,body{background:#000!important;color:#f1f4f7!important}
