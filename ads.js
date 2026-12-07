@@ -313,7 +313,6 @@
     if (monetagTimer) clearTimeout(monetagTimer);
     monetagTimer = window.setTimeout(scheduleAds, 60000);
   });
-  window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
