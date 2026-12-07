@@ -33,17 +33,17 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
-  const postGamePage = /^\\/games\\/cricket-auction\\/results\\/?$/.test(path);
-  const gamePage = /^\\/games\\/(play|minesweeper)\\/?$/.test(path);
-  const auctionActivePage = /^\\/games\\/cricket-auction\\/(auction|lobby|multiplayer)\\/?$/.test(path);
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const postGamePage = /^\/games\/cricket-auction\/results\/?$/.test(path);
+  const gamePage = /^\/games\/(play|minesweeper)\/?$/.test(path);
+  const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)\/?$/.test(path);
   const eligiblePage =
     path === '/' ||
     path === '/tools' ||
     path === '/tools/' ||
     path === '/games' ||
     path === '/games/' ||
-    /^\\/(about|faq|contact|privacy-policy|terms|whats-new)(\\.html)?$/.test(path) ||
+    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path) ||
     postGamePage ||
     gamePage;
 
