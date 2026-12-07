@@ -16,11 +16,20 @@ def norm(s):
 
 def catalog_players():
     raw=urllib.request.urlopen(REPO_RAW+CATALOG,timeout=45).read().decode()
-    # Player tuples in base/additions/extraPlayers; use the first known country for a name.
-    rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^\]'"]+)['"],\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
+    # Mirror the final visible catalogue: men only, UAE removed, and no
+    # international retirements before 2006.
+    women_block=re.search(r"const womensNames=new Set\\(\\[(.*?)\\]\\);",raw,re.S)
+    women_names=set(re.findall(r'"([^"]+)"',women_block.group(1))) if women_block else set()
+    old_block=re.search(r"const pre2006Retirees=new Set\\(\\[(.*?)\\]\\);",raw,re.S)
+    pre2006=set(re.findall(r'"([^"]+)"',old_block.group(1))) if old_block else set()
+    rows=re.findall(r"""\\[['"]([^\\]'"]+)['"],\\s*['"]([^\\]'"]+)['"],\\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
     result={}
     for name,country,role in rows:
+        if name in women_names or name in pre2006 or country.strip().lower()=="uae":
+            continue
         result.setdefault(norm(name),(name,country,role))
+    print("Visible directory players loaded for stats:",len(result))
+    print("Excluded from stats catalogue: women",len(women_names),"pre-2006 retirees",len(pre2006),"UAE entries")
     return result
 
 # Explicit Cricsheet scorecard aliases. Keys are normalized by norm(), and
@@ -475,6 +484,10 @@ def main():
       req=urllib.request.Request(endpoint,data=json.dumps(rows[i:i+100]).encode(),
         headers={**HEADERS,"Prefer":"resolution=merge-duplicates,return=minimal"},method="POST")
       with urllib.request.urlopen(req,timeout=60) as response: print("Upsert batch",i//100+1,response.status)
+    dated_rows=sum(1 for row in rows if row["stats"].get("lastMatchDate"))
+    verified_players={row["player_key"] for row in rows if row["stats"].get("lastMatchDate") and row["stats"]["lastMatchDate"]>="2011-01-01" and row["matches"]>0}
+    print("Rows with a recorded last-match date:",dated_rows,"/",len(rows))
+    print("Players with a source-confirmed appearance on/after 2011-01-01:",len(verified_players))
     print("Synced rows:",len(rows))
 
 if __name__=="__main__": main()
