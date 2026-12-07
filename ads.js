@@ -8,8 +8,9 @@
   window.__AQVERO_AD_ROTATOR__ = true;
 
   const FIRST_AD_DELAY = 60000;
-  const MIN_AD_INTERVAL = 90 * 1000;
-  const MAX_ADS_PER_WINDOW = 3;
+  const MIN_AD_INTERVAL = 5 * 60 * 1000;
+  const MAX_ADS_PER_WINDOW = 1;
+  const ACTION_AD_DISPLAY_DURATION = 90 * 1000;
   const AD_WINDOW = 5 * 60 * 1000;
   const AD_HISTORY_KEY = 'aqveroAdOpportunityHistory';
   const NEXT_FORMAT_KEY = 'aqveroNextAdFormat';
@@ -132,7 +133,13 @@
       gameTabId = null;
     }
     if (gameHeartbeat) { clearInterval(gameHeartbeat); gameHeartbeat = null; }
-    if (eligiblePage) scheduleAds();
+    if (eligiblePage && !anyGameActive()) {
+      if (!gamePage && (!isGameScreen || postGamePage) && !auctionActivePage &&
+          !document.querySelector('.aqvero-ad-bottom')) {
+        createAdsterraSlot('bottom', 0, { persistent: true });
+      }
+      scheduleAds();
+    }
   }
   function anyGameActive() { return Object.keys(readActiveGameTabs()).length > 0; }
 
@@ -176,14 +183,13 @@
   window.addEventListener('aqvero:game-start', () => {
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
-    // Keep the persistent bottom banner visible during games; remove only other persistent placements.
+    // Remove every persistent placement while gameplay is active.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
-      const slot = persistentAdSlots[i];
-      if (!slot.classList.contains('aqvero-ad-bottom')) {
-        slot.remove();
-        persistentAdSlots.splice(i, 1);
-      }
+      persistentAdSlots[i].remove();
+      persistentAdSlots.splice(i, 1);
     }
+    document.body.classList.remove('aqvero-has-bottom-ad');
+    document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
     adsterraLoaded = false;
     if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
   });
@@ -585,8 +591,9 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Persistent banner placements load on every eligible page view, including game screens.
-    createAdsterraSlot('bottom', 0, { persistent: true });
+    // Persistent banners load on eligible browsing pages, never during active gameplay or bidding.
+    const gameplayActive = gamePage || (isGameScreen && !postGamePage) || auctionActivePage || anyGameActive();
+    if (!gameplayActive) createAdsterraSlot('bottom', 0, { persistent: true });
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
     loadNativeBannerPlacement();
   }
@@ -622,7 +629,7 @@
       if (actionAdSlot) window.setTimeout(() => {
         if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
         actionAdSlot = null;
-      }, MIN_AD_INTERVAL);
+      }, ACTION_AD_DISPLAY_DURATION);
     }, 700);
   }
   document.addEventListener('click', handleGenerateDownloadAction, true);
