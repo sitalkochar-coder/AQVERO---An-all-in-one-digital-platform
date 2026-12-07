@@ -313,11 +313,12 @@
     close.style.cssText = 'border:0;background:transparent;color:#c7d0dc;font-size:20px;padding:0 3px;line-height:1;cursor:pointer';
     open.addEventListener('click', () => {
       // window.open is intentionally called directly inside the trusted click handler.
-      const opened = window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+      const opened = window.open(SMARTLINK_URL, '_blank');
       if (!opened) {
         open.textContent = 'Allow pop-ups';
         return;
       }
+      try { opened.opener = null; } catch (_) {}
       const now = Date.now();
       const next = readSmartlinkHistory();
       next.push(now);
