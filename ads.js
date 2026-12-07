@@ -23,8 +23,6 @@
   const pushNotifications = { zone: '12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214', format: 'push' };
 
   const queue = [
-    { zone: '321347', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
-    { zone: '321342', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '12434207', src: 'https://nap5k.com/tag.min.js', format: 'inpage' },
     pushNotifications,
     { zone: '12434203', src: 'https://n6wxm.com/vignette.min.js', format: 'vignette' }
