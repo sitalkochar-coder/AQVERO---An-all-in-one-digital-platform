@@ -89,7 +89,7 @@
     if (document.body) runAdBlockNotice();
     else document.addEventListener('DOMContentLoaded', runAdBlockNotice, { once: true });
   }
-  startAdBlockNotice();
+  if (!gamePage && !auctionActivePage) startAdBlockNotice();
 
   // Track active games across tabs. Ads remain suppressed until every active game tab ends.
   let gameTabId = null;
