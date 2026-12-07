@@ -4,6 +4,16 @@
 (() => {
   'use strict';
   const INTERNATIONAL = new Set(['Test', 'ODI', 'T20I']);
+  // Associate cricket nations receive a Gold minimum as requested. UAE is
+  // intentionally absent because AQVERO's directory excludes UAE players.
+  const ASSOCIATE_COUNTRIES = new Set([
+    'nepal', 'netherlands', 'scotland', 'namibia', 'united states', 'usa',
+    'canada', 'oman', 'papua new guinea', 'png', 'jersey', 'uganda',
+    'hong kong', 'singapore', 'malaysia', 'kenya', 'nigeria', 'germany',
+    'italy', 'spain', 'denmark', 'norway', 'tanzania', 'bahrain',
+    'kuwait', 'qatar', 'saudi arabia', 'botswana', 'bermuda'
+  ]);
+  const TIER_RANK = { Emerging: 0, Silver: 1, Gold: 2, Platinum: 3, Pro: 4, Marquee: 5, GOAT: 6 };
   const key = player => String(player?.name ?? player?.player_name ?? '').trim().toLowerCase() + '|' +
     String(player?.country || '').trim().toLowerCase();
 
@@ -24,21 +34,22 @@
   function category(player, statsByPlayer) {
     const curatedKey = key(player);
     const curatedTier = window.AQVERO_PLAYER_TIER_OVERRIDES?.[curatedKey];
-    if (curatedTier) return curatedTier;
     const item = statsByPlayer?.[curatedKey];
-    if (item && item.formats?.size) {
+    let tier = curatedTier || 'Emerging';
+    if (!curatedTier && item && item.formats?.size) {
       const formats = item.formats.size;
       const runs = Number(item.runs) || 0;
       const wickets = Number(item.wickets) || 0;
-      if (runs >= 25000 || wickets >= 700) return 'GOAT';
-      if (runs >= 15000 || wickets >= 500) return 'Marquee';
-      if (runs >= 10000 || wickets >= 350) return 'Pro';
-      if (runs >= 5000 || wickets >= 200) return 'Platinum';
-      if (formats >= 3 || runs >= 2500 || wickets >= 100) return 'Gold';
-      if (formats >= 2 || runs >= 1500 || wickets >= 50) return 'Silver';
-      return 'Emerging';
+      if (runs >= 25000 || wickets >= 700) tier = 'GOAT';
+      else if (runs >= 15000 || wickets >= 500) tier = 'Marquee';
+      else if (runs >= 10000 || wickets >= 350) tier = 'Pro';
+      else if (runs >= 5000 || wickets >= 200) tier = 'Platinum';
+      else if (formats >= 3 || runs >= 2500 || wickets >= 100) tier = 'Gold';
+      else if (formats >= 2 || runs >= 1500 || wickets >= 50) tier = 'Silver';
     }
-    return 'Emerging';
+    const country = String(player?.country || '').trim().toLowerCase();
+    if (ASSOCIATE_COUNTRIES.has(country) && (TIER_RANK[tier] ?? 0) < TIER_RANK.Gold) tier = 'Gold';
+    return tier;
   }
 
   function basePrice(tier) {
