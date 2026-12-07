@@ -551,11 +551,44 @@
     }
     scheduleAds();
   });
+  // One responsive NativeBanner placement at the end of eligible page content.
+  // Keep it out of active games, Cricket Auction sessions and post-game screens.
+  function loadNativeBannerPlacement() {
+    if (document.visibilityState !== 'visible' || anyGameActive() ||
+        gamePage || isGameScreen || auctionActivePage || postGamePage) return;
+    const containerId = 'container-1dbaafffb79577a38949505186ee75e2';
+    if (document.getElementById(containerId)) return;
+    const main = document.querySelector('main');
+    if (!main) return;
+
+    const section = document.createElement('section');
+    section.className = 'aqvero-ad-slot aqvero-ad-inline aqvero-native-ad';
+    section.setAttribute('aria-label', 'Advertisement');
+    section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
+    const container = document.createElement('div');
+    container.id = containerId;
+    container.style.cssText = 'width:100%;max-width:100%;min-height:90px;display:flex;align-items:center;justify-content:center;overflow:hidden';
+    section.appendChild(container);
+
+    const footer = document.querySelector('footer');
+    (footer || main).insertAdjacentElement('beforebegin', section);
+
+    // Insert the container before the provider script so its target is present
+    // even when the async script executes immediately.
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://bauval.org/21/1dbaafffb79577a38949505186ee75e2';
+    script.setAttribute('data-cfasync', 'false');
+    script.dataset.aqveroZone = 'NativeBanner_1';
+    container.insertAdjacentElement('afterend', script);
+  }
+
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
     // Persistent banner placements load on every eligible page view, including game screens.
     createAdsterraSlot('bottom', 0, { persistent: true });
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
+    loadNativeBannerPlacement();
   }
 
   // Generation/download opportunities are counted per browser tab session.
