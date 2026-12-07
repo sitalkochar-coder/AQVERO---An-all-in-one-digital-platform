@@ -183,6 +183,9 @@
   window.addEventListener('aqvero:game-start', () => {
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
+    document.querySelectorAll('.aqvero-native-ad').forEach(slot => slot.remove());
+    if (smartlinkTimer) { clearTimeout(smartlinkTimer); smartlinkTimer = null; }
+    removeSmartlinkPrompt();
     // Remove every persistent placement while gameplay is active.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
       persistentAdSlots[i].remove();
