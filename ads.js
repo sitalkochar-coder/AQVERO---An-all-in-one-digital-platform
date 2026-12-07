@@ -126,6 +126,9 @@
   }
   function anyGameActive() { return Object.keys(readActiveGameTabs()).length > 0; }
 
+  // The games directory can host an embedded game, so listen globally for its lifecycle events.
+  window.addEventListener('aqvero:game-start', markGameActive);
+  window.addEventListener('aqvero:game-ended', markGameEnded);
   if (gamePage || auctionActivePage) {
     markGameActive();
     window.addEventListener('pagehide', () => {
@@ -135,8 +138,6 @@
       writeActiveGameTabs(tabs);
       if (gameHeartbeat) clearInterval(gameHeartbeat);
     }, { once: true });
-    window.addEventListener('aqvero:game-start', markGameActive);
-    window.addEventListener('aqvero:game-ended', markGameEnded);
   }
   if (!eligiblePage) return;
 
