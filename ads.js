@@ -148,6 +148,14 @@
   let monetagTimer = null;
   let lastInteractiveActionAt = 0;
 
+  window.addEventListener('aqvero:game-start', () => {
+    if (activeAdSlot) activeAdSlot.remove();
+    activeAdSlot = null;
+    document.body.classList.remove('aqvero-has-bottom-ad');
+    adsterraLoaded = false;
+    if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
+  });
+
   function injectMonetagInpage() {
     if (monetagLoaded || document.visibilityState !== 'visible') return;
     monetagLoaded = true;
@@ -275,7 +283,7 @@
       localStorage.setItem(AD_HISTORY_KEY, JSON.stringify(history));
       localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
     } catch (_) {}
-    if (next === 'monetag' && !monetagLoaded) {
+    if (next === 'monetag' && !monetagLoaded && path !== '/games') {
       injectMonetagInpage();
       monetagTimer = window.setTimeout(scheduleAds, MIN_AD_INTERVAL);
     } else {
