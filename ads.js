@@ -1,15 +1,28 @@
-/* AQVERO Monetag integration.
-   First ad attempt is delayed 45 seconds from the first page in this tab session.
-   All popunder/OnClick placements disabled; direct-link redirects remain disabled.
-   MultiTag IDs 321347 and 321342 represent the dashboard's eight MULTI sub-zones. */
+/* AQVERO advertising.
+   Ad-free first 60 seconds. One responsive Adsterra banner is shown on eligible
+   discovery/information pages only; active tools, games and Cricket Auction are excluded.
+   Monetag popunder, push and vignette placements are intentionally not loaded. */
 (() => {
   'use strict';
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
 
-  const FIRST_AD_DELAY = 45000;
-  const GAP_BETWEEN_TAGS = 15000;
-  const REVIVE_AD_HOLD = 30000;
+  const FIRST_AD_DELAY = 60000;
+  const ADSTERRA_DELAY = 90000;
+  const MONETAG_INPAGE = {
+    zone: '12434207',
+    src: 'https://nap5k.com/tag.min.js'
+  };
+
+  const ADSTERRA_ZONES = [
+    { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 479 },
+    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 480, max: 767 },
+    { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 768, max: 1023 },
+    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 1024, max: 1199 },
+    { key: '23cfb23c971687252aeecfc83331ade7', width: 160, height: 300, min: 1200, max: 1439 },
+    { key: 'bdba3209a52412d23573c87ccb0a767d', width: 160, height: 600, min: 1440, max: Infinity }
+  ];
+
   let sessionStartedAt = Date.now();
   try {
     const saved = Number(sessionStorage.getItem('aqveroAdSessionStartedAt'));
@@ -17,83 +30,103 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  let cursor = 0;
-  let timer = null;
-  let reviveInProgress = false;
-  const pushNotifications = { zone: '12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214', format: 'push' };
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const eligiblePage =
+    path === '/' ||
+    path === '/tools' ||
+    path === '/tools/' ||
+    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path);
 
-  const queue = [
-    { zone: '12434207', src: 'https://nap5k.com/tag.min.js', format: 'inpage' },
-    pushNotifications,
-    { zone: '12434203', src: 'https://n6wxm.com/vignette.min.js', format: 'vignette' }
-  ];
+  // Never place ads inside active tools, games, forms, uploads or Cricket Auction.
+  if (!eligiblePage) return;
 
-  function inject(tag) {
+  let monetagLoaded = false;
+  let adsterraLoaded = false;
+  let monetagTimer = null;
+  let adsterraTimer = null;
+
+  function injectMonetagInpage() {
+    if (monetagLoaded || document.visibilityState !== 'visible') return;
+    monetagLoaded = true;
     const script = document.createElement('script');
-    script.src = tag.src;
-    script.dataset.zone = tag.zone;
-    script.dataset.aqveroZone = tag.zone;
+    script.src = MONETAG_INPAGE.src;
+    script.dataset.zone = MONETAG_INPAGE.zone;
+    script.dataset.aqveroZone = MONETAG_INPAGE.zone;
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
     (document.head || document.documentElement).appendChild(script);
-    return script;
   }
 
-  function runNext() {
-    if (document.visibilityState !== 'visible' || cursor >= queue.length) return;
-    const tag = queue[cursor++];
-    // Every configured format is eligible site-wide.
-    inject(tag);
-    if (cursor < queue.length) {
-      timer = window.setTimeout(() => { timer = null; runNext(); }, GAP_BETWEEN_TAGS);
-    }
+  function selectedZone() {
+    const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    return ADSTERRA_ZONES.find(zone => width >= zone.min && width <= zone.max) || ADSTERRA_ZONES[0];
   }
 
-  function startAds() {
-    const remaining = FIRST_AD_DELAY - (Date.now() - sessionStartedAt);
-    if (remaining > 0) {
-      window.setTimeout(startAds, remaining);
+  function createAdsterraSlot() {
+    if (adsterraLoaded || document.visibilityState !== 'visible') return;
+    const main = document.querySelector('main');
+    if (!main) return;
+    adsterraLoaded = true;
+
+    const zone = selectedZone();
+    const section = document.createElement('section');
+    section.className = 'aqvero-ad-slot';
+    section.setAttribute('aria-label', 'Advertisement');
+    section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
+    const frame = document.createElement('div');
+    frame.className = 'aqvero-ad-frame';
+    frame.style.width = Math.min(zone.width, document.documentElement.clientWidth || zone.width) + 'px';
+    frame.style.maxWidth = '100%';
+    frame.style.minHeight = zone.height + 'px';
+    section.appendChild(frame);
+    main.appendChild(section);
+
+    const style = document.createElement('style');
+    style.textContent = '.aqvero-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:28px auto 24px;padding:12px 8px;border-top:1px solid rgba(130,145,170,.16);border-bottom:1px solid rgba(130,145,170,.16)}.aqvero-ad-label{margin:0 0 7px;color:#8795ad;font:10px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}';
+    document.head.appendChild(style);
+
+    // Adsterra's iframe zone bootstrap requires the exact atOptions object
+    // immediately before its matching zone script.
+    window.atOptions = {
+      key: zone.key,
+      format: 'iframe',
+      height: zone.height,
+      width: zone.width,
+      params: {}
+    };
+    const script = document.createElement('script');
+    script.src = 'https://bauval.org/22/' + zone.key;
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    frame.appendChild(script);
+  }
+
+  function scheduleAds() {
+    const elapsed = Date.now() - sessionStartedAt;
+    if (elapsed < FIRST_AD_DELAY) {
+      monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
-    if (document.visibilityState === 'visible') {
-      runNext();
-    }
-  }
+    if (document.visibilityState !== 'visible') return;
+    injectMonetagInpage();
 
+    const adsterraRemaining = ADSTERRA_DELAY - elapsed;
+    if (adsterraRemaining <= 0) createAdsterraSlot();
+    else adsterraTimer = window.setTimeout(createAdsterraSlot, adsterraRemaining);
+  }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') {
-      if (timer !== null) { clearTimeout(timer); timer = null; }
+    if (document.visibilityState === 'hidden') {
+      if (monetagTimer !== null) { clearTimeout(monetagTimer); monetagTimer = null; }
+      if (adsterraTimer !== null) { clearTimeout(adsterraTimer); adsterraTimer = null; }
       return;
     }
-    if (Date.now() - sessionStartedAt >= FIRST_AD_DELAY && cursor < queue.length && timer === null) {
-      timer = window.setTimeout(() => { timer = null; runNext(); }, 500);
-    }
+    scheduleAds();
   });
 
-  window.AQVEROAds = window.AQVEROAds || {};
-  // Vignette is requested only after an explicit Revive choice. Monetag does not
-  // expose a confirmed rewarded-view callback through this generic tag, so this
-  // is an ad-break delay, not proof that an ad was viewed.
-  window.AQVEROAds.showReviveAd = function(onComplete) {
-    if (reviveInProgress) return false;
-    reviveInProgress = true;
-    const remaining = Math.max(0, FIRST_AD_DELAY - (Date.now() - sessionStartedAt));
-    window.setTimeout(() => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        reviveInProgress = false;
-        if (typeof onComplete === 'function') onComplete();
-      };
-      const ad = inject({ zone: '12434203', src: 'https://n6wxm.com/vignette.min.js', format: 'vignette' });
-      ad.addEventListener('error', finish, { once: true });
-      window.setTimeout(finish, REVIVE_AD_HOLD);
-    }, remaining);
-    return true;
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAds, { once: true });
-  else startAds();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleAds, { once: true });
+  } else {
+    scheduleAds();
+  }
 })();
