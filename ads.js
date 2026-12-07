@@ -1,6 +1,7 @@
 /* AQVERO advertising.
    Ad-free first 60 seconds. One responsive Adsterra banner is shown on eligible
    discovery/information pages only; active tools, games and Cricket Auction are excluded.
+   Adsterra 320x50 (publisher unit 32708910) is intentionally disabled.
    Monetag popunder, push and vignette placements are intentionally not loaded. */
 (() => {
   'use strict';
@@ -9,7 +10,6 @@
 
   const FIRST_AD_DELAY = 60000;
   const MIN_AD_INTERVAL = 5 * 60 * 1000;
-  const ADSTERRA_DELAY = 90000;
   const LAST_AD_KEY = 'aqveroLastAdTriggerAt';
   const NEXT_FORMAT_KEY = 'aqveroNextAdFormat';
   const ACTIVE_GAMES_KEY = 'aqveroActiveGameTabs';
@@ -19,7 +19,6 @@
   };
 
   const ADSTERRA_ZONES = [
-    { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 479 },
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 480, max: 767 },
     { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 768, max: 1023 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 1024, max: 1199 },
@@ -34,41 +33,36 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  const postGamePage = /^\/games\/cricket-auction\/results\/?$/.test(path);
-  const gamePage = /^\/games\/(play|minesweeper)\/?$/.test(path);
-  const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)\/?$/.test(path);
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const postGamePage = /^\\/games\\/cricket-auction\\/results\\/?$/.test(path);
+  const gamePage = /^\\/games\\/(play|minesweeper)\\/?$/.test(path);
+  const auctionActivePage = /^\\/games\\/cricket-auction\\/(auction|lobby|multiplayer)\\/?$/.test(path);
   const eligiblePage =
     path === '/' ||
     path === '/tools' ||
     path === '/tools/' ||
     path === '/games' ||
     path === '/games/' ||
-    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path) ||
+    /^\\/(about|faq|contact|privacy-policy|terms|whats-new)(\\.html)?$/.test(path) ||
     postGamePage ||
     gamePage;
 
-  // Lightweight, non-blocking ad-block notice on every page that loads /ads.js.
-  // This only detects common cosmetic blocking; it never bypasses blockers or blocks content.
   function runAdBlockNotice() {
     const dismissedKey = 'aqveroAdBlockNoticeDismissedUntil';
     try {
       if (Number(localStorage.getItem(dismissedKey) || 0) > Date.now()) return;
     } catch (_) {}
-
     const bait = document.createElement('div');
     bait.className = 'ads ad adsbox ad-banner';
     bait.setAttribute('aria-hidden', 'true');
     bait.style.cssText = 'position:absolute!important;left:-10000px!important;top:-10000px!important;width:10px!important;height:10px!important;pointer-events:none!important;';
     (document.body || document.documentElement).appendChild(bait);
-
     window.setTimeout(() => {
-      let blocked = bait.offsetHeight === 0 || bait.offsetWidth === 0 ||
+      const blocked = bait.offsetHeight === 0 || bait.offsetWidth === 0 ||
         window.getComputedStyle(bait).display === 'none' ||
         window.getComputedStyle(bait).visibility === 'hidden';
       bait.remove();
       if (!blocked || document.getElementById('aqvero-adblock-notice')) return;
-
       const notice = document.createElement('aside');
       notice.id = 'aqvero-adblock-notice';
       notice.setAttribute('role', 'status');
@@ -84,14 +78,12 @@
       document.body.appendChild(notice);
     }, 350);
   }
-
   function startAdBlockNotice() {
     if (document.body) runAdBlockNotice();
     else document.addEventListener('DOMContentLoaded', runAdBlockNotice, { once: true });
   }
   if (!gamePage && !auctionActivePage) startAdBlockNotice();
 
-  // Track active games across tabs. Ads remain suppressed until every active game tab ends.
   let gameTabId = null;
   let gameHeartbeat = null;
   function readActiveGameTabs() {
@@ -141,14 +133,11 @@
     window.addEventListener('aqvero:game-start', markGameActive);
     window.addEventListener('aqvero:game-ended', markGameEnded);
   }
-
-  // No ad code is loaded on active game, auction, or individual tool pages.
   if (!eligiblePage) return;
 
   let monetagLoaded = false;
   let adsterraLoaded = false;
   let monetagTimer = null;
-  let adsterraTimer = null;
 
   function injectMonetagInpage() {
     if (monetagLoaded || document.visibilityState !== 'visible') return;
@@ -161,19 +150,18 @@
     script.setAttribute('data-cfasync', 'false');
     (document.head || document.documentElement).appendChild(script);
   }
-
   function selectedZone() {
     const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-    return ADSTERRA_ZONES.find(zone => width >= zone.min && width <= zone.max) || ADSTERRA_ZONES[0];
+    return ADSTERRA_ZONES.find(zone => width >= zone.min && width <= zone.max) || null;
   }
-
   function createAdsterraSlot() {
     if (adsterraLoaded || document.visibilityState !== 'visible') return;
+    const zone = selectedZone();
+    // Do not fall back to the disabled 320x50 unit on narrow/mobile screens.
+    if (!zone) return;
     const main = document.querySelector('main');
     if (!main) return;
     adsterraLoaded = true;
-
-    const zone = selectedZone();
     const section = document.createElement('section');
     section.className = 'aqvero-ad-slot';
     section.setAttribute('aria-label', 'Advertisement');
@@ -185,27 +173,16 @@
     frame.style.minHeight = zone.height + 'px';
     section.appendChild(frame);
     main.appendChild(section);
-
     const style = document.createElement('style');
     style.textContent = '.aqvero-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:28px auto 24px;padding:12px 8px;border-top:1px solid rgba(130,145,170,.16);border-bottom:1px solid rgba(130,145,170,.16)}.aqvero-ad-label{margin:0 0 7px;color:#8795ad;font:10px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}';
     document.head.appendChild(style);
-
-    // Adsterra's iframe zone bootstrap requires the exact atOptions object
-    // immediately before its matching zone script.
-    window.atOptions = {
-      key: zone.key,
-      format: 'iframe',
-      height: zone.height,
-      width: zone.width,
-      params: {}
-    };
+    window.atOptions = { key: zone.key, format: 'iframe', height: zone.height, width: zone.width, params: {} };
     const script = document.createElement('script');
     script.src = 'https://bauval.org/22/' + zone.key;
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
     frame.appendChild(script);
   }
-
   function scheduleAds() {
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
@@ -222,8 +199,6 @@
       return;
     }
     if (adsterraLoaded || monetagLoaded) return;
-
-    // One placement only per five-minute window; alternate the two configured sources.
     let next = 'adsterra';
     try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
     try {
@@ -233,22 +208,15 @@
     if (next === 'monetag') injectMonetagInpage();
     else createAdsterraSlot();
   }
-
   window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
-
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       if (monetagTimer !== null) { clearTimeout(monetagTimer); monetagTimer = null; }
-      if (adsterraTimer !== null) { clearTimeout(adsterraTimer); adsterraTimer = null; }
       return;
     }
     scheduleAds();
   });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleAds, { once: true });
-  } else {
-    scheduleAds();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleAds, { once: true });
+  else scheduleAds();
 })();
