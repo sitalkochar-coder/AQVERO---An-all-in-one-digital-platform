@@ -12,7 +12,7 @@
 2. In GitHub, open Settings → Secrets and variables → Actions → New repository secret.
 3. Add `SUPABASE_URL` (the project URL) and `SUPABASE_SERVICE_ROLE_KEY` (Supabase Project Settings → API keys → service_role). **Never put the service-role key in website JavaScript or commit it to the repository.**
 4. Open Actions → Refresh cricket player statistics → Run workflow and wait for a successful run that writes `stats.lastMatchDate`.
-5. Run `20261207_post_2010_player_eligibility.sql` in the Supabase SQL editor. This adds the server-side check that blocks Pending Review players from starting a shared auction.
+5. For an existing database, run `20261207_post_2010_player_eligibility.sql` in the Supabase SQL editor. For a fresh setup, the updated `database/cricket-auction-final.sql` and `database/cricket-auction-complete.sql` now include the feed table and server-side eligibility check.
 
 Supabase SQL editor: https://supabase.com/dashboard/project/dvmrettfocxtmxhtadcb/sql
 GitHub Actions: https://github.com/sitalkochar-coder/AQVERO---An-all-in-one-digital-platform/actions
