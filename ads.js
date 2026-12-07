@@ -8,6 +8,10 @@
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
 
+  // Safety hold: pause all network ad delivery until publisher-side content filters
+  // are confirmed to block pornographic/adult-game creatives for every visitor.
+  return;
+
   const FIRST_AD_DELAY = 60000;
   const MIN_AD_INTERVAL = 5 * 60 * 1000;
   const LAST_AD_KEY = 'aqveroLastAdTriggerAt';
