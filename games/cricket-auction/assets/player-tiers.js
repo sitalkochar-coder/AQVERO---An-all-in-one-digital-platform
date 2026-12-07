@@ -22,7 +22,10 @@
   }
 
   function category(player, statsByPlayer) {
-    const item = statsByPlayer?.[key(player)];
+    const curatedKey = key(player);
+    const curatedTier = window.AQVERO_PLAYER_TIER_OVERRIDES?.[curatedKey];
+    if (curatedTier) return curatedTier;
+    const item = statsByPlayer?.[curatedKey];
     if (item && item.formats?.size) {
       const formats = item.formats.size;
       const runs = Number(item.runs) || 0;
@@ -35,8 +38,7 @@
       if (formats >= 2 || runs >= 1500 || wickets >= 50) return 'Silver';
       return 'Emerging';
     }
-    const curatedKey = key(player);
-    return window.AQVERO_PLAYER_TIER_OVERRIDES?.[curatedKey] || 'Emerging';
+    return 'Emerging';
   }
 
   function basePrice(tier) {
