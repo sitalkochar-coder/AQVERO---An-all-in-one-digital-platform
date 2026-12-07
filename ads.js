@@ -48,10 +48,13 @@
   const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)(?:\/|\.html|$)/.test(path);
   const isToolDirectory = path === '/tools' || path === '/tools/';
   const isIndividualTool = /^\/tools\/[^/]+(?:\/index\.html)?$/.test(path) && !isToolDirectory;
+  const isGameScreen = /^\/games\/(?!cricket-auction\/(?:auction|lobby|multiplayer))(?:[^/]+)(?:\/|$)/.test(path);
+  const protectedToolPage = /^\/tools\/(?:finance|finance-master|global-money-toolkit|tax-calculator|business-suite)(?:\/|$)/.test(path);
   const eligiblePage =
     path === '/' ||
     isToolDirectory ||
     isIndividualTool ||
+    isGameScreen ||
     path === '/games' ||
     path === '/games/' ||
     /^\/(about|faq|contact)(?:\.html)?$/.test(path) ||
@@ -213,6 +216,7 @@
     if (finalPlacement === 'bottom') {
       document.body.appendChild(section);
       document.body.classList.add('aqvero-has-bottom-ad');
+      document.documentElement.style.setProperty('--aqvero-bottom-ad-space', (zone.height + 38) + 'px');
       if (options.persistent) persistentAdSlots.push(section);
     } else if (finalPlacement === 'home-end') {
       const footer = document.querySelector('footer');
@@ -224,7 +228,7 @@
     if (!document.getElementById('aqvero-bottom-ad-style')) {
       const style = document.createElement('style');
       style.id = 'aqvero-bottom-ad-style';
-      style.textContent = '.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}';
+      style.textContent = '.aqvero-ad-slot{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:16px auto;padding:6px 8px;background:rgba(8,14,29,.96);border:1px solid rgba(130,145,170,.3);border-radius:9px}.aqvero-ad-bottom{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;width:100%;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-inline{position:relative;width:fit-content;min-width:min(100%,300px)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))!important}.aqvero-has-bottom-ad main,.aqvero-has-bottom-ad footer{scroll-margin-bottom:calc(var(--aqvero-bottom-ad-space,100px) + env(safe-area-inset-bottom,0px))}';
       document.head.appendChild(style);
     }
     // Isolate each Adsterra tag so simultaneous responsive units do not overwrite window.atOptions.
@@ -332,10 +336,45 @@
     scheduleAds();
   });
   function loadImmediateCorePlacements() {
-    if (document.visibilityState !== 'visible' || anyGameActive()) return;
+    if (document.visibilityState !== 'visible') return;
+    // Persistent banner placements load on every eligible page view, including game screens.
     createAdsterraSlot('bottom', 0, { persistent: true });
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
   }
+
+  // Generation/download opportunities are counted per browser tab session.
+  // First qualifying action shows an ad; then every third qualifying action (4th, 7th, 10th...).
+  const ACTION_COUNT_KEY = 'aqveroGenerateDownloadActionCount';
+  let actionAdSlot = null;
+  function isGenerateOrDownloadAction(target) {
+    if (!target || !target.closest) return false;
+    const control = target.closest('button, a, input[type="button"], input[type="submit"]');
+    if (!control) return false;
+    const label = [
+      control.innerText, control.textContent, control.getAttribute('aria-label'),
+      control.getAttribute('title'), control.value, control.id
+    ].filter(Boolean).join(' ').toLowerCase();
+    return /generate|download|export|merge|split|compress|convert|create pdf|create image|resize|watermark|extract pages|rotate and download|save file/.test(label);
+  }
+  function handleGenerateDownloadAction(event) {
+    if (!isGenerateOrDownloadAction(event.target)) return;
+    if (protectedToolPage || auctionActivePage || gamePage || anyGameActive()) return;
+    if (isUserBusy()) return;
+    let count = 0;
+    try {
+      count = Number(sessionStorage.getItem(ACTION_COUNT_KEY) || 0) + 1;
+      sessionStorage.setItem(ACTION_COUNT_KEY, String(count));
+    } catch (_) { return; }
+    if (count !== 1 && (count - 1) % 3 !== 0) return;
+    // Wait until the tool's click handler has run; never block its output or download.
+    window.setTimeout(() => {
+      if (document.visibilityState !== 'visible' || anyGameActive()) return;
+      if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
+      actionAdSlot = null;
+      createAdsterraSlot('in-content');
+    }, 700);
+  }
+  document.addEventListener('click', handleGenerateDownloadAction, true);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       loadImmediateCorePlacements();
