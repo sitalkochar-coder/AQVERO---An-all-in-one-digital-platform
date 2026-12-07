@@ -266,6 +266,19 @@ PLAYER_ALIASES = {
     "rdchahar": "rahulchahar",
     "ppshaw": "prithvishaw",
     "vshankar": "vijayshankar",
+    "sayadav": "suryakumaryadav", "mastar c": "mitchellstarc",
+    "mastar c".replace(" ",""): "mitchellstarc",
+    "tstubbs": "tristanstubbs", "bsaisudharsan": "saisudharsan",
+    "psimransingh": "prabhsimransingh", "nithishkumarreddy": "nitishkumarreddy",
+    "jpinglis": "josh inglis".replace(" ",""), "pdsalt": "philsalt",
+    "isodhi": "ishsodhi", "mschapman": "markchapman", "fhallen": "finnallen",
+    "gdphillips": "glennphillips", "pnissanka": "pathumnissanka",
+    "mtheekshana": "maheeshtheekshana", "pwhdesilva": "waninduhasaranga",
+    "rpowell": "rovmanpowell", "smcurran": "samcurran", "mjansen": "marcojansen",
+    "lngidi": "lungingidi", "tbavuma": "temb abavuma".replace(" ",""),
+    "httector": "harrytector", "tlseifert": "timseifert", "rrhendricks": "reezahendricks",
+    "akumble": "anilkumble", "scganguly": "souravganguly", "skwarne": "shanewarne",
+    "mlabuschagne": "marnuslabuschagne", "rravindra": "rachinravindra", "wayoung": "willyoung",
 }
 
 def resolve_catalog_player(raw_name, players):
@@ -280,7 +293,7 @@ def empty():
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
-      directRunouts=None)
+      directRunouts=None,lastMatchDate=None)
 
 def download_zip(name):
     url=ROOT+name+"_json.zip"
@@ -304,6 +317,8 @@ def parse_file(data,source_format,players,totals,seen):
     try: m=json.loads(data)
     except Exception: return
     info=m.get("info",{})
+    match_dates=info.get("dates") or []
+    match_date=max((str(x) for x in match_dates if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",str(x))),default=None)
     mt=str(info.get("match_type","")).upper()
     season=str(info.get("season",""))
     team_type=str(info.get("team_type","")).lower()
@@ -426,6 +441,7 @@ def parse_file(data,source_format,players,totals,seen):
           else:
             s["economyPoints"] += 6 if economy<2.5 else 4 if economy<3.5 else 2 if economy<=4.5 else 0 if economy<7 else -2 if economy<=8 else -4 if economy<=9 else -6
       s["matches"]+=1
+      if match_date and (not s["lastMatchDate"] or match_date>s["lastMatchDate"]): s["lastMatchDate"]=match_date
     seen[source_format].add(os.path.basename(current_file))
 
 def main():
@@ -448,6 +464,7 @@ def main():
       for pk,s in by_player.items():
         name,country=pk.split("|",1)
         stats={k:v for k,v in s.items() if k not in ("matches","ballsFaced","ballsBowled","runsConceded","batDismissals")}
+        stats["lastMatchDate"]=s.get("lastMatchDate")
         stats["battingAverage"]=round(s["runs"]/s["batDismissals"],2) if s["batDismissals"] else None
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
         stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
