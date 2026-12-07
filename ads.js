@@ -55,6 +55,8 @@
     isToolDirectory ||
     isIndividualTool ||
     isGameScreen ||
+    // Auction pages get only the persistent bottom banner; timed overlays remain blocked while a game is active.
+    auctionActivePage ||
     path === '/games' ||
     path === '/games/' ||
     /^\/(about|faq|contact)(?:\.html)?$/.test(path) ||
