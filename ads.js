@@ -45,7 +45,8 @@
     path === '/games/' ||
     /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path) ||
     postGamePage ||
-    gamePage;
+    gamePage ||
+    path === '/tools/business-suite';
 
   function runAdBlockNotice() {
     const dismissedKey = 'aqveroAdBlockNoticeDismissedUntil';
