@@ -155,7 +155,7 @@
     const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
     return ADSTERRA_ZONES.find(zone => width >= zone.min && width <= zone.max) || null;
   }
-  function createAdsterraSlot() {
+  function createAdsterraSlot(retryAttempt = 0) {
     if (adsterraLoaded || document.visibilityState !== 'visible') return;
     const zone = selectedZone();
     if (!zone) return;
@@ -172,14 +172,28 @@
     section.appendChild(frame);
     document.body.appendChild(section);
     document.body.classList.add('aqvero-has-bottom-ad');
-    const style = document.createElement('style');
-    style.textContent = '.aqvero-ad-slot{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(8,14,29,.96);border-top:1px solid rgba(130,145,170,.3);box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(' + (zone.height + 30) + 'px + env(safe-area-inset-bottom,0px))!important}';
-    document.head.appendChild(style);
+    if (!document.getElementById('aqvero-bottom-ad-style')) {
+      const style = document.createElement('style');
+      style.id = 'aqvero-bottom-ad-style';
+      style.textContent = '.aqvero-ad-slot{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(8,14,29,.96);border-top:1px solid rgba(130,145,170,.3);box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(' + (zone.height + 30) + 'px + env(safe-area-inset-bottom,0px))!important}';
+      document.head.appendChild(style);
+    }
     window.atOptions = { key: zone.key, format: 'iframe', height: zone.height, width: zone.width, params: {} };
     const script = document.createElement('script');
     script.src = 'https://bauval.org/22/' + zone.key;
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
+    script.onerror = () => {
+      script.remove();
+      section.remove();
+      document.body.classList.remove('aqvero-has-bottom-ad');
+      adsterraLoaded = false;
+      // Retry this same ad slot only; it does not create a new ad opportunity
+      // or reset the five-minute frequency limit.
+      if (retryAttempt < 2 && document.visibilityState === 'visible') {
+        window.setTimeout(() => createAdsterraSlot(retryAttempt + 1), 30000);
+      }
+    };
     frame.appendChild(script);
   }
   function scheduleAds() {
