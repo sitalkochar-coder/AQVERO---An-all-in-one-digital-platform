@@ -8,7 +8,11 @@
   window.__AQVERO_AD_ROTATOR__ = true;
 
   const FIRST_AD_DELAY = 60000;
+  const MIN_AD_INTERVAL = 5 * 60 * 1000;
   const ADSTERRA_DELAY = 90000;
+  const LAST_AD_KEY = 'aqveroLastAdTriggerAt';
+  const NEXT_FORMAT_KEY = 'aqveroNextAdFormat';
+  const ACTIVE_GAMES_KEY = 'aqveroActiveGameTabs';
   const MONETAG_INPAGE = {
     zone: '12434207',
     src: 'https://nap5k.com/tag.min.js'
@@ -31,11 +35,18 @@
   } catch (_) {}
 
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const postGamePage = /^\/games\/cricket-auction\/results\/?$/.test(path);
+  const gamePage = /^\/games\/(play|minesweeper)\/?$/.test(path);
+  const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)\/?$/.test(path);
   const eligiblePage =
     path === '/' ||
     path === '/tools' ||
     path === '/tools/' ||
-    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path);
+    path === '/games' ||
+    path === '/games/' ||
+    /^\/(about|faq|contact|privacy-policy|terms|whats-new)(\.html)?$/.test(path) ||
+    postGamePage ||
+    gamePage;
 
   // Lightweight, non-blocking ad-block notice on every page that loads /ads.js.
   // This only detects common cosmetic blocking; it never bypasses blockers or blocks content.
@@ -80,7 +91,58 @@
   }
   startAdBlockNotice();
 
-  // Never place ads inside active tools, games, forms, uploads or Cricket Auction.
+  // Track active games across tabs. Ads remain suppressed until every active game tab ends.
+  let gameTabId = null;
+  let gameHeartbeat = null;
+  function readActiveGameTabs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACTIVE_GAMES_KEY) || '{}');
+      const now = Date.now();
+      const clean = {};
+      Object.keys(raw).forEach(id => { if (Number(raw[id]) > now - 45000) clean[id] = Number(raw[id]); });
+      return clean;
+    } catch (_) { return {}; }
+  }
+  function writeActiveGameTabs(tabs) {
+    try { localStorage.setItem(ACTIVE_GAMES_KEY, JSON.stringify(tabs)); } catch (_) {}
+  }
+  function markGameActive() {
+    if (!gameTabId) gameTabId = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    const tabs = readActiveGameTabs();
+    tabs[gameTabId] = Date.now();
+    writeActiveGameTabs(tabs);
+    if (!gameHeartbeat) gameHeartbeat = window.setInterval(() => {
+      const current = readActiveGameTabs();
+      current[gameTabId] = Date.now();
+      writeActiveGameTabs(current);
+    }, 15000);
+  }
+  function markGameEnded() {
+    if (gameTabId) {
+      const tabs = readActiveGameTabs();
+      delete tabs[gameTabId];
+      writeActiveGameTabs(tabs);
+      gameTabId = null;
+    }
+    if (gameHeartbeat) { clearInterval(gameHeartbeat); gameHeartbeat = null; }
+    scheduleAds();
+  }
+  function anyGameActive() { return Object.keys(readActiveGameTabs()).length > 0; }
+
+  if (gamePage || auctionActivePage) {
+    markGameActive();
+    window.addEventListener('pagehide', () => {
+      if (!gameTabId) return;
+      const tabs = readActiveGameTabs();
+      delete tabs[gameTabId];
+      writeActiveGameTabs(tabs);
+      if (gameHeartbeat) clearInterval(gameHeartbeat);
+    }, { once: true });
+    window.addEventListener('aqvero:game-start', markGameActive);
+    window.addEventListener('aqvero:game-ended', markGameEnded);
+  }
+
+  // No ad code is loaded on active game, auction, or individual tool pages.
   if (!eligiblePage) return;
 
   let monetagLoaded = false;
@@ -150,13 +212,30 @@
       monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
-    if (document.visibilityState !== 'visible') return;
-    injectMonetagInpage();
+    if (document.visibilityState !== 'visible' || anyGameActive()) return;
+    let lastAdAt = 0;
+    try { lastAdAt = Number(localStorage.getItem(LAST_AD_KEY) || 0); } catch (_) {}
+    const remaining = MIN_AD_INTERVAL - (Date.now() - lastAdAt);
+    if (remaining > 0) {
+      if (monetagTimer) clearTimeout(monetagTimer);
+      monetagTimer = window.setTimeout(scheduleAds, remaining);
+      return;
+    }
+    if (adsterraLoaded || monetagLoaded) return;
 
-    const adsterraRemaining = ADSTERRA_DELAY - elapsed;
-    if (adsterraRemaining <= 0) createAdsterraSlot();
-    else adsterraTimer = window.setTimeout(createAdsterraSlot, adsterraRemaining);
+    // One placement only per five-minute window; alternate the two configured sources.
+    let next = 'adsterra';
+    try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
+    try {
+      localStorage.setItem(LAST_AD_KEY, String(Date.now()));
+      localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
+    } catch (_) {}
+    if (next === 'monetag') injectMonetagInpage();
+    else createAdsterraSlot();
   }
+
+  window.addEventListener('aqvero:game-ended', markGameEnded);
+  window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
