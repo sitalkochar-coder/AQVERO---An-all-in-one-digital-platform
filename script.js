@@ -76,7 +76,7 @@ if (year) year.textContent = new Date().getFullYear();
   if(!toggle||!panel||!input||!results||toggle.dataset.ready)return;
   toggle.dataset.ready='1';
   wrap.style.cssText='position:relative;display:flex;align-items:center;margin-left:auto;margin-right:10px;flex:0 0 auto;z-index:30';
-  toggle.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:1px solid #6de0d2;border-radius:10px;background:#17243a;color:#eef4ff;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap';
+  toggle.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid rgba(109,224,210,.48);border-radius:13px;background:linear-gradient(145deg,#17243a,#111b30);color:#eaf7ff;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff12';
   panel.style.cssText='position:absolute;top:calc(100% + 10px);right:0;width:min(88vw,380px);padding:10px;border:1px solid #53617d;border-radius:13px;background:#10182a;box-shadow:0 14px 35px #000b';
   input.style.cssText='width:100%;padding:12px;border:1px solid #53617d;border-radius:9px;background:#0b1220;color:#fff;font:14px system-ui,sans-serif';
   results.style.cssText='max-height:55vh;overflow:auto;margin-top:7px';
