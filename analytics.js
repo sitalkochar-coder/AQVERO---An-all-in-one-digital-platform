@@ -81,13 +81,13 @@
     if(document.getElementById('aq-analytics-settings'))return;
     var b=document.createElement('button');
     b.id='aq-analytics-settings';b.type='button';b.textContent='Privacy settings';
-    b.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9998;border:1px solid #64748b;border-radius:20px;padding:7px 11px;background:#111c30;color:#e8eef8;font:12px system-ui;opacity:.88;cursor:pointer';
+    b.style.cssText='position:fixed;left:12px;bottom:calc(var(--aqvero-bottom-ad-space,0px) + 12px + env(safe-area-inset-bottom,0px));z-index:2147483001;border:1px solid #64748b;border-radius:20px;padding:7px 11px;background:#111c30;color:#e8eef8;font:12px system-ui;opacity:.88;cursor:pointer';
     b.addEventListener('click',showBanner);document.body.appendChild(b);
   }
   function showBanner(){
     if(document.getElementById('aq-analytics-consent'))return;
     var box=document.createElement('section');box.id='aq-analytics-consent';box.setAttribute('role','dialog');box.setAttribute('aria-label','Analytics privacy choices');
-    box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:680px;margin:auto;padding:16px;background:#101b30;color:#f1f5fb;border:1px solid #52627d;border-radius:14px;box-shadow:0 12px 40px #0009;font:14px/1.5 system-ui';
+    box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483001;max-width:680px;margin:auto;padding:16px;background:#101b30;color:#f1f5fb;border:1px solid #52627d;border-radius:14px;box-shadow:0 12px 40px #0009;font:14px/1.5 system-ui';
     var p=document.createElement('p');p.textContent='AQVERO uses Google Analytics to understand how visitors use the site and improve its tools. Analytics is optional. Your choice is saved on this device. We do not send file contents, passwords or private form data.';p.style.margin='0 0 12px';
     var link=document.createElement('a');link.href='/privacy-policy.html';link.textContent='Privacy policy';link.style.cssText='color:#7cebd0;margin-right:14px';
     var actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
