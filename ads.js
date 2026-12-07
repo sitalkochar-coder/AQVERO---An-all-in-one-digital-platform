@@ -122,7 +122,7 @@
       gameTabId = null;
     }
     if (gameHeartbeat) { clearInterval(gameHeartbeat); gameHeartbeat = null; }
-    scheduleAds();
+    if (eligiblePage) scheduleAds();
   }
   function anyGameActive() { return Object.keys(readActiveGameTabs()).length > 0; }
 
