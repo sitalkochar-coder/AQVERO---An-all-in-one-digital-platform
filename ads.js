@@ -1,6 +1,6 @@
 /* AQVERO Monetag integration.
    First ad attempt is delayed 45 seconds from the first page in this tab session.
-   Popunder placements restored; direct-link redirects remain disabled.
+   All popunder/OnClick placements disabled; direct-link redirects remain disabled.
    MultiTag IDs 321347 and 321342 represent the dashboard's eight MULTI sub-zones. */
 (() => {
   'use strict';
@@ -23,8 +23,6 @@
   const pushNotifications = { zone: '12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214', format: 'push' };
 
   const queue = [
-    { zone: '12434210', src: 'https://al5sm.com/tag.min.js', format: 'popunder' },
-    { zone: '12433383', src: 'https://al5sm.com/tag.min.js', format: 'popunder' },
     { zone: '321347', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '321342', src: 'https://quge5.com/88/tag.min.js', format: 'multitag' },
     { zone: '12434207', src: 'https://nap5k.com/tag.min.js', format: 'inpage' },
