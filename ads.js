@@ -159,8 +159,6 @@
     if (adsterraLoaded || document.visibilityState !== 'visible') return;
     const zone = selectedZone();
     if (!zone) return;
-    const main = document.querySelector('main');
-    if (!main) return;
     adsterraLoaded = true;
     const section = document.createElement('section');
     section.className = 'aqvero-ad-slot';
@@ -172,9 +170,10 @@
     frame.style.maxWidth = '100%';
     frame.style.minHeight = zone.height + 'px';
     section.appendChild(frame);
-    main.appendChild(section);
+    document.body.appendChild(section);
+    document.body.classList.add('aqvero-has-bottom-ad');
     const style = document.createElement('style');
-    style.textContent = '.aqvero-ad-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:28px auto 24px;padding:12px 8px;border-top:1px solid rgba(130,145,170,.16);border-bottom:1px solid rgba(130,145,170,.16)}.aqvero-ad-label{margin:0 0 7px;color:#8795ad;font:10px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}';
+    style.textContent = '.aqvero-ad-slot{position:fixed;z-index:2147482000;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin:0 auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(8,14,29,.96);border-top:1px solid rgba(130,145,170,.3);box-shadow:0 -5px 22px rgba(0,0,0,.24)}.aqvero-ad-label{margin:0 0 3px;color:#aab6ca;font:9px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aqvero-ad-frame{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden}.aqvero-has-bottom-ad{padding-bottom:calc(' + (zone.height + 30) + 'px + env(safe-area-inset-bottom,0px))!important}';
     document.head.appendChild(style);
     window.atOptions = { key: zone.key, format: 'iframe', height: zone.height, width: zone.width, params: {} };
     const script = document.createElement('script');
