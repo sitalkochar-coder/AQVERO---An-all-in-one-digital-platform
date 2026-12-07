@@ -237,7 +237,24 @@ body{background:radial-gradient(ellipse at 10% 2%,rgba(44,89,107,.2),transparent
   body.auction-only #auction .bid-controls #raiseBid{right:max(12px,env(safe-area-inset-right,0px))!important;left:auto!important}
   body.auction-only #auction .bid-controls #sellNow{grid-column:1/-1;grid-row:3}
 }
-</style></head><body><header class="site-header"><a class="brand" href="../../../"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="../history/">My history</a><a href="../../">Games</a><a href="../../../">Home</a></nav></header><nav class="auction-stage-nav" aria-label="Cricket Auction stages"><a href="../">Overview</a><a href="../setup/">Setup</a><a href="../public-rooms/">Public rooms</a><a href="../players/">Players</a><a href="../auction/" aria-current="page">Auction</a><a href="../history/">History</a></nav>
+</style><style id="aqvero-cricket-logo-contrast">
+.site-header .brand-mark{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;padding:3px!important;overflow:hidden!important;border-radius:11px!important;background:#071014!important;border:1px solid rgba(113,220,202,.5)!important;box-shadow:0 0 0 2px rgba(113,220,202,.09),0 4px 14px #0008!important;color:transparent!important}
+.site-header .brand-mark img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:8px!important}
+</style><style id="aqvero-auction-pass-position-final">
+@media(max-width:767px){
+ body.auction-only #auction .bid-controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto 56px auto!important;align-items:stretch!important}
+ body.auction-only #auction .bid-controls #passBid,
+ body.auction-only #auction .bid-controls #raiseBid{
+  position:fixed!important;top:auto!important;bottom:calc(var(--aqvero-bottom-ad-space,0px) + 12px + env(safe-area-inset-bottom,0px))!important;
+  z-index:2147481000!important;width:calc(50vw - 18px)!important;max-width:250px!important;height:56px!important;min-height:56px!important;
+  margin:0!important;transform:none!important;transition:none!important;box-sizing:border-box!important
+ }
+ body.auction-only #auction .bid-controls #passBid{left:max(12px,env(safe-area-inset-left,0px))!important;right:auto!important;grid-column:1!important;grid-row:2!important}
+ body.auction-only #auction .bid-controls #raiseBid{right:max(12px,env(safe-area-inset-right,0px))!important;left:auto!important;grid-column:2!important;grid-row:2!important}
+ body.auction-only #auction .bid-controls #sellNow{grid-column:1/-1!important;grid-row:3!important}
+ body.auction-only .wrap{padding-bottom:calc(var(--aqvero-bottom-ad-space,0px) + 108px + env(safe-area-inset-bottom,0px))!important}
+}
+</style></head><body><header class="site-header"><a class="brand" href="../../../"><span class="brand-mark"><img src="/icons/aqvero.svg" alt="AQVERO logo"></span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="../history/">My history</a><a href="../../">Games</a><a href="../../../">Home</a></nav></header><nav class="auction-stage-nav" aria-label="Cricket Auction stages"><a href="../">Overview</a><a href="../setup/">Setup</a><a href="../public-rooms/">Public rooms</a><a href="../players/">Players</a><a href="../auction/" aria-current="page">Auction</a><a href="../history/">History</a></nav>
 <main class="wrap auction-only"><section class="hero"><div class="eyebrow">🏏 AQVERO GAMES · LIVE AUCTION</div><h1>Live <span style="color:var(--ca)">Auction</span></h1><p>Your auction is now on its own screen. Manage bids, purse and squad here.</p><div class="row"><a class="btn" href="../setup/">← Back to setup</a><a class="btn" href="../players/">Player directory</a></div></section><section class="hero"><div class="eyebrow">🏏 AQVERO GAMES · AUCTION ARENA</div><h1>Cricket <span style="color:var(--ca)">Auction</span></h1><p>Build a world-class squad. Set your purse, choose your player pool and outbid rival franchises. Play a local auction now, or prepare a private room for friends.</p><div class="row"><span class="pill">International stars</span><span class="pill">Retired legends</span><span class="pill">Custom purse</span><span class="pill">Country & role filters</span></div></section>
 <section class="panel" id="setup"><h2>⚙️ Set up your auction</h2><div class="grid">
 <div class="field"><label for="teamCount">Number of franchises (2–10)</label><input id="teamCount" type="number" min="2" max="10" value="4"></div>
