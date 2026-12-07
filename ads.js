@@ -1,16 +1,12 @@
 /* AQVERO advertising.
    Ad-free first 60 seconds. One responsive Adsterra banner is shown on eligible
    discovery/information pages only; active tools, games and Cricket Auction are excluded.
-   Adsterra 320x50 (publisher unit 32708910) is intentionally disabled.
-   Monetag popunder, push and vignette placements are intentionally not loaded. */
+   Adsterra 320x50 (publisher unit 32708910) remains disabled.
+   Monetag placements remain paused. Adsterra creatives are not content-filtered here. */
 (() => {
   'use strict';
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
-
-  // Safety hold: pause all network ad delivery until publisher-side content filters
-  // are confirmed to block pornographic/adult-game creatives for every visitor.
-  return;
 
   const FIRST_AD_DELAY = 60000;
   const MIN_AD_INTERVAL = 5 * 60 * 1000;
@@ -203,14 +199,8 @@
       return;
     }
     if (adsterraLoaded || monetagLoaded) return;
-    let next = 'adsterra';
-    try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
-    try {
-      localStorage.setItem(LAST_AD_KEY, String(Date.now()));
-      localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
-    } catch (_) {}
-    if (next === 'monetag') injectMonetagInpage();
-    else createAdsterraSlot();
+    try { localStorage.setItem(LAST_AD_KEY, String(Date.now())); } catch (_) {}
+    createAdsterraSlot();
   }
   window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
