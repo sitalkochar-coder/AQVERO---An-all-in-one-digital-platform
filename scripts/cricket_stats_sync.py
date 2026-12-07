@@ -317,7 +317,7 @@ def parse_file(data,source_format,players,totals,seen):
     except Exception: return
     info=m.get("info",{})
     match_dates=info.get("dates") or []
-    match_date=max((str(x) for x in match_dates if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",str(x))),default=None)
+    match_date=max((str(x) for x in match_dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(x))),default=None)
     mt=str(info.get("match_type","")).upper()
     season=str(info.get("season",""))
     team_type=str(info.get("team_type","")).lower()
