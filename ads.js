@@ -1,8 +1,7 @@
 /* AQVERO advertising.
-   Ad-free first 60 seconds. One responsive Adsterra banner is shown on eligible
-   discovery/information pages only; active tools, games and Cricket Auction are excluded.
-   Adsterra 320x50 (publisher unit 32708910) remains disabled.
-   Monetag placements remain paused. Adsterra creatives are not content-filtered here. */
+   Ad-free first 60 seconds. Responsive Adsterra banners and Monetag in-page ads
+   rotate on eligible pages; active tools, games and Cricket Auction are excluded.
+   Adsterra inventory content filtering is managed by the publisher. */
 (() => {
   'use strict';
   if (window.__AQVERO_AD_ROTATOR__) return;
@@ -19,6 +18,7 @@
   };
 
   const ADSTERRA_ZONES = [
+    { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 479 },
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 480, max: 767 },
     { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 768, max: 1023 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 1024, max: 1199 },
@@ -157,7 +157,6 @@
   function createAdsterraSlot() {
     if (adsterraLoaded || document.visibilityState !== 'visible') return;
     const zone = selectedZone();
-    // Do not fall back to the disabled 320x50 unit on narrow/mobile screens.
     if (!zone) return;
     const main = document.querySelector('main');
     if (!main) return;
@@ -199,8 +198,14 @@
       return;
     }
     if (adsterraLoaded || monetagLoaded) return;
-    try { localStorage.setItem(LAST_AD_KEY, String(Date.now())); } catch (_) {}
-    createAdsterraSlot();
+    let next = 'adsterra';
+    try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
+    try {
+      localStorage.setItem(LAST_AD_KEY, String(Date.now()));
+      localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
+    } catch (_) {}
+    if (next === 'monetag') injectMonetagInpage();
+    else createAdsterraSlot();
   }
   window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
