@@ -29,10 +29,10 @@
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
+  // Use the largest available in-content-end format on every device.
+  // The 300x250 unit has the largest display area among the configured formats.
   const ADSTERRA_HOME_END_ZONES = [
-    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 479 },
-    { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 480, max: 767 },
-    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
+    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: Infinity }
   ];
 
   let sessionStartedAt = Date.now();
