@@ -264,6 +264,47 @@
     iframe.style.cssText = 'display:block;border:0;max-width:100%;overflow:hidden';
     iframe.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><script>var atOptions={key:"' + zone.key + '",format:"iframe",height:' + zone.height + ',width:' + zone.width + ',params:{}};<\/script><script async data-cfasync="false" src="https://bauval.org/22/' + zone.key + '"><\/script></head><body style="margin:0"></body></html>';
     frame.appendChild(iframe);
+
+    // Cross-country no-fill handling: the Adsterra creative runs inside a same-origin
+    // srcdoc wrapper, so after a grace period we can check whether it populated content.
+    // Never infer no-fill from the iframe load event alone.
+    const noFillTimer = window.setTimeout(() => {
+      if (!section.isConnected) return;
+      let populated = false;
+      try {
+        const doc = iframe.contentDocument;
+        populated = Boolean(doc && doc.body && (
+          doc.body.children.length > 0 ||
+          (doc.body.textContent || '').trim().length > 0
+        ));
+      } catch (_) {
+        // If access is unavailable, preserve the slot rather than risk hiding a real ad.
+        return;
+      }
+      if (populated) return;
+      section.remove();
+      const slotIndex = persistentAdSlots.indexOf(section);
+      if (slotIndex !== -1) persistentAdSlots.splice(slotIndex, 1);
+      if (activeAdSlot === section) activeAdSlot = null;
+      if (finalPlacement === 'bottom' &&
+          !document.querySelector('.aqvero-ad-bottom')) {
+        document.body.classList.remove('aqvero-has-bottom-ad');
+        document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
+      }
+      if (options.scheduled) {
+        adsterraLoaded = false;
+        if (adsterraExpiryTimer) {
+          clearTimeout(adsterraExpiryTimer);
+          adsterraExpiryTimer = null;
+        }
+        // Try the next normal rotation only after the no-fill slot is removed.
+        scheduleAds();
+      }
+    }, 12000);
+    iframe.addEventListener('load', () => {
+      // The wrapper can load before the provider has finished rendering.
+      // Keep the delayed inspection above as the single no-fill decision point.
+    }, { once: true });
     if (options.scheduled) {
       activeAdSlot = section;
       if (adsterraExpiryTimer) clearTimeout(adsterraExpiryTimer);
