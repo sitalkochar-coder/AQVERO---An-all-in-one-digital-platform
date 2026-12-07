@@ -158,9 +158,14 @@
   window.addEventListener('aqvero:game-start', () => {
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
-    persistentAdSlots.forEach(slot => slot.remove());
-    persistentAdSlots.length = 0;
-    document.body.classList.remove('aqvero-has-bottom-ad');
+    // Keep the persistent bottom banner visible during games; remove only other persistent placements.
+    for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
+      const slot = persistentAdSlots[i];
+      if (!slot.classList.contains('aqvero-ad-bottom')) {
+        slot.remove();
+        persistentAdSlots.splice(i, 1);
+      }
+    }
     adsterraLoaded = false;
     if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
   });
