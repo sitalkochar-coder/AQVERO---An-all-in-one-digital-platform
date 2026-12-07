@@ -30,7 +30,7 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const eligiblePage =
     path === '/' ||
     path === '/tools' ||
