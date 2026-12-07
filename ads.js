@@ -273,6 +273,96 @@
       return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > Date.now() - AD_WINDOW && t <= Date.now()) : [];
     } catch (_) { return []; }
   }
+  // Optional Smartlink prompt: never redirects automatically. A real user click opens the sponsor link.
+  const SMARTLINK_URL = 'https://araplhn.org/4/aa8a1db184a548447ba65ac4c75a02c7';
+  const SMARTLINK_HISTORY_KEY = 'aqveroSmartlinkOpportunityHistory';
+  const SMARTLINK_FIRST_DELAY = 60000;
+  const SMARTLINK_MIN_INTERVAL = 150000;
+  const SMARTLINK_MAX_PER_WINDOW = 2;
+  let smartlinkTimer = null;
+  let smartlinkPrompt = null;
+
+  function readSmartlinkHistory() {
+    try {
+      const now = Date.now();
+      const raw = JSON.parse(sessionStorage.getItem(SMARTLINK_HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > now - AD_WINDOW && t <= now) : [];
+    } catch (_) { return []; }
+  }
+  function removeSmartlinkPrompt() {
+    if (smartlinkPrompt) smartlinkPrompt.remove();
+    smartlinkPrompt = null;
+  }
+  function showSmartlinkPrompt() {
+    if (smartlinkPrompt || document.visibilityState !== 'visible' || anyGameActive() || auctionActivePage || isUserBusy()) return;
+    const history = readSmartlinkHistory();
+    if (history.length >= SMARTLINK_MAX_PER_WINDOW) return;
+    const prompt = document.createElement('aside');
+    prompt.className = 'aqvero-smartlink-prompt';
+    prompt.setAttribute('role', 'region');
+    prompt.setAttribute('aria-label', 'Optional sponsored link');
+    prompt.innerHTML = '<span><small>OPTIONAL SPONSOR</small><strong>Support AQVERO</strong></span><button type="button" class="aqvero-smartlink-open">View sponsor</button><button type="button" class="aqvero-smartlink-close" aria-label="Dismiss sponsor prompt">×</button>';
+    prompt.style.cssText = 'position:fixed;z-index:2147482500;right:12px;bottom:calc(var(--aqvero-bottom-ad-space,0px) + 12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 13px;border:1px solid #53647b;border-radius:13px;background:#101a2a;color:#f4f7ff;box-shadow:0 8px 28px #0007;font:12px/1.25 system-ui,sans-serif';
+    const copy = prompt.querySelector('span');
+    copy.style.cssText = 'display:flex;flex-direction:column;gap:3px';
+    copy.querySelector('small').style.cssText = 'font-size:9px;letter-spacing:.1em;color:#aab6ca';
+    copy.querySelector('strong').style.cssText = 'font-size:13px';
+    const open = prompt.querySelector('.aqvero-smartlink-open');
+    open.style.cssText = 'border:0;border-radius:9px;background:#83d8c9;color:#071b1b;padding:9px 11px;font:700 12px system-ui,sans-serif;white-space:nowrap';
+    const close = prompt.querySelector('.aqvero-smartlink-close');
+    close.style.cssText = 'border:0;background:transparent;color:#c7d0dc;font-size:20px;padding:0 3px;line-height:1;cursor:pointer';
+    open.addEventListener('click', () => {
+      // window.open is intentionally called directly inside the trusted click handler.
+      const opened = window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        open.textContent = 'Allow pop-ups';
+        return;
+      }
+      const now = Date.now();
+      const next = readSmartlinkHistory();
+      next.push(now);
+      try { sessionStorage.setItem(SMARTLINK_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
+      removeSmartlinkPrompt();
+      scheduleSmartlinkPrompt(SMARTLINK_MIN_INTERVAL);
+    });
+    close.addEventListener('click', () => {
+      const now = Date.now();
+      const next = readSmartlinkHistory();
+      next.push(now);
+      try { sessionStorage.setItem(SMARTLINK_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
+      removeSmartlinkPrompt();
+      scheduleSmartlinkPrompt(SMARTLINK_MIN_INTERVAL);
+    });
+    document.body.appendChild(prompt);
+    smartlinkPrompt = prompt;
+  }
+  function scheduleSmartlinkPrompt(delay) {
+    if (smartlinkTimer) clearTimeout(smartlinkTimer);
+    if (!eligiblePage || auctionActivePage || gamePage) return;
+    const elapsed = Date.now() - sessionStartedAt;
+    const wait = Math.max(delay || 0, SMARTLINK_FIRST_DELAY - elapsed, 0);
+    smartlinkTimer = window.setTimeout(() => {
+      smartlinkTimer = null;
+      if (document.visibilityState !== 'visible' || anyGameActive() || isUserBusy()) {
+        scheduleSmartlinkPrompt(15000);
+        return;
+      }
+      const history = readSmartlinkHistory();
+      if (history.length >= SMARTLINK_MAX_PER_WINDOW) {
+        scheduleSmartlinkPrompt(Math.max(1000, history[0] + AD_WINDOW - Date.now()));
+        return;
+      }
+      if (history.length) {
+        const remaining = SMARTLINK_MIN_INTERVAL - (Date.now() - Math.max(...history));
+        if (remaining > 0) {
+          scheduleSmartlinkPrompt(remaining);
+          return;
+        }
+      }
+      showSmartlinkPrompt();
+    }, wait);
+  }
+
   function scheduleAds() {
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
@@ -389,9 +479,11 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadImmediateCorePlacements();
       scheduleAds();
+      scheduleSmartlinkPrompt();
     }, { once: true });
   } else {
     loadImmediateCorePlacements();
     scheduleAds();
+    scheduleSmartlinkPrompt();
   }
 })();
