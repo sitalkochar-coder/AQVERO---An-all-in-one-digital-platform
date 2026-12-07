@@ -18,11 +18,11 @@ def catalog_players():
     raw=urllib.request.urlopen(REPO_RAW+CATALOG,timeout=45).read().decode()
     # Mirror the final visible catalogue: men only, UAE removed, and no
     # international retirements before 2006.
-    women_block=re.search(r"const womensNames=new Set\\(\\[(.*?)\\]\\);",raw,re.S)
+    women_block=re.search(r"const womensNames=new Set\(\[(.*?)\]\);",raw,re.S)
     women_names=set(re.findall(r'"([^"]+)"',women_block.group(1))) if women_block else set()
-    old_block=re.search(r"const pre2006Retirees=new Set\\(\\[(.*?)\\]\\);",raw,re.S)
+    old_block=re.search(r"const pre2006Retirees=new Set\(\[(.*?)\]\);",raw,re.S)
     pre2006=set(re.findall(r'"([^"]+)"',old_block.group(1))) if old_block else set()
-    rows=re.findall(r"""\\[['"]([^\\]'"]+)['"],\\s*['"]([^\\]'"]+)['"],\\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
+    rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^'"]+)['"],\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
     result={}
     for name,country,role in rows:
         if name in women_names or name in pre2006 or country.strip().lower()=="uae":
