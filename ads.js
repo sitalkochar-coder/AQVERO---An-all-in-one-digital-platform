@@ -155,6 +155,8 @@
   window.addEventListener('aqvero:game-start', () => {
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
+    persistentAdSlots.forEach(slot => slot.remove());
+    persistentAdSlots.length = 0;
     document.body.classList.remove('aqvero-has-bottom-ad');
     adsterraLoaded = false;
     if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
