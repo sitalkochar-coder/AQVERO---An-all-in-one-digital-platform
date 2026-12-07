@@ -142,7 +142,10 @@
 
   let monetagLoaded = false;
   let adsterraLoaded = false;
+  let activeAdSlot = null;
+  let adsterraExpiryTimer = null;
   let monetagTimer = null;
+  let lastInteractiveActionAt = 0;
 
   function injectMonetagInpage() {
     if (monetagLoaded || document.visibilityState !== 'visible') return;
@@ -181,6 +184,7 @@
     const section = document.createElement('section');
     section.className = finalPlacement === 'bottom' ? 'aqvero-ad-slot aqvero-ad-bottom' : 'aqvero-ad-slot aqvero-ad-inline';
     section.setAttribute('aria-label', 'Advertisement');
+    activeAdSlot = section;
     section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
     const frame = document.createElement('div');
     frame.className = 'aqvero-ad-frame';
@@ -208,6 +212,8 @@
     script.onerror = () => {
       script.remove();
       section.remove();
+      if (activeAdSlot === section) activeAdSlot = null;
+      if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
       if (finalPlacement === 'bottom') document.body.classList.remove('aqvero-has-bottom-ad');
       adsterraLoaded = false;
       if (retryAttempt < 2 && document.visibilityState === 'visible') {
@@ -215,6 +221,20 @@
       }
     };
     frame.appendChild(script);
+    if (adsterraExpiryTimer) clearTimeout(adsterraExpiryTimer);
+    adsterraExpiryTimer = window.setTimeout(() => {
+      if (activeAdSlot) activeAdSlot.remove();
+      activeAdSlot = null;
+      document.body.classList.remove('aqvero-has-bottom-ad');
+      adsterraLoaded = false;
+      adsterraExpiryTimer = null;
+      scheduleAds();
+    }, MIN_AD_INTERVAL);
+  }
+  function isUserBusy() {
+    const active = document.activeElement;
+    const editing = active && active.matches && active.matches('input,select,textarea,[contenteditable="true"]');
+    return Boolean(editing || Date.now() - lastInteractiveActionAt < 60000);
   }
   function readAdHistory() {
     try {
@@ -229,7 +249,11 @@
       monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
-    if (document.visibilityState !== 'visible' || anyGameActive()) return;
+    if (document.visibilityState !== 'visible' || anyGameActive() || isUserBusy()) {
+      if (monetagTimer) clearTimeout(monetagTimer);
+      monetagTimer = window.setTimeout(scheduleAds, 15000);
+      return;
+    }
     const history = readAdHistory();
     if (history.length >= MAX_ADS_PER_WINDOW) {
       if (monetagTimer) clearTimeout(monetagTimer);
@@ -242,7 +266,7 @@
       monetagTimer = window.setTimeout(scheduleAds, remaining);
       return;
     }
-    if (adsterraLoaded || monetagLoaded) return;
+    if (adsterraLoaded) return;
     let next = 'adsterra';
     try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
     try {
@@ -250,8 +274,9 @@
       localStorage.setItem(AD_HISTORY_KEY, JSON.stringify(history));
       localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
     } catch (_) {}
-    if (next === 'monetag') {
+    if (next === 'monetag' && !monetagLoaded) {
       injectMonetagInpage();
+      monetagTimer = window.setTimeout(scheduleAds, MIN_AD_INTERVAL);
     } else {
       let placement = 'bottom';
       if (window.innerWidth <= 767) {
@@ -263,6 +288,22 @@
       createAdsterraSlot(placement);
     }
   }
+  ['click','change','submit'].forEach(type => document.addEventListener(type, event => {
+    if (event.target && event.target.closest && event.target.closest('main')) {
+      lastInteractiveActionAt = Date.now();
+      if (monetagTimer) clearTimeout(monetagTimer);
+      monetagTimer = window.setTimeout(scheduleAds, 60000);
+    }
+  }, true));
+  document.addEventListener('focusin', event => {
+    if (event.target && event.target.matches && event.target.matches('input,select,textarea,[contenteditable="true"]')) {
+      if (monetagTimer) { clearTimeout(monetagTimer); monetagTimer = null; }
+    }
+  });
+  document.addEventListener('focusout', () => {
+    if (monetagTimer) clearTimeout(monetagTimer);
+    monetagTimer = window.setTimeout(scheduleAds, 60000);
+  });
   window.addEventListener('aqvero:game-ended', markGameEnded);
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
   document.addEventListener('visibilitychange', () => {
