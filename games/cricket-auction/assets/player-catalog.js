@@ -288,7 +288,7 @@ const pre2006Retirees=new Set([
 "Javed Miandad","Wasim Akram","Waqar Younis","Saeed Anwar","Aamer Sohail","Ijaz Ahmed","Abdul Qadir","Saqlain Mushtaq","Moin Khan","Sarfraz Nawaz","Rashid Latif","Mushtaq Ahmed","Imran Khan",
 "Michael Bevan","Ian Healy","Matthew Elliott","Shane Lee",
 "Gary Kirsten","Lance Klusener","Jonty Rhodes","Allan Donald","Paul Adams",
-"Romesh Kaluwitharana","Hashan Tillakaratne","Aravinda de Silva"
+"Romesh Kaluwitharana","Hashan Tillakaratne","Aravinda de Silva","Heath Streak","Nayan Mongia","Saba Karim","Andy Flower"
 ]);
 const mensPlayerDirectory=playerDirectory.filter(p=>!womensNames.has(String(p[0]).trim())&&String(p[1]).trim().toLowerCase()!=='uae'&&!pre2006Retirees.has(String(p[0]).trim()));
 window.AQVERO_PLAYER_CATALOG=mensPlayerDirectory;
