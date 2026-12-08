@@ -14,11 +14,8 @@ self.addEventListener('fetch',event=>{
   event.respondWith(
     fetch(req).then(response=>{
       const policy=(response.headers.get('Cache-Control')||'').toLowerCase();
-      if(response.ok&&!policy.includes('no-store')&&!policy.includes('private')){
-        const copy=response.clone();
-        event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)));
-      }
-      return response;
+      if(!response.ok||policy.includes('no-store')||policy.includes('private'))return response;
+      return caches.open(CACHE).then(cache=>cache.put(req,response.clone())).then(()=>response);
     }).catch(()=>caches.match(req).then(cached=>{
       if(cached)return cached;
       if(req.mode==='navigate')return caches.match('/');
