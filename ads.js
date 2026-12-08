@@ -491,30 +491,34 @@
   }, true);
 
   function scheduleAds() {
+    if (monetagTimer) {
+      clearTimeout(monetagTimer);
+      monetagTimer = null;
+    }
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
-      if (monetagTimer) clearTimeout(monetagTimer);
       monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
     if (document.visibilityState !== 'visible' || anyGameActive() || isUserBusy()) {
-      if (monetagTimer) clearTimeout(monetagTimer);
       monetagTimer = window.setTimeout(scheduleAds, 15000);
       return;
     }
     const history = readAdHistory();
     if (history.length >= MAX_ADS_PER_WINDOW) {
-      if (monetagTimer) clearTimeout(monetagTimer);
-      monetagTimer = window.setTimeout(scheduleAds, Math.max(1000, history[0] + AD_WINDOW - Date.now()));
+      monetagTimer = window.setTimeout(
+        scheduleAds,
+        Math.max(1000, history[0] + AD_WINDOW - Date.now())
+      );
       return;
     }
     const remaining = MIN_AD_INTERVAL - (Date.now() - (history.length ? Math.max(...history) : 0));
     if (history.length && remaining > 0) {
-      if (monetagTimer) clearTimeout(monetagTimer);
       monetagTimer = window.setTimeout(scheduleAds, remaining);
       return;
     }
     if (adsterraLoaded) return;
+
     let next = 'adsterra';
     try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
     try {
@@ -522,19 +526,23 @@
       localStorage.setItem(AD_HISTORY_KEY, JSON.stringify(history));
       localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
     } catch (_) {}
+
     if (next === 'monetag' && !monetagLoaded && path !== '/games') {
       injectMonetagInpage();
+      // Always schedule the next eligible rotation; do not depend on another user click.
       monetagTimer = window.setTimeout(scheduleAds, MIN_AD_INTERVAL);
-    } else {
-      let placement = 'bottom';
-      if (window.innerWidth <= 767) {
-        try {
-          placement = localStorage.getItem(NEXT_MOBILE_PLACEMENT_KEY) || 'bottom';
-          localStorage.setItem(NEXT_MOBILE_PLACEMENT_KEY, placement === 'bottom' ? 'in-content' : 'bottom');
-        } catch (_) {}
-      }
-      createAdsterraSlot(placement);
+      return;
     }
+
+    let placement = 'bottom';
+    if (window.innerWidth <= 767) {
+      try {
+        placement = localStorage.getItem(NEXT_MOBILE_PLACEMENT_KEY) || 'bottom';
+        localStorage.setItem(NEXT_MOBILE_PLACEMENT_KEY, placement === 'bottom' ? 'in-content' : 'bottom');
+      } catch (_) {}
+    }
+    // Mark this as a scheduled slot so its expiry/no-fill path releases the rotation.
+    createAdsterraSlot(placement, 0, { scheduled: true });
   }
   ['click','change','submit'].forEach(type => document.addEventListener(type, event => {
     if (event.target && event.target.closest && event.target.closest('main')) {
