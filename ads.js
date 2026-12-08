@@ -483,6 +483,8 @@
         Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
     const history = readNetworkTagHistory();
     if (history.length >= 2) return;
+    // Enforce a two-minute gap between network-managed pop/in-page tag opportunities.
+    if (history.length && Date.now() - Math.max(...history) < 120000) return;
     const used = (() => {
       try { return JSON.parse(sessionStorage.getItem(NETWORK_TAG_LOADED_KEY) || '[]'); }
       catch (_) { return []; }
@@ -677,10 +679,22 @@
       if (document.visibilityState !== 'visible' || anyGameActive()) return;
       if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
       actionAdSlot = createAdsterraSlot('in-content');
-      if (actionAdSlot) window.setTimeout(() => {
-        if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
-        actionAdSlot = null;
-      }, ACTION_AD_DISPLAY_DURATION);
+      if (actionAdSlot) {
+        // A clearly labelled, optional direct sponsor link sits below the ad creative.
+        // It opens only after a deliberate click and never replaces the tool's output/download.
+        const sponsor = document.createElement('a');
+        sponsor.href = SMARTLINK_URL;
+        sponsor.target = '_blank';
+        sponsor.rel = 'sponsored nofollow noopener noreferrer';
+        sponsor.textContent = 'Visit sponsor';
+        sponsor.setAttribute('aria-label', 'Optional sponsored link — Visit sponsor');
+        sponsor.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;margin:6px auto 2px;padding:8px 13px;border:1px solid #71809a;border-radius:8px;background:#17263a;color:#eaf4ff;font:600 12px system-ui,sans-serif;text-decoration:none';
+        actionAdSlot.appendChild(sponsor);
+        window.setTimeout(() => {
+          if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
+          actionAdSlot = null;
+        }, ACTION_AD_DISPLAY_DURATION);
+      }
     }, 700);
   }
   document.addEventListener('click', handleGenerateDownloadAction, true);
