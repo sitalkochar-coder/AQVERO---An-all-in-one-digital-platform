@@ -1,7 +1,7 @@
 {
-  "name": "AQVERO — Digital Toolkit",
+  "name": "AQVERO — Everything Digital. One Platform.",
   "short_name": "AQVERO",
-  "description": "Free practical tools for everyday digital work.",
+  "description": "AQVERO: free online tools, calculators, business utilities and games.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,10 +10,11 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/icons/aqvero.svg",
+      "src": "/icons/aqvero-fresh-tech.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/"
 }
