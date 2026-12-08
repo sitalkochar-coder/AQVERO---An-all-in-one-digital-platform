@@ -252,7 +252,14 @@
       if (options.persistent) persistentAdSlots.push(section);
     } else if (finalPlacement === 'home-end') {
       const footer = document.querySelector('footer');
-      (footer || anchor).insertAdjacentElement('beforebegin', section);
+      if (footer) {
+        footer.insertAdjacentElement('beforebegin', section);
+      } else if (anchor) {
+        // Pages without a footer: place the ad after the complete main tool.
+        anchor.insertAdjacentElement('afterend', section);
+      } else {
+        document.body.appendChild(section);
+      }
       if (options.persistent) persistentAdSlots.push(section);
     } else {
       anchor.insertAdjacentElement('afterend', section);
@@ -609,7 +616,12 @@
     section.appendChild(container);
 
     const footer = document.querySelector('footer');
-    (footer || main).insertAdjacentElement('beforebegin', section);
+    if (footer) {
+      footer.insertAdjacentElement('beforebegin', section);
+    } else {
+      // Never put a page-end NativeBanner before the main tool when no footer exists.
+      main.insertAdjacentElement('afterend', section);
+    }
 
     // Insert the container before the provider script so its target is present
     // even when the async script executes immediately.
