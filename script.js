@@ -14,19 +14,30 @@ const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
 // AQVERO PWA installation entry point.
+// The manifest keeps one stable app identity (id: "/"). Browsers update an
+// installed PWA from that identity; the website must not offer a second install
+// when the browser already considers it installed.
 (() => {
   const nav = document.querySelector('.nav');
   if (!nav || nav.querySelector('[data-aqvero-install]')) return;
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+  if (isStandalone) return;
 
   let installPrompt = null;
   const installButton = document.createElement('button');
   installButton.type = 'button';
   installButton.textContent = 'Install AQVERO';
+  installButton.hidden = true;
   installButton.setAttribute('data-aqvero-install', '');
   installButton.setAttribute('aria-label', 'Install AQVERO on this device');
   installButton.style.cssText = 'font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:8px 12px;cursor:pointer;margin:4px 0';
   nav.appendChild(installButton);
 
+  // Only show the install action when the browser explicitly says installation
+  // is available. Installed PWAs normally do not receive this event, preventing
+  // the website from presenting a duplicate-install path.
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     installPrompt = event;
@@ -35,23 +46,20 @@ if (year) year.textContent = new Date().getFullYear();
 
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    installButton.textContent = 'AQVERO Installed';
+    installButton.hidden = true;
     installButton.disabled = true;
   });
 
   installButton.addEventListener('click', async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
+    if (!installPrompt) {
+      installButton.hidden = true;
       return;
     }
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    const isChrome = /Chrome/i.test(navigator.userAgent) && !/Edg|OPR/i.test(navigator.userAgent);
-    const steps = isAndroid && isChrome
-      ? 'In Chrome, open the ⋮ menu and choose “Install app” or “Add to Home screen”.'
-      : 'Open AQVERO in your browser menu and choose “Install app” or “Add to Home screen” if available.';
-    window.alert(steps);
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice && choice.outcome === 'accepted') installButton.hidden = true;
   });
 })();
 
