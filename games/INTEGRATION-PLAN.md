@@ -14,12 +14,12 @@ Expand AQVERO Games using two tracks:
 
 ## Initial open-source candidates (reviewed 8 Dec 2026)
 
-### HexGL — racing
+### HexGL — racing (on hold)
 - Repository: https://github.com/BKcore/HexGL
-- Licence: MIT (repository README says code and resources are MIT unless a file specifies otherwise).
-- The MIT notice must be included in copies or substantial portions.
-- Candidate status: **licence appears suitable for commercial reuse**, subject to checking every bundled dependency and any file-specific notices, performance testing, mobile controls, and attribution in AQVERO.
-- Not yet copied, modified, tested, or deployed.
+- The README says MIT applies unless a file specifies otherwise.
+- **Important file-level conflict found:** `bkcore/hexgl/HexGL.js` carries a CC BY-NC 3.0 notice. This non-commercial restriction conflicts with AQVERO's commercial monetisation plans.
+- Candidate status: **not approved for AQVERO integration** until the rights holder confirms commercial rights in writing and all code/assets/dependencies are cleared.
+- The external website iframe was removed; HexGL is not listed as a playable AQVERO game.
 
 ### Breakable — breakout-style puzzle
 - Repository: https://github.com/didier-v/breakable
