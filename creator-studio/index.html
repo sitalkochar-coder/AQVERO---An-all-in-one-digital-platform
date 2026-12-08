@@ -27,4 +27,5 @@ function calculate(){const a=Number($('leftValue').value),b=Number($('rightValue
 $('preview').onclick=preview;$('calculate').onclick=calculate;['appTitle','leftLabel','rightLabel','operation'].forEach(id=>$(id).addEventListener('input',preview));$('share').onclick=()=>{const c=config(),u=new URL(location.href);u.search='';u.searchParams.set('app','1');Object.entries(c).forEach(([k,v])=>u.searchParams.set(k,v));$('shareResult').textContent=u.href;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u.href).then(()=>$('shareResult').textContent='Share link copied: '+u.href).catch(()=>{});};preview();
 })();
 </script><script src="/script.js" defer></script><script src="/pwa.js" defer></script>
+<script src="/ads.js" defer></script>
 </body></html>
