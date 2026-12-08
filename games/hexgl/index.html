@@ -2,26 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0b1020"><meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://aqvero.in/games/hexgl/">
-<meta name="description" content="Play HexGL, a futuristic HTML5 racing game, from AQVERO Games.">
-<meta property="og:title" content="HexGL Racing — AQVERO Games">
-<meta property="og:description" content="A futuristic browser racing game.">
-<title>HexGL Racing — AQVERO Games</title>
+<meta name="description" content="HexGL licensing and availability note from AQVERO Games.">
+<title>HexGL — Licensing review | AQVERO</title>
 <link rel="stylesheet" href="../../styles.css">
 <style>
-*{box-sizing:border-box}.wrap{max-width:1100px;margin:auto;padding:28px 18px 100px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.back{color:var(--cyan);text-decoration:none;font-weight:650}.intro{padding:22px;border:1px solid rgba(130,160,200,.24);border-radius:18px;background:linear-gradient(145deg,#17213a,#101827);margin-bottom:16px}.intro h1{margin:5px 0 8px;font-size:clamp(28px,6vw,44px)}.muted{color:var(--muted);line-height:1.65}.frame-shell{overflow:hidden;border:1px solid rgba(130,160,200,.28);border-radius:16px;background:#050912;min-height:540px}.frame-shell iframe{display:block;width:100%;height:min(74vh,760px);min-height:540px;border:0;background:#050912}.fallback{padding:18px;text-align:center;color:#dce7f5}.btn{display:inline-block;padding:12px 18px;border-radius:10px;background:#b8f5eb;color:#0b1721;text-decoration:none;font-weight:750;margin:6px}.notice{font-size:12px;color:#94a3b8;margin-top:14px;line-height:1.6}@media(max-width:600px){.wrap{padding:18px 12px 100px}.frame-shell,.frame-shell iframe{min-height:62vh}.intro{padding:17px}}
+.wrap{max-width:850px;margin:34px auto;padding:0 18px 90px}.panel{margin-top:22px;padding:clamp(20px,4vw,34px);border:1px solid #52617c;border-radius:18px;background:linear-gradient(145deg,#17213a,#101827)}.panel h1{font-size:clamp(30px,6vw,48px);margin:8px 0 12px}.muted{color:var(--muted);line-height:1.75}.notice{padding:15px;border-radius:12px;background:#342817;border:1px solid #9b733c;color:#ffe2ad;line-height:1.65}.link{display:inline-block;margin-top:14px;padding:12px 16px;border-radius:10px;background:#b8f5eb;color:#0b1721;font-weight:750}.back{color:var(--cyan)}
 </style>
 <script src="/analytics.js" defer></script>
 </head>
 <body>
-<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="/games/">All Games</a><a href="/">Home</a></nav></header>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav class="nav"><a href="/games/">Games</a><a href="/deals/">Shopping</a><a href="/">Home</a></nav></header>
 <main class="wrap">
-<div class="top"><a class="back" href="/games/">← All AQVERO Games</a><span class="eyebrow">RACING · HTML5</span></div>
-<section class="intro"><h1>🏎️ HexGL</h1><p class="muted">A futuristic high-speed browser racing game. The game is hosted by its original publisher and displayed here inside AQVERO; gameplay, controls and availability are provided by that external host.</p></section>
-<div class="frame-shell"><iframe src="https://hexgl.bkcore.com/" title="HexGL futuristic racing game" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="fallback">If the game does not load here, <a class="btn" href="https://hexgl.bkcore.com/" target="_blank" rel="noopener noreferrer">Play HexGL on its official site ↗</a></div></div>
-<p class="notice">Game by Thibaut Despoulain / BKcore · Original project: <a href="https://github.com/BKcore/HexGL" target="_blank" rel="noopener noreferrer">GitHub source and MIT licence</a>. AQVERO does not modify the game or inject ads into its frame. AQVERO page-level ads may appear outside the game area.</p>
+<a class="back" href="/games/">← Back to AQVERO Games</a>
+<section class="panel">
+<div class="eyebrow">RACING GAME · LICENCE REVIEW</div>
+<h1>🏎️ HexGL</h1>
+<p class="muted">We reviewed the actual source files before bringing this game into AQVERO. The repository README describes an MIT licence, but the core game file <code>bkcore/hexgl/HexGL.js</code> contains a separate <strong>CC BY-NC 3.0</strong> notice. That non-commercial restriction means we cannot safely self-host or monetise the game as part of AQVERO without permission from the rights holder.</p>
+<div class="notice"><strong>Not integrated yet.</strong> The full external website will not be embedded in AQVERO. We have removed that iframe while the licensing position is clarified.</div>
+<p class="muted">We’ll only add the actual game when its commercial-use rights are confirmed in writing or a clearly applicable licence covers every relevant code and asset file.</p>
+<a class="link" href="https://github.com/BKcore/HexGL" target="_blank" rel="noopener noreferrer">View original HexGL source ↗</a>
+<p class="muted">Original project by Thibaut Despoulain (BKcore). This AQVERO page is a licensing note, not a playable game.</p>
+</section>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><span>© <span id="year"></span> AQVERO</span></footer>
-<script src="../../script.js"></script><script src="/ads.js" defer></script>
+<script src="../../script.js"></script>
 </body></html>
