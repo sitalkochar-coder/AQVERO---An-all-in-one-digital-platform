@@ -1,5 +1,5 @@
-const CACHE='aqvero-shell-v6';
-const CORE=['/','/index.html','/styles.css','/script.js','/manifest.webmanifest','/icons/aqvero.svg'];
+const CACHE='aqvero-shell-v7';
+const CORE=['/','/index.html','/styles.css','/script.js','/manifest.webmanifest','/icons/aqvero-fresh-tech.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
