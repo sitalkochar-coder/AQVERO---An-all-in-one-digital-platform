@@ -95,9 +95,9 @@ jobs:
           sql_files = list(root.rglob("*.sql"))
           for path in sql_files:
               source = path.read_text(encoding="utf-8")
-              if source.count("$") % 2:
-                  raise SystemExit(f"Unbalanced $ delimiters: {path}")
-              if re.search(r"~\\s*'\\^\\[0-9\\]\\{4\\}-\\[0-9\\]\\{2\\}-\\[0-9\\]\\{2\\}\\s*$", source, re.M):
+              if source.count("$$") % 2:
+                  raise SystemExit(f"Unbalanced $$ delimiters: {path}")
+              if re.search(r"~\s*'\^\[0-9\]\{4\}-\[0-9\]\{2\}-\[0-9\]\{2\}\s*$", source, re.M):
                   raise SystemExit(f"Truncated date regex: {path}")
           missing = []
           for html in root.rglob("*.html"):
