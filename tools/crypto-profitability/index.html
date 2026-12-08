@@ -43,13 +43,13 @@
 <script>
 const ids=['coinPrice','networkHash','minerHash','blockReward','blocksDay','power','electricity','poolFee'];
 const fmt=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
-function calculate(){const v={};for(const id of ids)v[id]=Number(document.getElementById(id).value);const valid=ids.every(id=>Number.isFinite(v[id])&&v[id]>=0)&&v.networkHash>0&&v.poolFee<=100;
+function calculate(){const v={};for(const id of ids)v[id]=Number(document.getElementById(id).value);const valid=ids.every(id=>Number.isFinite(v[id])&&v[id]>=0)&&v.networkHash>0&&v.minerHash>0&&v.coinPrice>0&&v.blocksDay>0&&v.poolFee<=100&&v.power<=1000000&&v.electricity<=100000;
 if(!valid){['daily','gross','powerCost','afterFee','coins','monthly','yearly'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('status').textContent='Please enter valid non-negative numbers. Network hash rate must be greater than zero and pool fee cannot exceed 100%.';return;}
 const coins=v.minerHash/v.networkHash*v.blockReward*v.blocksDay;const gross=coins*v.coinPrice;const fee=gross*v.poolFee/100;const after=gross-fee;const energy=v.power/1000*24*v.electricity;const net=after-energy;
 const vals={daily:net,gross,powerCost:energy,afterFee:after,monthly:net*30,yearly:net*365};
 for(const [id,n] of Object.entries(vals)){const el=document.getElementById(id);el.textContent=fmt(n);if(id==='daily'||id==='monthly'||id==='yearly')el.className=n>=0?'positive':'negative';}
 document.getElementById('coins').textContent=coins.toLocaleString('en-IN',{maximumFractionDigits:10});
-document.getElementById('status').textContent=net>=0?'These assumptions show a positive estimated operating margin before hardware and other costs.': 'These assumptions show an operating loss: estimated electricity costs exceed revenue after the pool fee.';
+document.getElementById('status').textContent=net>=0?'These assumptions show a positive estimated operating margin before hardware, maintenance, taxes and other costs. This is a scenario estimate, not a forecast; verify network difficulty, reward and fees.': 'These assumptions show an operating loss: estimated electricity costs exceed revenue after the pool fee.';
 }
 ids.forEach(id=>document.getElementById(id).addEventListener('input',calculate));
 document.getElementById('reset').addEventListener('click',()=>{const d={coinPrice:8000000,networkHash:850000000,minerHash:100,blockReward:3.125,blocksDay:144,power:3500,electricity:8,poolFee:2};for(const [k,val] of Object.entries(d))document.getElementById(k).value=val;calculate();});
