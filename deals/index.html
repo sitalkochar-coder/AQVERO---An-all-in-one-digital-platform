@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shopping & Deals | AQVERO</title>
-<meta name="description" content="Shop smarter with AQVERO. Search retailers, explore shopping categories, compare options and track product prices before buying.">
+<title>Retailer Search & Price Tracker | AQVERO</title>
+<meta name="description" content="Use AQVERO's retailer search links and manual price tracker. Open retailer search results and track product prices before buying.">
 <link rel="canonical" href="https://aqvero.in/deals/"><link rel="alternate" hreflang="en" href="https://aqvero.in/deals/"><link rel="alternate" hreflang="x-default" href="https://aqvero.in/deals/">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#0b1020">
-<meta property="og:type" content="website"><meta property="og:site_name" content="AQVERO"><meta property="og:title" content="Shopping & Deals | AQVERO"><meta property="og:description" content="Search retailers, explore categories and track prices with AQVERO."><meta property="og:url" content="https://aqvero.in/deals/"><meta property="og:image" content="https://aqvero.in/icons/aqvero.svg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AQVERO"><meta property="og:title" content="Retailer Search & Price Tracker | AQVERO"><meta property="og:description" content="Open supported retailers and track product prices with AQVERO."><meta property="og:url" content="https://aqvero.in/deals/"><meta property="og:image" content="https://aqvero.in/icons/aqvero.svg">
 <link rel="icon" href="/icons/aqvero.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/analytics.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"AQVERO Shopping & Deals","url":"https://aqvero.in/deals/","description":"Shopping discovery, comparison and price tracking resources."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"AQVERO Retailer Search & Price Tracker","url":"https://aqvero.in/deals/","description":"Retailer search links and a manual price-tracking tool."}</script>
 <style>
 .deals{max-width:1080px;margin:42px auto;padding:0 20px 65px}.deals h1{font-size:clamp(38px,7vw,62px);line-height:1.05;letter-spacing:-2px;margin:12px 0}.deals .lead{max-width:720px;color:#bdc8dc;font-size:17px;line-height:1.7}.deal-panel{margin:22px 0;padding:20px;border:1px solid #34415d;border-radius:16px;background:#121a2d}.deal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.deal-card{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid #34415d;border-radius:13px;background:#0d1628;min-height:150px}.deal-card .emoji{font-size:25px}.deal-card p{color:#aebbd0;font-size:13px;line-height:1.55;margin:0}.deal-card a{color:#7cebd0;font-weight:700;text-decoration:none;margin-top:auto}.deal-search{display:grid;grid-template-columns:1fr auto;gap:9px}.deal-search input,.deal-search select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #46536e;border-radius:9px;background:#0b1222;color:#f4f7ff;font:inherit}.deal-search button{border:0;border-radius:9px;padding:12px 16px;background:#7cebd0;color:#071a22;font-weight:700}.deal-note{font-size:13px;color:#9eabc2;line-height:1.65}.deals a{color:#7cebd0}.deal-cta{display:inline-block;padding:11px 15px;border-radius:9px;background:#7cebd0;color:#071a22!important;text-decoration:none;font-weight:700}.deal-cta.secondary{background:#202c45;color:#eaf2ff!important;border:1px solid #46536e}@media(max-width:560px){.deals{margin:25px auto}.deal-search{grid-template-columns:1fr}.deal-search button{width:100%}}
 </style>
@@ -16,12 +16,12 @@
 <body>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/tools/">Tools</a><a href="/deals/" aria-current="page">Shopping</a><a href="/games/">Games</a><a href="/about.html">About</a></nav></header>
 <main class="deals">
-<div class="eyebrow">AQVERO · SHOPPING & DISCOVERY</div>
-<h1>Shopping, made simpler.<br><span>Find. Compare. Track.</span></h1>
-<p class="lead">Search across supported retailers, explore useful categories and track products before you buy. AQVERO keeps the experience transparent: no invented prices, fake discounts or unsupported “best deal” claims.</p>
+<div class="eyebrow">AQVERO · SHOPPING TOOLS</div>
+<h1>Search retailers.<br><span>Track prices.</span></h1>
+<p class="lead">Search supported retailer websites directly, or use AQVERO's manual price tracker. AQVERO keeps the experience transparent: no invented prices, fake discounts or unsupported “best deal” claims.</p>
 <section class="deal-panel">
-<h2>Search products</h2>
-<p class="deal-note">Choose your market and search for a product. AQVERO opens retailer search results; these general search links are not currently affiliate-tracked. Always confirm the exact model and checkout price.</p>
+<h2>Search retailer websites</h2>
+<p class="deal-note">Choose a market and enter a product name. AQVERO opens that retailer's own search page. This is not a Google product search, live price comparison, or curated deals feed. Most links are not affiliate-tracked. Confirm model, seller and checkout price on the retailer's site.</p>
 <form class="deal-search" id="dealSearch">
 <div style="display:grid;gap:9px"><label for="market">Shopping market</label><select id="market"><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="DE">Germany</option></select><label for="query">Product or category</label><input id="query" type="search" placeholder="e.g. budget laptop, running shoes, phone" required></div>
 <button type="submit">Find products ↗</button>
@@ -29,14 +29,14 @@
 <div id="searchLinks" class="deal-grid" style="margin-top:14px" aria-live="polite"></div>
 </section>
 <section class="deal-panel"><h2>Browse buying categories</h2><div class="deal-grid">
-<article class="deal-card"><span class="emoji">📱</span><h3>Phones & accessories</h3><p>Smartphones, chargers, cases, earbuds and wearables.</p><a href="/tools/price-tracker/">Search and track prices →</a></article>
-<article class="deal-card"><span class="emoji">💻</span><h3>Laptops & tech</h3><p>Computers, monitors, storage and work-from-home essentials.</p><a href="/tools/price-tracker/">Compare buying options →</a></article>
-<article class="deal-card"><span class="emoji">👟</span><h3>Fashion & footwear</h3><p>Clothing, shoes, bags and everyday accessories.</p><a href="/tools/price-tracker/">Track a product →</a></article>
-<article class="deal-card"><span class="emoji">🏠</span><h3>Home & appliances</h3><p>Kitchen appliances, home electronics and useful essentials.</p><a href="/tools/price-tracker/">Explore retailers →</a></article>
-<article class="deal-card"><span class="emoji">🎓</span><h3>Study & office</h3><p>Stationery, desk accessories and learning equipment.</p><a href="/tools/price-tracker/">Find study essentials →</a></article>
-<article class="deal-card"><span class="emoji">🎮</span><h3>Gaming</h3><p>Controllers, accessories, headsets and gaming hardware.</p><a href="/tools/price-tracker/">Track gaming gear →</a></article>
-<article class="deal-card"><span class="emoji">📚</span><h3>Books &amp; learning</h3><p>Books, exam preparation, courses and learning accessories.</p><a href="/tools/price-tracker/">Explore learning picks →</a></article>
-<article class="deal-card"><span class="emoji">🧴</span><h3>Beauty &amp; personal care</h3><p>Everyday grooming, skincare and personal-care essentials.</p><a href="/tools/price-tracker/">Track essentials →</a></article>
+<article class="deal-card"><span class="emoji">📱</span><h3>Phones & accessories</h3><p>Smartphones, chargers, cases, earbuds and wearables.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">💻</span><h3>Laptops & tech</h3><p>Computers, monitors, storage and work-from-home essentials.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">👟</span><h3>Fashion & footwear</h3><p>Clothing, shoes, bags and everyday accessories.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">🏠</span><h3>Home & appliances</h3><p>Kitchen appliances, home electronics and useful essentials.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">🎓</span><h3>Study & office</h3><p>Stationery, desk accessories and learning equipment.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">🎮</span><h3>Gaming</h3><p>Controllers, accessories, headsets and gaming hardware.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">📚</span><h3>Books &amp; learning</h3><p>Books, exam preparation, courses and learning accessories.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
+<article class="deal-card"><span class="emoji">🧴</span><h3>Beauty &amp; personal care</h3><p>Everyday grooming, skincare and personal-care essentials.</p><a href="/tools/price-tracker/">Open price tracker →</a></article>
 </div></section>
 <section class="deal-panel"><h2>Track prices and compare options</h2><p class="deal-note">Save a product link, record observed prices and compare seller options in your browser. Price tracking is local to this device and does not promise automatic price alerts or live retailer feeds.</p><a class="deal-cta" href="/tools/price-tracker/">Open AQVERO Price Tracker ↗</a></section>
 <section class="deal-panel"><h2>Affiliate offers and transparency</h2><p class="deal-note">Some retailer links or offers may be affiliate links. If you make a qualifying purchase through an affiliate link, AQVERO may earn a commission at no extra cost to you. We label affiliate links where they appear. A commission does not guarantee that an offer is the cheapest or best choice. Confirm price, seller, delivery, return policy and warranty with the retailer.</p><p><a href="/affiliate-disclosure.html">Read AQVERO's Affiliate Disclosure</a></p></section>
