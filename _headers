@@ -4,3 +4,46 @@
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=15552000
   X-Permitted-Cross-Domain-Policies: none
+  Cache-Control: no-cache
+
+/*.html
+  Cache-Control: no-cache
+
+/styles.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/script.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/ads.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/analytics.js
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/pwa.js
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+/api/*
+  Cache-Control: no-store
+
+/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.jpg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.jpeg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
