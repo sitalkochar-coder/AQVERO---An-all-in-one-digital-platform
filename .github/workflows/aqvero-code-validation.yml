@@ -4,13 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '*.js'
-      - '**/*.js'
-      - '*.html'
-      - '**/*.html'
-      - 'functions/**/*.js'
-      - 'scripts/*.py'
-      - '.github/workflows/aqvero-code-validation.yml'
+      - '**'
   pull_request:
     branches: [main]
 
@@ -28,16 +22,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check shared, middleware and Cricket Auction JavaScript
+      - name: Check every JavaScript file
         run: |
           set -e
-          node --check script.js
-          node --check ads.js
-          node --check sw.js
-          node --input-type=module --check < functions/_middleware.js
-          find games/cricket-auction -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+          find . -type f -name '*.js' ! -path './functions/_middleware.js' ! -path './node_modules/*' -print0 | while IFS= read -r -d '' file; do
             node --check "$file"
           done
+          node --input-type=module --check < functions/_middleware.js
       - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
@@ -87,6 +78,48 @@ jobs:
                       subprocess.run(["node", "--check", tmp.name], check=True)
                   checked += 1
           print(f"Checked {checked} inline scripts across {len(html_files)} HTML pages.")
+          PY
+      - name: Validate JSON, XML, SQL delimiters and local page links
+        run: |
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path(".")
+          for path in root.rglob("*.json"):
+              if ".git" not in path.parts and "node_modules" not in path.parts:
+                  json.loads(path.read_text(encoding="utf-8"))
+          json.loads((root / "manifest.webmanifest").read_text(encoding="utf-8"))
+          for path in [root / "sitemap.xml", *root.glob("icons/*.svg")]:
+              ET.parse(path)
+          sql_files = list(root.rglob("*.sql"))
+          for path in sql_files:
+              source = path.read_text(encoding="utf-8")
+              if source.count("$") % 2:
+                  raise SystemExit(f"Unbalanced $ delimiters: {path}")
+              if re.search(r"~\\s*'\\^\\[0-9\\]\\{4\\}-\\[0-9\\]\\{2\\}-\\[0-9\\]\\{2\\}\\s*$", source, re.M):
+                  raise SystemExit(f"Truncated date regex: {path}")
+          missing = []
+          for html in root.rglob("*.html"):
+              if ".git" in html.parts or "node_modules" in html.parts:
+                  continue
+              source = html.read_text(encoding="utf-8")
+              for raw in re.findall(r'''(?:href|src)=["'](/[^"'?#]*)''', source, re.I):
+                  if raw.startswith("//"):
+                      continue
+                  target = raw.lstrip("/")
+                  candidate = root / target
+                  if raw.endswith("/") or not candidate.suffix:
+                      candidate = candidate / "index.html"
+                  if raw == "/":
+                      candidate = root / "index.html"
+                  if not candidate.exists():
+                      missing.append((str(html), raw))
+          if missing:
+              for page, link in missing:
+                  print(f"Missing local target: {page} -> {link}")
+              raise SystemExit(1)
+          print(f"Validated {len(sql_files)} SQL files, JSON files, sitemap/SVG XML and local HTML links.")
           PY
       - name: Check Python statistics sync script
         run: python -m py_compile scripts/cricket_stats_sync.py
