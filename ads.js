@@ -710,3 +710,66 @@
     scheduleSmartlinkPrompt();
   }
 })();
+
+
+/* AQVERO contextual tool discovery. Kept separate from ad placements. */
+(() => {
+  const tools = {
+    "ai-shorts-studio":[["Social Media Manager","/tools/social-media-manager/","Plan the posts that support your videos."],["Creative Studio","/tools/creative-studio/","Create supporting visual assets."],["SEO Toolkit","/tools/seo-toolkit/","Prepare search-friendly titles and metadata."]],
+    "before-you-share":[["Image Master","/tools/image-master/","Resize or optimise the image before sharing."],["Password Generator","/tools/password-generator/","Create stronger passwords for your accounts."],["PDF Suite","/tools/pdf-suite/","Organise documents before sending them."]],
+    "business-suite":[["QR Generator","/tools/qr-generator/","Give customers a quick route to your business links."],["Restaurant Menu Maker","/tools/restaurant-menu-maker/","Create a digital menu for customers."],["Finance Master","/tools/finance-master/","Estimate common business and money calculations."]],
+    "scientific-calculator":[["Finance Master","/tools/finance-master/","Explore everyday financial calculations."],["Unit Converter","/tools/unit-converter/","Convert common measurements."],["Student Toolkit","/tools/student-toolkit/","Organise your study workflow."]],
+    "resume-builder":[["PDF Suite","/tools/pdf-suite/","Organise your finished resume as a PDF."],["Word Counter","/tools/word-counter/","Check the length of your resume text."],["Translator","/tools/translator/","Translate text when preparing applications."]],
+    "qr-generator":[["Restaurant Menu Maker","/tools/restaurant-menu-maker/","Pair a QR code with a digital restaurant menu."],["Business Suite","/tools/business-suite/","Manage other everyday business tasks."],["Price Tracker","/tools/price-tracker/","Keep an eye on products and prices."]],
+    "universal-converter":[["PDF Suite","/tools/pdf-suite/","Merge, split and organise PDF documents."],["Image Master","/tools/image-master/","Resize and batch-process images."],["Translator","/tools/translator/","Translate text from your documents."]],
+    "restaurant-menu-maker":[["QR Generator","/tools/qr-generator/","Share your menu with a scannable QR code."],["Business Suite","/tools/business-suite/","Handle other small-business workflows."],["Price Tracker","/tools/price-tracker/","Track products and shopping prices."]],
+    "age-calculator":[["Scientific Calculator","/tools/scientific-calculator/","Solve more advanced calculations."],["Unit Converter","/tools/unit-converter/","Convert everyday measurements."],["Student Toolkit","/tools/student-toolkit/","Plan study sessions and tasks."]],
+    "creative-studio":[["Image Master","/tools/image-master/","Prepare images for your designs."],["AI Shorts Studio","/tools/ai-shorts-studio/","Turn content ideas into short-video packages."],["Social Media Manager","/tools/social-media-manager/","Plan where and when to publish."]],
+    "crypto-profitability":[["Finance Master","/tools/finance-master/","Explore broader financial calculations."],["Global Money Toolkit","/tools/global-money-toolkit/","Work with currencies and cross-border estimates."],["Income Tax Calculator","/tools/tax-calculator/","Explore indicative personal tax estimates."]],
+    "global-money-toolkit":[["Finance Master","/tools/finance-master/","Run everyday finance calculations."],["Income Tax Calculator","/tools/tax-calculator/","Estimate income tax in supported countries."],["Price Tracker","/tools/price-tracker/","Track products across shopping destinations."]],
+    "image-master":[["Creative Studio","/tools/creative-studio/","Create simple graphics and visual assets."],["BeforeYouShare","/tools/before-you-share/","Hide sensitive details before sharing screenshots."],["Universal File Converter","/tools/universal-converter/","Convert supported image and document formats."]],
+    "password-generator":[["BeforeYouShare","/tools/before-you-share/","Protect sensitive details in screenshots."],["Student Toolkit","/tools/student-toolkit/","Organise your study tasks."],["Business Suite","/tools/business-suite/","Explore useful business utilities."]],
+    "social-media-manager":[["AI Shorts Studio","/tools/ai-shorts-studio/","Prepare short-form video content."],["Creative Studio","/tools/creative-studio/","Make supporting social graphics."],["SEO Toolkit","/tools/seo-toolkit/","Improve titles and search previews."]],
+    "seo-toolkit":[["Social Media Manager","/tools/social-media-manager/","Coordinate content publishing."],["AI Shorts Studio","/tools/ai-shorts-studio/","Create short-form content packages."],["Word Counter","/tools/word-counter/","Check copy length and readability basics."]],
+    "pdf-suite":[["Universal File Converter","/tools/universal-converter/","Convert supported files and create PDFs."],["Resume Builder","/tools/resume-builder/","Create a professional resume."],["BeforeYouShare","/tools/before-you-share/","Redact sensitive screenshot details."]],
+    "student-toolkit":[["Student Widget","/tools/student-widget/","Keep a compact study workspace handy."],["Scientific Calculator","/tools/scientific-calculator/","Work through scientific calculations."],["Word Counter","/tools/word-counter/","Check assignment word and character counts."]],
+    "text-case-converter":[["Word Counter","/tools/word-counter/","Count words and characters after editing."],["Translator","/tools/translator/","Translate your edited text."],["SEO Toolkit","/tools/seo-toolkit/","Prepare titles and search snippets."]],
+    "translator":[["Word Counter","/tools/word-counter/","Check the length of translated text."],["Resume Builder","/tools/resume-builder/","Prepare professional application documents."],["Student Toolkit","/tools/student-toolkit/","Organise your learning workflow."]],
+    "unit-converter":[["Scientific Calculator","/tools/scientific-calculator/","Handle more advanced calculations."],["Finance Master","/tools/finance-master/","Explore money and finance calculations."],["Age Calculator","/tools/age-calculator/","Calculate age and date differences."]],
+    "word-counter":[["Text Case Converter","/tools/text-case-converter/","Change the capitalisation of your text."],["Translator","/tools/translator/","Translate your text into another language."],["Resume Builder","/tools/resume-builder/","Build a structured professional resume."]],
+    "student-widget":[["Student Toolkit","/tools/student-toolkit/","Use a fuller study-planning workspace."],["Scientific Calculator","/tools/scientific-calculator/","Solve scientific calculations."],["Word Counter","/tools/word-counter/","Check assignment length."]],
+    "instagram-downloader":[["Social Media Manager","/tools/social-media-manager/","Plan and organise social content."],["AI Shorts Studio","/tools/ai-shorts-studio/","Prepare short-form video ideas."],["Creative Studio","/tools/creative-studio/","Create supporting visual assets."]],
+    "price-tracker":[["Smart Shop","/deals/","Explore retailer shopping destinations."],["Global Money Toolkit","/tools/global-money-toolkit/","Compare currency and cross-border costs."],["Finance Master","/tools/finance-master/","Run everyday financial calculations."]],
+    "tax-calculator":[["Finance Master","/tools/finance-master/","Explore GST, EMI and other finance calculations."],["Global Money Toolkit","/tools/global-money-toolkit/","Work with international money estimates."],["Business Suite","/tools/business-suite/","Explore practical business workflows."]],
+    "finance-master":[["Income Tax Calculator","/tools/tax-calculator/","Estimate personal income tax separately."],["Global Money Toolkit","/tools/global-money-toolkit/","Explore currency and international money tools."],["Scientific Calculator","/tools/scientific-calculator/","Use a general scientific calculator."]]
+  };
+  const slug = location.pathname.replace(/\\/+$/, "").split("/").pop();
+  const picks = tools[slug];
+  if (!picks || document.querySelector("[data-aqvero-related-tools]")) return;
+  const section = document.createElement("section");
+  section.setAttribute("data-aqvero-related-tools", "");
+  section.setAttribute("aria-labelledby", "aqvero-related-title");
+  section.innerHTML = '<div class="aqvero-related-head"><span>MORE FROM AQVERO</span><h2 id="aqvero-related-title">Continue your workflow</h2><p>Useful next steps selected for this tool — open only what you need.</p></div><div class="aqvero-related-grid"></div>';
+  const grid = section.querySelector(".aqvero-related-grid");
+  picks.forEach(([name, href, description]) => {
+    const a = document.createElement("a");
+    a.className = "aqvero-related-card";
+    a.href = href;
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const copy = document.createElement("span");
+    copy.textContent = description;
+    const action = document.createElement("small");
+    action.textContent = "Explore tool →";
+    a.append(title, copy, action);
+    grid.appendChild(a);
+  });
+  const style = document.createElement("style");
+  style.textContent = '[data-aqvero-related-tools]{max-width:1050px;margin:34px auto 42px;padding:22px;border:1px solid #2b3c57;border-radius:18px;background:linear-gradient(145deg,#14243a,#0f192a);color:#f4f7ff;font-family:system-ui,sans-serif}[data-aqvero-related-tools] .aqvero-related-head>span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#75e1d5}[data-aqvero-related-tools] h2{font-size:clamp(21px,3vw,27px);margin:7px 0}[data-aqvero-related-tools] p{font-size:13px;line-height:1.6;color:#aab8ce;margin:0}[data-aqvero-related-tools] .aqvero-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:17px}[data-aqvero-related-tools] .aqvero-related-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:15px;border:1px solid #334761;border-radius:12px;background:#101a2b;color:#f4f7ff;text-decoration:none;transition:border-color .18s,transform .18s}[data-aqvero-related-tools] .aqvero-related-card:hover{border-color:#75e1d5;transform:translateY(-2px)}[data-aqvero-related-tools] .aqvero-related-card strong{font-size:14px}[data-aqvero-related-tools] .aqvero-related-card span{font-size:12px;line-height:1.5;color:#b2bfd3}[data-aqvero-related-tools] .aqvero-related-card small{font-size:11px;font-weight:700;color:#75e1d5;margin-top:auto;padding-top:5px}@media(max-width:650px){[data-aqvero-related-tools]{margin:25px 14px 32px;padding:16px}[data-aqvero-related-tools] .aqvero-related-grid{grid-template-columns:1fr;gap:8px}[data-aqvero-related-tools] .aqvero-related-card{padding:13px}}';
+  section.prepend(style);
+  const main = document.querySelector("main");
+  const footer = document.querySelector("footer");
+  if (main) main.appendChild(section);
+  else if (footer && footer.parentNode) footer.parentNode.insertBefore(section, footer);
+  else document.body.appendChild(section);
+})();
