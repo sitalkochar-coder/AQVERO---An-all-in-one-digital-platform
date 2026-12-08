@@ -1,84 +1,32 @@
-# Cricket auction eligibility data operations
+# Cricket Auction player eligibility and statistics guide
 
-## Eligibility rule
+## Current eligibility rule
 
-A player is eligible for random selection only when both conditions are true:
+A player can enter the auction pool only when the available source data confirms at least one match appearance on or after **1 January 2011**.
 
-1. At least one **verified historical ICC Top 100** record exists for that player. Any Test, ODI or T20I ranking category qualifies: batting, bowling or all-rounder. Any date in the past qualifies; current ranking is irrelevant.
-2. At least one **verified match-scorecard record** exists for that player in the selected auction format. `IPL 2026` requires an IPL 2026 appearance, not merely an IPL career appearance.
+- There is no ICC Top 100 ranking requirement.
+- There is no restriction based on whether a player retired before 2006.
+- The eligibility check uses the recorded `stats.lastMatchDate` in `public.cricket_player_stats_feed`.
+- The source record must show at least one match.
+- If the source does not cover a player or cannot establish a last-match date, the player remains **Pending Review**. Missing coverage is not proof that the player is ineligible.
+- UAE players are excluded from the AQVERO player directory by the catalogue policy.
 
-There is no rating threshold and no fallback pool. The setup page reads only verified database records.
+## Data quality and limitations
 
-## Apply the migration
+Cricsheet is a public ball-by-ball archive, not a complete official world-cricket database. Coverage varies by country, era and competition. The importer does not fabricate missing appearances or official career statistics. Player-name matching can miss spelling variants or aliases.
 
-Run `20261203_icc_ranking_eligibility.sql` in the Supabase SQL Editor:
+A recorded appearance is evidence for the broad post-2010 eligibility rule; it does not make every aggregated career statistic complete. Check the source URL, format and sync timestamp before relying on a statistic.
 
-https://supabase.com/dashboard/project/dvmrettfocxtmxhtadcb/sql
+## Applying the database update
 
-## Add historical ICC ranking evidence
+For an existing database, first ensure the `cricket_player_stats_feed` table has been created by `20261203_automatic_player_stats_feed.sql`, then run:
 
-Use one row for each documented Top 100 appearance. Do not mark a row verified until the source has been checked. The source URL should point to the dated ICC ranking page, archived ICC ranking page, or a reliable archived record that proves the rank, role, format and date.
+`20261207_post_2010_player_eligibility.sql`
 
-Example insert (replace all example values with evidence; this example is deliberately not a real player record):
+For a fresh setup, use the current Cricket Auction setup SQL documented in `AUTOMATIC_PLAYER_STATS_SETUP.md`.
 
-```sql
-insert into public.cricket_icc_ranking_evidence
-  (player_key, player_name, country, ranking_format, ranking_role,
-   rank, ranked_on, source_url, source_title, verification_status)
-values
-  ('Example Player|Example Country', 'Example Player', 'Example Country',
-   'ODI', 'Batting', 87, '2010-01-01',
-   'https://www.icc-cricket.com/rankings', 'Replace with exact dated source',
-   'unverified');
-```
+Supabase SQL editor: https://supabase.com/dashboard/project/dvmrettfocxtmxhtadcb/sql
 
-After checking the evidence, an authorized database reviewer can approve it in the SQL Editor:
+## Operational rule
 
-```sql
-update public.cricket_icc_ranking_evidence
-set verification_status = 'verified',
-    verified_at = now(),
-    reviewer_note = 'Checked against the linked dated ranking source'
-where id = 'PASTE-EVIDENCE-ROW-UUID';
-```
-
-Reject unsupported or incorrect submissions by setting `verification_status = 'rejected'`.
-
-## Record format appearances
-
-The existing `cricket_player_match_submissions` table is the evidence source for format eligibility. Add at least one scorecard-backed row for the player and exact format, with `source_url` pointing to the match scorecard. Keep it `unverified` until reviewed; then mark it `verified`.
-
-The `player_key` must exactly match the catalogue identity: `Player Name|Country`. Use `T20I`, `ODI`, `Test`, `IPL`, or `IPL 2026` exactly as the format value.
-
-Example match appearance insert (replace with an actual scorecard reference; keep the row unverified until checked):
-
-```sql
-insert into public.cricket_player_match_submissions
-  (player_key, player_name, country, format, match_ref, match_date,
-   innings_and_bowling, fielding, source_url, verification_status)
-values
-  ('Example Player|Example Country', 'Example Player', 'Example Country',
-   'ODI', 'Replace with match ID or scorecard title', '2010-01-01',
-   '{}'::jsonb, '{}'::jsonb,
-   'https://example.com/replace-with-real-scorecard', 'unverified');
-```
-
-After reviewing the scorecard, approve that row:
-
-```sql
-update public.cricket_player_match_submissions
-set verification_status = 'verified', updated_at = now()
-where id = 'PASTE-MATCH-ROW-UUID';
-```
-
-## Review and safety
-
-- Never infer ICC Top 100 history from fame, career quality, an award, or a current ranking alone.
-- Never infer format appearance from a player's general profile or a different format.
-- A single valid historical ranking record is enough for the ICC condition; the match condition is checked separately for the selected format.
-- Keep the original source URL and date so the decision is auditable.
-- The app intentionally blocks random auction start when the verified pool is too small. It will not silently substitute the old manually curated list.
-
-## Official starting point
-
-ICC player rankings: https://www.icc-cricket.com/rankings
+Do not manually mark a player eligible merely because the player is famous, retired recently, or appears in an unrelated format list. Use source-backed match data. If coverage is missing, keep the player Pending Review and obtain a verifiable scorecard or a reliable data source before changing the record.
