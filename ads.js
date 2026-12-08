@@ -553,7 +553,10 @@
     }
 
     let placement = 'bottom';
-    if (window.innerWidth <= 767) {
+    if (isIndividualTool) {
+      // Large rotating units belong after the complete tool, never above its controls.
+      placement = 'home-end';
+    } else if (window.innerWidth <= 767) {
       try {
         placement = localStorage.getItem(NEXT_MOBILE_PLACEMENT_KEY) || 'bottom';
         localStorage.setItem(NEXT_MOBILE_PLACEMENT_KEY, placement === 'bottom' ? 'in-content' : 'bottom');
