@@ -16,20 +16,17 @@ def norm(s):
 
 def catalog_players():
     raw=urllib.request.urlopen(REPO_RAW+CATALOG,timeout=45).read().decode()
-    # Mirror the final visible catalogue: men only, UAE removed, and no
-    # international retirements before 2006.
+    # Mirror the final visible catalogue: men only and UAE removed.
     women_block=re.search(r"const womensNames=new Set\(\[(.*?)\]\);",raw,re.S)
     women_names=set(re.findall(r'"([^"]+)"',women_block.group(1))) if women_block else set()
-    old_block=re.search(r"const pre2006Retirees=new Set\(\[(.*?)\]\);",raw,re.S)
-    pre2006=set(re.findall(r'"([^"]+)"',old_block.group(1))) if old_block else set()
     rows=re.findall(r"""\[['"]([^\]'"]+)['"],\s*['"]([^'"]+)['"],\s*['"](Batter|Bowler|All-rounder|Wicketkeeper)['"]""",raw)
     result={}
     for name,country,role in rows:
-        if name in women_names or name in pre2006 or country.strip().lower()=="uae":
+        if name in women_names or country.strip().lower()=="uae":
             continue
         result.setdefault(norm(name),(name,country,role))
     print("Visible directory players loaded for stats:",len(result))
-    print("Excluded from stats catalogue: women",len(women_names),"pre-2006 retirees",len(pre2006),"UAE entries")
+    print("Excluded from stats catalogue: women",len(women_names),"and UAE entries")
     return result
 
 # Explicit Cricsheet scorecard aliases. Keys are normalized by norm(), and
