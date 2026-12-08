@@ -1,6 +1,6 @@
 /* AQVERO advertising.
    Ad-free first 60 seconds. Responsive Adsterra banners and Monetag in-page ads
-   rotate on eligible pages; active tools, games and Cricket Auction are excluded.
+   rotate on eligible pages; active games/tools are excluded from timed ads, while Cricket Auction keeps a fixed banner.
    Adsterra inventory content filtering is managed by the publisher. */
 (() => {
   'use strict';
@@ -635,9 +635,10 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Persistent banners load on eligible browsing pages, never during active gameplay or bidding.
-    const gameplayActive = gamePage || (isGameScreen && !postGamePage) || auctionActivePage || anyGameActive();
-    if (!gameplayActive) createAdsterraSlot('bottom', 0, { persistent: true });
+    // Every Cricket Auction participant gets the persistent bottom banner during bidding.
+    // Other active games remain ad-free; auction timed overlays/popunders stay blocked.
+    const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
+    if (auctionActivePage || !gameplayActive) createAdsterraSlot('bottom', 0, { persistent: true });
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
     loadNativeBannerPlacement();
   }
