@@ -42,9 +42,9 @@ const colors=['#ff6fae','#ffb86b','#ffe27a','#77ead8','#83a7ff','#bd91ff'];
 function hud(){scoreEl.textContent=score;bestEl.textContent=best;levelEl.textContent=level;livesEl.textContent=lives}
 function makeBricks(){bricks=[];const rows=Math.min(4+level,7),cols=10,bw=66,bh=22,gap=10,left=(W-(cols*bw+(cols-1)*gap))/2,top=75;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const hp=1+(level>2&&r<2?1:0);bricks.push({x:left+c*(bw+gap),y:top+r*(bh+gap),w:bw,h:bh,hp,color:colors[(r+c+level-1)%colors.length],alive:true})}}
 function resetBall(){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;ball.vx=(Math.random()>.5?1:-1)*(3.5+level*.25);ball.vy=-(4.5+level*.35);launched=false}
-function start(){score=0;level=1;lives=3;paddle.w=120;paddle.x=(W-paddle.w)/2;drops=[];wideUntil=0;makeBricks();resetBall();running=true;paused=false;hud();overlay.hidden=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function start(){score=0;level=1;lives=3;paddle.w=120;paddle.x=(W-paddle.w)/2;drops=[];wideUntil=0;makeBricks();resetBall();running=true;paused=false;window.dispatchEvent(new Event('aqvero:game-start'));hud();overlay.hidden=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function nextLevel(){level++;makeBricks();drops=[];resetBall();hud()}
-function end(title,msg){running=false;paused=false;cancelAnimationFrame(raf);document.getElementById('pbOverlayTitle').textContent=title;document.getElementById('pbOverlayText').textContent=msg;document.getElementById('pbStart').textContent='Play again ↗';overlay.hidden=false}
+function end(title,msg){window.dispatchEvent(new Event('aqvero:game-ended'));running=false;paused=false;cancelAnimationFrame(raf);document.getElementById('pbOverlayTitle').textContent=title;document.getElementById('pbOverlayText').textContent=msg;document.getElementById('pbStart').textContent='Play again ↗';overlay.hidden=false}
 function save(){if(score>best){best=score;try{localStorage.setItem('aqvero_prism_break_best',String(best))}catch(e){}}hud()}
 function launch(){if(running&&!paused&&!launched){launched=true}}
 function moveTo(x){const rect=canvas.getBoundingClientRect(),scale=W/rect.width;paddle.x=Math.max(0,Math.min(W-paddle.w,(x-rect.left)*scale-paddle.w/2));if(!launched){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2}}
