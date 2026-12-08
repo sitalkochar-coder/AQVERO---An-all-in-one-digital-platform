@@ -44,6 +44,7 @@
   } catch (_) {}
 
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const cricketAuctionPage = /^\/games\/cricket-auction(?:\/|$)/.test(path);
   const postGamePage = /^\/games\/cricket-auction\/results(?:\.html)?$/.test(path);
   const gamePage = /^\/games\/(play|minesweeper)(?:\/|\.html|$)/.test(path);
   const auctionActivePage = /^\/games\/cricket-auction\/(auction|lobby|multiplayer)(?:\/|\.html|$)/.test(path);
@@ -98,7 +99,7 @@
     if (document.body) runAdBlockNotice();
     else document.addEventListener('DOMContentLoaded', runAdBlockNotice, { once: true });
   }
-  if (!gamePage && !auctionActivePage) startAdBlockNotice();
+  if (!gamePage && !cricketAuctionPage) startAdBlockNotice();
 
   let gameTabId = null;
   let gameHeartbeat = null;
@@ -134,7 +135,7 @@
     }
     if (gameHeartbeat) { clearInterval(gameHeartbeat); gameHeartbeat = null; }
     if (eligiblePage && !anyGameActive()) {
-      if (!gamePage && (!isGameScreen || postGamePage) && !auctionActivePage &&
+      if (!gamePage && (!isGameScreen || postGamePage) && !cricketAuctionPage &&
           !document.querySelector('.aqvero-ad-bottom')) {
         createAdsterraSlot('bottom', 0, { persistent: true });
       }
@@ -186,13 +187,17 @@
     document.querySelectorAll('.aqvero-native-ad').forEach(slot => slot.remove());
     if (smartlinkTimer) { clearTimeout(smartlinkTimer); smartlinkTimer = null; }
     removeSmartlinkPrompt();
-    // Remove every persistent placement while gameplay is active.
+    // Keep the Cricket Auction fixed banner even when its own gameplay lifecycle fires.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
-      persistentAdSlots[i].remove();
+      const slot = persistentAdSlots[i];
+      if (cricketAuctionPage && slot.classList.contains('aqvero-ad-bottom')) continue;
+      slot.remove();
       persistentAdSlots.splice(i, 1);
     }
-    document.body.classList.remove('aqvero-has-bottom-ad');
-    document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
+    if (!cricketAuctionPage || !document.querySelector('.aqvero-ad-bottom')) {
+      document.body.classList.remove('aqvero-has-bottom-ad');
+      document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
+    }
     adsterraLoaded = false;
     if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
   });
@@ -378,7 +383,7 @@
     smartlinkPrompt = null;
   }
   function showSmartlinkPrompt() {
-    if (smartlinkPrompt || document.visibilityState !== 'visible' || anyGameActive() || auctionActivePage || isUserBusy()) return;
+    if (smartlinkPrompt || document.visibilityState !== 'visible' || anyGameActive() || cricketAuctionPage || isUserBusy()) return;
     const history = readSmartlinkHistory();
     if (history.length >= SMARTLINK_MAX_PER_WINDOW) return;
     let pageviews = 0;
@@ -427,12 +432,12 @@
   }
   function scheduleSmartlinkPrompt(delay) {
     if (smartlinkTimer) clearTimeout(smartlinkTimer);
-    if (!eligiblePage || auctionActivePage || gamePage) return;
+    if (!eligiblePage || cricketAuctionPage || gamePage) return;
     const elapsed = Date.now() - sessionStartedAt;
     const wait = Math.max(delay || 0, SMARTLINK_FIRST_DELAY - elapsed, 0);
     smartlinkTimer = window.setTimeout(() => {
       smartlinkTimer = null;
-      if (document.visibilityState !== 'visible' || anyGameActive() || isUserBusy()) {
+      if (document.visibilityState !== 'visible' || anyGameActive() || cricketAuctionPage || isUserBusy()) {
         scheduleSmartlinkPrompt(15000);
         return;
       }
@@ -474,7 +479,7 @@
     } catch (_) { return []; }
   }
   function armNextNetworkTag() {
-    if (!eligiblePage || auctionActivePage || gamePage || anyGameActive() ||
+    if (!eligiblePage || cricketAuctionPage || gamePage || anyGameActive() ||
         Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
     const history = readNetworkTagHistory();
     if (history.length >= 2) return;
@@ -511,7 +516,7 @@
   // We only arm at most two distinct tags in a rolling five-minute session window.
   document.addEventListener('click', () => {
     if (Date.now() - sessionStartedAt < FIRST_AD_DELAY) return;
-    if (isUserBusy() || anyGameActive() || auctionActivePage || gamePage) return;
+    if (isUserBusy() || anyGameActive() || cricketAuctionPage || gamePage) return;
     armNextNetworkTag();
   }, true);
 
@@ -600,7 +605,7 @@
   // Keep it out of active games, Cricket Auction sessions and post-game screens.
   function loadNativeBannerPlacement() {
     if (document.visibilityState !== 'visible' || anyGameActive() ||
-        gamePage || isGameScreen || auctionActivePage || postGamePage) return;
+        gamePage || isGameScreen || cricketAuctionPage || postGamePage) return;
     const containerId = 'container-1dbaafffb79577a38949505186ee75e2';
     if (document.getElementById(containerId)) return;
     const main = document.querySelector('main');
@@ -635,10 +640,11 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Every Cricket Auction participant gets the persistent bottom banner during bidding.
-    // Other active games remain ad-free; auction timed overlays/popunders stay blocked.
+    // Every Cricket Auction page gets the fixed banner; timed overlays/popunders remain blocked.
     const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
-    if (auctionActivePage || !gameplayActive) createAdsterraSlot('bottom', 0, { persistent: true });
+    if (cricketAuctionPage || !gameplayActive) {
+      if (!document.querySelector('.aqvero-ad-bottom')) createAdsterraSlot('bottom', 0, { persistent: true });
+    }
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
     loadNativeBannerPlacement();
   }
@@ -659,7 +665,7 @@
   }
   function handleGenerateDownloadAction(event) {
     if (!isGenerateOrDownloadAction(event.target)) return;
-    if (protectedToolPage || auctionActivePage || gamePage || anyGameActive()) return;
+    if (protectedToolPage || cricketAuctionPage || gamePage || anyGameActive()) return;
     let count = 0;
     try {
       count = Number(sessionStorage.getItem(ACTION_COUNT_KEY) || 0) + 1;
