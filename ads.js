@@ -342,11 +342,22 @@
   // Optional Smartlink prompt: never redirects automatically. A real user click opens the sponsor link.
   const SMARTLINK_URL = 'https://araplhn.org/4/aa8a1db184a548447ba65ac4c75a02c7';
   const SMARTLINK_HISTORY_KEY = 'aqveroSmartlinkOpportunityHistory';
+  const SMARTLINK_PAGEVIEW_COUNT_KEY = 'aqveroSmartlinkEligiblePageviews';
+  const SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY = 20;
   const SMARTLINK_FIRST_DELAY = 60000;
-  const SMARTLINK_MIN_INTERVAL = 150000;
+  const SMARTLINK_MIN_INTERVAL = 120000;
   const SMARTLINK_MAX_PER_WINDOW = 2;
   let smartlinkTimer = null;
   let smartlinkPrompt = null;
+
+  // Count eligible browser page views, not raw HTTP requests or bot traffic.
+  // The sponsor link is only opened after the visitor deliberately clicks its prompt.
+  if (eligiblePage) {
+    try {
+      const count = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0);
+      sessionStorage.setItem(SMARTLINK_PAGEVIEW_COUNT_KEY, String(count + 1));
+    } catch (_) {}
+  }
 
   function readSmartlinkHistory() {
     try {
@@ -363,6 +374,10 @@
     if (smartlinkPrompt || document.visibilityState !== 'visible' || anyGameActive() || auctionActivePage || isUserBusy()) return;
     const history = readSmartlinkHistory();
     if (history.length >= SMARTLINK_MAX_PER_WINDOW) return;
+    let pageviews = 0;
+    try { pageviews = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0); } catch (_) {}
+    if (pageviews < SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY) return;
+    try { sessionStorage.setItem(SMARTLINK_PAGEVIEW_COUNT_KEY, '0'); } catch (_) {}
     const prompt = document.createElement('aside');
     prompt.className = 'aqvero-smartlink-prompt';
     prompt.setAttribute('role', 'region');
@@ -414,6 +429,9 @@
         scheduleSmartlinkPrompt(15000);
         return;
       }
+      let pageviews = 0;
+      try { pageviews = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0); } catch (_) {}
+      if (pageviews < SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY) return;
       const history = readSmartlinkHistory();
       if (history.length >= SMARTLINK_MAX_PER_WINDOW) {
         scheduleSmartlinkPrompt(Math.max(1000, history[0] + AD_WINDOW - Date.now()));
