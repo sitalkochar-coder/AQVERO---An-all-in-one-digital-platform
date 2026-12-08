@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prism Break — Free Arcade Game | AQVERO</title>
+<meta name="description" content="Play Prism Break, an original AQVERO brick-breaker arcade game. Smash neon blocks, collect power-ups and clear each level.">
+<link rel="canonical" href="https://aqvero.in/games/prism-break/"><meta name="theme-color" content="#090d1b">
+<link rel="stylesheet" href="/styles.css"><script src="/analytics.js" defer></script>
+<style>
+:root{--pb-bg:#090d1b;--pb-panel:#111a2d;--pb-cyan:#72f5e5;--pb-violet:#b89aff;--pb-orange:#ffb66d}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% -15%,#29204d 0,transparent 54%),var(--pb-bg);color:#f4f7ff}
+.pb-wrap{width:min(100% - 28px,980px);margin:24px auto 100px}.pb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.pb-back{color:var(--pb-cyan);text-decoration:none;font-weight:700}.pb-kicker{color:var(--pb-violet);font-size:11px;font-weight:800;letter-spacing:2px}.pb-hero{margin-bottom:18px}.pb-hero h1{font-size:clamp(38px,8vw,70px);line-height:.96;letter-spacing:-3px;margin:8px 0}.pb-hero h1 span{color:var(--pb-cyan)}.pb-copy{color:#aab8d0;line-height:1.6;max-width:620px;margin:0}
+.pb-shell{border:1px solid #39345e;border-radius:22px;background:linear-gradient(150deg,#151d34,#0b1120);padding:clamp(12px,3vw,22px);box-shadow:0 25px 80px #0008}.pb-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.pb-stat{background:#0a1222;border:1px solid #2a3652;border-radius:12px;padding:10px 12px}.pb-stat small{display:block;color:#8799b8;font-size:10px;letter-spacing:1px;text-transform:uppercase}.pb-stat strong{font-size:clamp(18px,4vw,25px);font-variant-numeric:tabular-nums}.pb-stage{position:relative;overflow:hidden;border-radius:16px;border:1px solid #47406f;background:#080d1a}.pb-stage canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none}.pb-overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;background:#070b17d9;backdrop-filter:blur(6px)}.pb-overlay[hidden]{display:none}.pb-overlay-card{max-width:390px}.pb-overlay h2{font-size:clamp(26px,5vw,40px);margin:0 0 8px}.pb-overlay p{color:#b4c0d5;line-height:1.55}.pb-btn{border:1px solid #514d79;border-radius:11px;background:#1b2943;color:#f4fbff;padding:12px 17px;font:700 14px inherit;cursor:pointer;touch-action:manipulation}.pb-btn.primary{background:var(--pb-cyan);border-color:var(--pb-cyan);color:#07151b}.pb-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.pb-arrows{display:flex;gap:8px}.pb-arrows button{width:62px;height:48px;font-size:21px}.pb-help{color:#8fa2bc;font-size:12px;line-height:1.5;margin:12px 2px 0}.pb-below{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.pb-info{border:1px solid #2d3653;border-radius:14px;padding:15px;background:#0d1728}.pb-info h3{margin:0 0 6px;font-size:15px}.pb-info p{margin:0;color:#a6b5ca;font-size:13px;line-height:1.6}.pb-note{color:#8fa2bc;font-size:11px;text-align:center;margin:12px 0 0}
+@media(max-width:560px){.pb-wrap{width:min(100% - 20px,980px);margin-top:15px}.pb-below{grid-template-columns:1fr}.pb-stat{padding:8px 9px}.pb-stage canvas{aspect-ratio:3/4}.pb-arrows button{width:58px;height:48px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/games/">All Games</a><a href="/deals/">Shopping</a><a href="/">Home</a></nav></header>
+<main class="pb-wrap">
+<div class="pb-top"><a class="pb-back" href="/games/">← Game library</a><span class="pb-kicker">AQVERO ORIGINALS · ARCADE</span></div>
+<section class="pb-hero"><div class="pb-kicker">AIM · BOUNCE · BREAK</div><h1>PRISM <span>BREAK</span></h1><p class="pb-copy">A neon brick-breaker with shifting colour waves. Keep the orb alive, crack every prism and chase a new high score. Built for touch and keyboard.</p></section>
+<section class="pb-shell" aria-label="Prism Break game">
+<div class="pb-hud"><div class="pb-stat"><small>Score</small><strong id="pbScore">0</strong></div><div class="pb-stat"><small>Best</small><strong id="pbBest">0</strong></div><div class="pb-stat"><small>Level</small><strong id="pbLevel">1</strong></div><div class="pb-stat"><small>Lives</small><strong id="pbLives">3</strong></div></div>
+<div class="pb-stage"><canvas id="pbCanvas" width="800" height="600" aria-label="Prism Break brick breaker playfield"></canvas><div class="pb-overlay" id="pbOverlay"><div class="pb-overlay-card"><div class="pb-kicker">READY TO REFRACT?</div><h2 id="pbOverlayTitle">Break the spectrum.</h2><p id="pbOverlayText">Move the paddle to bounce the orb into the prisms. Clear the board to unlock the next wave. Catch falling cyan cores for a wider paddle.</p><button class="pb-btn primary" id="pbStart">Start game ↗</button></div></div></div>
+<div class="pb-controls"><div class="pb-arrows"><button class="pb-btn" id="pbLeft" aria-label="Move paddle left">←</button><button class="pb-btn" id="pbRight" aria-label="Move paddle right">→</button></div><div class="pb-arrows"><button class="pb-btn" id="pbPause">Pause</button><button class="pb-btn" id="pbRestart">Restart</button></div></div>
+<p class="pb-help">Desktop: move with ← → or A / D. Mobile: drag on the playfield or use the arrow buttons. The paddle follows your finger. Press Space to launch or pause.</p>
+</section>
+<div class="pb-below"><article class="pb-info"><h3>How to play</h3><p>Keep the orb above the bottom edge and smash every prism. Each cleared wave gets faster. Cyan cores widen your paddle for a short time.</p></article><article class="pb-info"><h3>AQVERO original</h3><p>Prism Break is built for AQVERO with no third-party game embed. Your best score is saved locally in this browser. No account is required.</p></article></div>
+<p class="pb-note">Tip: Aim with the paddle edges to change the orb's angle.</p>
+</main>
+<footer><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><span>© <span id="year"></span> AQVERO</span></footer>
+<script src="/script.js"></script><script src="/ads.js" defer></script>
+<script>
+(()=> {
+const canvas=document.getElementById('pbCanvas'),ctx=canvas.getContext('2d'),overlay=document.getElementById('pbOverlay');
+const scoreEl=document.getElementById('pbScore'),bestEl=document.getElementById('pbBest'),levelEl=document.getElementById('pbLevel'),livesEl=document.getElementById('pbLives');
+const W=800,H=600, paddle={x:340,y:550,w:120,h:14,speed:8},ball={x:400,y:520,r:9,vx:4,vy:-5};
+let bricks=[],drops=[],score=0,best=0,level=1,lives=3,running=false,paused=false,launched=false,wideUntil=0,raf=0,last=0,keys={left:false,right:false},pointerDown=false;
+try{best=Number(localStorage.getItem('aqvero_prism_break_best')||0)}catch(e){}bestEl.textContent=best;
+const colors=['#ff6fae','#ffb86b','#ffe27a','#77ead8','#83a7ff','#bd91ff'];
+function hud(){scoreEl.textContent=score;bestEl.textContent=best;levelEl.textContent=level;livesEl.textContent=lives}
+function makeBricks(){bricks=[];const rows=Math.min(4+level,7),cols=10,bw=66,bh=22,gap=10,left=(W-(cols*bw+(cols-1)*gap))/2,top=75;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const hp=1+(level>2&&r<2?1:0);bricks.push({x:left+c*(bw+gap),y:top+r*(bh+gap),w:bw,h:bh,hp,color:colors[(r+c+level-1)%colors.length],alive:true})}}
+function resetBall(){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;ball.vx=(Math.random()>.5?1:-1)*(3.5+level*.25);ball.vy=-(4.5+level*.35);launched=false}
+function start(){score=0;level=1;lives=3;paddle.w=120;paddle.x=(W-paddle.w)/2;drops=[];wideUntil=0;makeBricks();resetBall();running=true;paused=false;hud();overlay.hidden=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function nextLevel(){level++;makeBricks();drops=[];resetBall();hud()}
+function end(title,msg){running=false;paused=false;cancelAnimationFrame(raf);document.getElementById('pbOverlayTitle').textContent=title;document.getElementById('pbOverlayText').textContent=msg;document.getElementById('pbStart').textContent='Play again ↗';overlay.hidden=false}
+function save(){if(score>best){best=score;try{localStorage.setItem('aqvero_prism_break_best',String(best))}catch(e){}}hud()}
+function launch(){if(running&&!paused&&!launched){launched=true}}
+function moveTo(x){const rect=canvas.getBoundingClientRect(),scale=W/rect.width;paddle.x=Math.max(0,Math.min(W-paddle.w,(x-rect.left)*scale-paddle.w/2));if(!launched){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2}}
+function hitBrick(b){const nearestX=Math.max(b.x,Math.min(ball.x,b.x+b.w)),nearestY=Math.max(b.y,Math.min(ball.y,b.y+b.h)),dx=ball.x-nearestX,dy=ball.y-nearestY;if(dx*dx+dy*dy>ball.r*ball.r)return false;if(Math.abs(dx)>Math.abs(dy))ball.vx*=-1;else ball.vy*=-1;b.hp--;if(b.hp<=0){b.alive=false;score+=10*level;if(Math.random()<.12)drops.push({x:b.x+b.w/2,y:b.y+b.h/2,vy:2.4,r:9})}else{score+=4}save();return true}
+function update(dt){const step=Math.min(2,dt/16.67);if(keys.left)paddle.x-=paddle.speed*step;if(keys.right)paddle.x+=paddle.speed*step;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));if(!launched){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;return}
+ball.x+=ball.vx*step;ball.y+=ball.vy*step;if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)}if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)}
+if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){const offset=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=offset*6;ball.vy=-Math.max(4,Math.sqrt(Math.max(20,(5.4+level*.35)**2-ball.vx**2)));ball.y=paddle.y-ball.r-1}
+for(const b of bricks)if(b.alive&&hitBrick(b))break;
+for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.y+=d.vy*step;if(d.y+d.r>=paddle.y&&d.y-d.r<=paddle.y+paddle.h&&d.x>=paddle.x&&d.x<=paddle.x+paddle.w){paddle.w=170;paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x-25));wideUntil=performance.now()+8000;drops.splice(i,1)}else if(d.y>H+20)drops.splice(i,1)}
+if(paddle.w>120&&performance.now()>wideUntil){paddle.x+= (paddle.w-120)/2;paddle.w=120;paddle.x=Math.min(paddle.x,W-paddle.w)}
+if(ball.y>H+ball.r){lives--;hud();if(lives<=0){save();end('Orb lost. Try again.','Final score: '+score+'. Best score: '+best+'.');return}resetBall()}
+if(bricks.every(b=>!b.alive)){score+=100*level;save();nextLevel()}
+}
+function draw(){ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0e1530');bg.addColorStop(1,'#090d1b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(151,162,255,.08)';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(const b of bricks)if(b.alive){ctx.save();ctx.shadowBlur=13;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.fill();ctx.fillStyle='rgba(8,13,28,.25)';ctx.fillRect(b.x+5,b.y+5,b.w-10,3);if(b.hp>1){ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.fillText('◆',b.x+b.w/2-4,b.y+16)}ctx.restore()}
+for(const d of drops){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#72f5e5';ctx.fillStyle='#72f5e5';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#09202a';ctx.font='bold 11px sans-serif';ctx.fillText('+',d.x-3.5,d.y+4);ctx.restore()}
+ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#72f5e5';const pg=ctx.createLinearGradient(paddle.x,0,paddle.x+paddle.w,0);pg.addColorStop(0,'#8e8aff');pg.addColorStop(.5,'#72f5e5');pg.addColorStop(1,'#8e8aff');ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,8);ctx.fill();ctx.restore();
+ctx.save();ctx.shadowBlur=24;ctx.shadowColor='#fff';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
+if(!launched&&running){ctx.fillStyle='#aab8d0';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('TAP OR PRESS SPACE TO LAUNCH',W/2,510)}}
+function loop(now){if(!running||paused)return;const dt=now-last;last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function togglePause(){if(!running)return;paused=!paused;document.getElementById('pbPause').textContent=paused?'Resume':'Pause';if(paused){cancelAnimationFrame(raf);document.getElementById('pbOverlayTitle').textContent='Paused';document.getElementById('pbOverlayText').textContent='Take a breath. Your run is waiting.';document.getElementById('pbStart').textContent='Resume';overlay.hidden=false}else{overlay.hidden=true;last=performance.now();raf=requestAnimationFrame(loop)}}
+document.getElementById('pbStart').addEventListener('click',()=>{if(running&&paused){togglePause();return}if(!running)start();else launch()});
+document.getElementById('pbPause').addEventListener('click',togglePause);document.getElementById('pbRestart').addEventListener('click',start);
+document.getElementById('pbLeft').addEventListener('pointerdown',e=>{e.preventDefault();keys.left=true});document.getElementById('pbRight').addEventListener('pointerdown',e=>{e.preventDefault();keys.right=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>{document.getElementById('pbLeft').addEventListener(ev,()=>keys.left=false);document.getElementById('pbRight').addEventListener(ev,()=>keys.right=false)});
+canvas.addEventListener('pointerdown',e=>{pointerDown=true;canvas.setPointerCapture(e.pointerId);moveTo(e.clientX);if(running&&!paused)launch()});canvas.addEventListener('pointermove',e=>{if(pointerDown)moveTo(e.clientX)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>pointerDown=false));
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key===' '){if(!running)start();else if(paused)togglePause();else launch()}if(e.key.toLowerCase()==='p')togglePause()});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false});
+document.getElementById('year').textContent=new Date().getFullYear();makeBricks();draw();hud();
+})();
+</script>
+</body></html>
