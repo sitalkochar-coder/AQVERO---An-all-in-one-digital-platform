@@ -743,7 +743,7 @@
     "tax-calculator":[["Finance Master","/tools/finance-master/","Explore GST, EMI and other finance calculations."],["Global Money Toolkit","/tools/global-money-toolkit/","Work with international money estimates."],["Business Suite","/tools/business-suite/","Explore practical business workflows."]],
     "finance-master":[["Income Tax Calculator","/tools/tax-calculator/","Estimate personal income tax separately."],["Global Money Toolkit","/tools/global-money-toolkit/","Explore currency and international money tools."],["Scientific Calculator","/tools/scientific-calculator/","Use a general scientific calculator."]]
   };
-  const slug = location.pathname.replace(/\\/+$/, "").split("/").pop();
+  const slug = location.pathname.replace(/\/+$/, "").split("/").pop();
   const picks = tools[slug];
   if (!picks || document.querySelector("[data-aqvero-related-tools]")) return;
   const section = document.createElement("section");
