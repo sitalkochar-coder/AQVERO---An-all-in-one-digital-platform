@@ -654,6 +654,71 @@
     container.insertAdjacentElement('afterend', script);
   }
 
+  // AdSense inventory: rotate the four publisher-created units across eligible pages.
+  // One AdSense unit per page view avoids stacking multiple AdSense creatives together.
+  // Game screens, Cricket Auction pages and active gameplay are deliberately excluded.
+  function loadAdSensePlacement() {
+    if (document.visibilityState !== 'visible' || gamePage || isGameScreen ||
+        cricketAuctionPage || postGamePage || anyGameActive()) return;
+    if (document.querySelector('ins.adsbygoogle[data-aqvero-adsense-unit]')) return;
+    const main = document.querySelector('main');
+    if (!main) return;
+
+    const units = [
+      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' },
+      { slot: '9333114746', format: 'auto', responsive: true, placement: 'end' },
+      { slot: '6812048134', format: 'autorelaxed', placement: 'end' },
+      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' }
+    ];
+    let index = 0;
+    try {
+      index = Number(localStorage.getItem('aqveroAdSenseUnitIndex') || 0) % units.length;
+      localStorage.setItem('aqveroAdSenseUnitIndex', String((index + 1) % units.length));
+    } catch (_) {
+      // Stable fallback when browser storage is unavailable.
+      index = Math.abs(Array.from(path).reduce((sum, char) => sum + char.charCodeAt(0), 0)) % units.length;
+    }
+    const unit = units[index];
+    const section = document.createElement('section');
+    section.className = 'aqvero-ad-slot aqvero-ad-inline aqvero-adsense-slot';
+    section.setAttribute('aria-label', 'Advertisement');
+    section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
+
+    const ad = document.createElement('ins');
+    ad.className = 'adsbygoogle';
+    ad.dataset.aqveroAdsenseUnit = unit.slot;
+    ad.style.cssText = 'display:block;width:100%;min-width:0;text-align:center';
+    ad.setAttribute('data-ad-client', ADSENSE_CLIENT);
+    ad.setAttribute('data-ad-slot', unit.slot);
+    ad.setAttribute('data-ad-format', unit.format);
+    if (unit.layout) ad.setAttribute('data-ad-layout', unit.layout);
+    if (unit.layoutKey) ad.setAttribute('data-ad-layout-key', unit.layoutKey);
+    if (unit.responsive) ad.setAttribute('data-full-width-responsive', 'true');
+    section.appendChild(ad);
+
+    if (unit.placement === 'content') {
+      const anchor = findInContentAnchor();
+      if (anchor && anchor.parentNode) anchor.insertAdjacentElement('afterend', section);
+      else {
+        const footer = document.querySelector('footer');
+        if (footer) footer.insertAdjacentElement('beforebegin', section);
+        else main.insertAdjacentElement('afterend', section);
+      }
+    } else {
+      const footer = document.querySelector('footer');
+      if (footer) footer.insertAdjacentElement('beforebegin', section);
+      else main.insertAdjacentElement('afterend', section);
+    }
+
+    // The shared AdSense library is loaded once near the top of ads.js.
+    // AdSense's queue supports push() while the async library is still loading.
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (_) {
+      // A blocked provider script should not break AQVERO tools or navigation.
+    }
+  }
+
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
     // Every Cricket Auction page gets the fixed banner; timed overlays/popunders remain blocked.
@@ -663,6 +728,7 @@
     }
     if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
     loadNativeBannerPlacement();
+    loadAdSensePlacement();
   }
 
   // Generation/download opportunities are counted per browser tab session.
