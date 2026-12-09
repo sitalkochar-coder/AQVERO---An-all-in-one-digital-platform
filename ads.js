@@ -36,8 +36,7 @@
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
-  // Use the largest available in-content-end format on every device.
-  // The 300x250 unit has the largest display area among the configured formats.
+  // Use the largest configured Adsterra end-of-content format on every eligible page.
   const ADSTERRA_HOME_END_ZONES = [
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: Infinity }
   ];
@@ -233,7 +232,11 @@
     if (!zone) return;
     if (options.scheduled) adsterraLoaded = true;
     const section = document.createElement('section');
-    section.className = finalPlacement === 'bottom' ? 'aqvero-ad-slot aqvero-ad-bottom' : 'aqvero-ad-slot aqvero-ad-inline';
+    section.className = finalPlacement === 'bottom'
+      ? 'aqvero-ad-slot aqvero-ad-bottom'
+      : finalPlacement === 'home-end'
+        ? 'aqvero-ad-slot aqvero-ad-inline aqvero-ad-home-end'
+        : 'aqvero-ad-slot aqvero-ad-inline';
     section.setAttribute('aria-label', 'Advertisement');
     section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
     const frame = document.createElement('div');
@@ -517,7 +520,12 @@
     if (cricketAuctionPage || !gameplayActive) {
       if (!document.querySelector('.aqvero-ad-bottom')) createAdsterraSlot('bottom', 0, { persistent: true });
     }
-    if (path === '/') createAdsterraSlot('home-end', 0, { persistent: true });
+    // Add a 300x250 end-of-content unit on every eligible non-game page.
+    // Active gameplay and Cricket Auction retain their existing ad exclusions.
+    if (!gameplayActive && !cricketAuctionPage &&
+        !document.querySelector('.aqvero-ad-home-end')) {
+      createAdsterraSlot('home-end', 0, { persistent: true });
+    }
     loadNativeBannerPlacement();
   }
 
