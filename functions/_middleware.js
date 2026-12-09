@@ -73,8 +73,11 @@ export async function onRequest(context) {
 </section>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/5a796ba671a925b5a2aa15208222c562"></script>
 <script data-cfasync="false" src="https://abscloud.org/1/df16610e63ffd9986413869da7af98ee"></script>
+<script>atOptions = {'key':'4d0f2169cf741c3c19587ece259443ab','format':'iframe','height':250,'width':300,'params':{}};</script>
 <script data-cfasync="false" src="https://bauval.org/22/4d0f2169cf741c3c19587ece259443ab"></script>
+<script>atOptions = {'key':'83cf751156556629ac045e92270cc2bd','format':'iframe','height':300,'width':160,'params':{}};</script>
 <script data-cfasync="false" src="https://bauval.org/22/83cf751156556629ac045e92270cc2bd"></script>
+<script>atOptions = {'key':'5a1e77df2137e5df0192cb07c5660af5','format':'iframe','height':600,'width':160,'params':{}};</script>
 <script data-cfasync="false" src="https://bauval.org/22/5a1e77df2137e5df0192cb07c5660af5"></script>
 <script>atOptions = {'key':'20d18bb750b788f28e22c1ca33100714','format':'iframe','height':90,'width':728,'params':{}};</script>
 <script data-cfasync="false" src="https://bauval.org/22/20d18bb750b788f28e22c1ca33100714"></script>
@@ -84,8 +87,8 @@ export async function onRequest(context) {
 <script>atOptions = {'key':'f90b970c6ddc84c82ee423ff920bd5a7','format':'iframe','height':60,'width':468,'params':{}};</script>
 <script data-cfasync="false" src="https://bauval.org/22/f90b970c6ddc84c82ee423ff920bd5a7"></script>`;
     if (!html.includes('aqx-ad-f90b970c6ddc84c82ee423ff920bd5a7')) {
-      html = /<\\/body\\s*>/i.test(html)
-        ? html.replace(/<\\/body\\s*>/i, xSponsoredBlock + "</body>")
+      html = /<\/body\s*>/i.test(html)
+        ? html.replace(/<\/body\s*>/i, xSponsoredBlock + "</body>")
         : html + xSponsoredBlock;
     }
     const additions = [];
