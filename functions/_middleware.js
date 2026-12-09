@@ -2,8 +2,7 @@
  * AQVERO / AQVERO X host-aware edge middleware.
  * The legacy Pages hostname is the isolated AQVERO X experience.
  */
-const X_HOST = "aqvero---an-all-in-one-digital-platform.pages.dev";
-const LEGACY_HOST = X_HOST;
+const X_HOST = "aqvero-x.pages.dev";
 const CANONICAL_ORIGIN = "https://aqvero.in";
 const X_ORIGIN = "https://" + X_HOST;
 const DISALLOWED_METHODS = new Set(["TRACE", "TRACK", "CONNECT"]);
@@ -36,11 +35,6 @@ export async function onRequest(context) {
 
   if (isX && ["/sw.js", "/manifest.webmanifest", "/pwa.js", "/ads.js", "/analytics.js", "/ads.txt"].includes(requestUrl.pathname)) {
     return withSecurityHeaders(new Response("Not found", { status: 404 }));
-  }
-
-  if (!isX && requestUrl.hostname === LEGACY_HOST && (method === "GET" || method === "HEAD")) {
-    const destination = new URL(requestUrl.pathname + requestUrl.search, CANONICAL_ORIGIN);
-    return withSecurityHeaders(Response.redirect(destination.toString(), 301));
   }
 
   const response = await context.next();
