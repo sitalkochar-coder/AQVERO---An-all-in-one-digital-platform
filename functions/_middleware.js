@@ -34,9 +34,7 @@ export async function onRequest(context) {
     }));
   }
 
-  if (isX && (requestUrl.pathname === "/sw.js" ||
-              requestUrl.pathname === "/manifest.webmanifest" ||
-              requestUrl.pathname === "/pwa.js")) {
+  if (isX && ["/sw.js", "/manifest.webmanifest", "/pwa.js", "/ads.js", "/analytics.js", "/ads.txt"].includes(requestUrl.pathname)) {
     return withSecurityHeaders(new Response("Not found", { status: 404 }));
   }
 
@@ -51,11 +49,14 @@ export async function onRequest(context) {
   if (isX && method === "GET" && contentType.toLowerCase().includes("text/html") && response.status === 200) {
     let html = await response.text();
     html = html.replace(/https:\/\/aqvero\.in/gi, X_ORIGIN);
-    html = html.replace(/AQVERO/g, "AQVERO X");
-    html = html.replace(/<link\b[^>]*rel=["']manifest["'][^>]*>/gi, "");
+    html = html.replace(/\bAQVERO\b(?!\s+X)/g, "AQVERO X");
+    html = html.replace(/<link\b[^>]*rel=["'][^"']*manifest[^"']*["'][^>]*>/gi, "");
     html = html.replace(/<link\b[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, "");
-    html = html.replace(/<script\b[^>]*src=["'][^"']*(?:\/ads\.js|\/analytics\.js|\/pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com)[^"']*["'][^>]*>\s*<\/script>/gi, "");
-    html = html.replace(/<script\b[^>]*src=["'][^"']*(?:\/ads\.js|\/analytics\.js|\/pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com)[^"']*["'][^>]*\s*\/?>/gi, "");
+    // Strip inherited advertising and analytics tags from every X page.
+    html = html.replace(/<script\b(?=[^>]*\bsrc=["'][^"']*(?:ads\.js|analytics\.js|pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com|google-analytics\.com|doubleclick\.net|adsterra\.com|monetag\.com|nap5k\.com)[^"']*["'])[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+    html = html.replace(/<script\b[^>]*>[\s\S]*?(?:adsbygoogle|googletagmanager|google-analytics|ca-pub-3689176550968742|adsterra|monetag|nap5k\.com)[\s\S]*?<\/script\s*>/gi, "");
+    html = html.replace(/<iframe\b(?=[^>]*\bsrc=["'][^"']*(?:doubleclick\.net|googletagmanager\.com|googlesyndication\.com|adsterra|monetag)[^"']*["'])[^>]*>[\s\S]*?<\/iframe\s*>/gi, "");
+    html = html.replace(/<ins\b[^>]*class=["'][^"']*adsbygoogle[^"']*["'][^>]*>[\s\S]*?<\/ins\s*>/gi, "");
     html = html.replace(/<\/head\s*>/i, xCleanupScript() + "</head>");
     const additions = [];
     if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/script.js?v=search-html-2" defer></script>');
