@@ -53,8 +53,9 @@ export async function onRequest(context) {
     html = html.replace(/<link\b[^>]*rel=["'][^"']*manifest[^"']*["'][^>]*>/gi, "");
     html = html.replace(/<link\b[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, "");
     // Strip inherited advertising and analytics tags from every X page.
-    html = html.replace(/<script\b(?=[^>]*\bsrc=["'][^"']*(?:ads\.js|analytics\.js|pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com|google-analytics\.com|doubleclick\.net|adsterra\.com|monetag\.com|nap5k\.com)[^"']*["'])[^>]*>[\s\S]*?<\/script\s*>/gi, "");
-    html = html.replace(/<script\b[^>]*>[\s\S]*?(?:adsbygoogle|googletagmanager|google-analytics|ca-pub-3689176550968742|adsterra|monetag|nap5k\.com)[\s\S]*?<\/script\s*>/gi, "");
+    html = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, function (tag) {
+      return /(?:ads\\.js|analytics\\.js|pwa\\.js|pagead2\\.googlesyndication\\.com|googletagmanager\\.com|google-analytics\\.com|doubleclick\\.net|adsterra\\.com|monetag\\.com|nap5k\\.com|adsbygoogle|ca-pub-3689176550968742)/i.test(tag) ? "" : tag;
+    });
     html = html.replace(/<iframe\b(?=[^>]*\bsrc=["'][^"']*(?:doubleclick\.net|googletagmanager\.com|googlesyndication\.com|adsterra|monetag)[^"']*["'])[^>]*>[\s\S]*?<\/iframe\s*>/gi, "");
     html = html.replace(/<ins\b[^>]*class=["'][^"']*adsbygoogle[^"']*["'][^>]*>[\s\S]*?<\/ins\s*>/gi, "");
     html = html.replace(/<\/head\s*>/i, xCleanupScript() + "</head>");
