@@ -57,8 +57,8 @@ export async function onRequest(context) {
     // the two third-party scripts are isolated to this X hostname and placed after page content.
     const xSponsoredBlock = '<section aria-label="Sponsored" style="max-width:100%;margin:28px auto 16px;padding:12px 14px;text-align:center;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:rgba(15,23,42,.55)"><div style="font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">Sponsored</div><a href="https://araplhn.org/4/bd2335b72fc0281fea087c25a950900e" target="_blank" rel="nofollow sponsored noopener noreferrer" style="font:600 13px/1.5 system-ui,sans-serif;color:#9bded7;text-decoration:underline">Visit sponsor</a><div id="container-5a796ba671a925b5a2aa15208222c562" style="margin:12px auto 0;max-width:100%"></div></section><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/5a796ba671a925b5a2aa15208222c562"></script><script data-cfasync="false" src="https://abscloud.org/1/df16610e63ffd9986413869da7af98ee"></script>';
     if (!html.includes('container-5a796ba671a925b5a2aa15208222c562')) {
-      html = /<\\/body\\s*>/i.test(html)
-        ? html.replace(/<\\/body\\s*>/i, xSponsoredBlock + "</body>")
+      html = /<\/body\s*>/i.test(html)
+        ? html.replace(/<\/body\s*>/i, xSponsoredBlock + "</body>")
         : html + xSponsoredBlock;
     }
     const additions = [];
