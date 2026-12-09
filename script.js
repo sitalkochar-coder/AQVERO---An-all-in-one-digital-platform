@@ -18,6 +18,8 @@ if (year) year.textContent = new Date().getFullYear();
 // installed PWA from that identity; the website must not offer a second install
 // when the browser already considers it installed.
 (() => {
+  // AQVERO X is a browser website only; never offer PWA installation there.
+  if (location.hostname === 'aqvero---an-all-in-one-digital-platform.pages.dev') return;
   const nav = document.querySelector('.nav');
   if (!nav || nav.querySelector('[data-aqvero-install]')) return;
 
