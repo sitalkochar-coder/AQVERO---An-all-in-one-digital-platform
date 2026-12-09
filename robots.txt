@@ -1,43 +1,29 @@
-# Public search and AI discovery are allowed.
-# Known AI model-training crawlers are disallowed below.
-# Robots.txt is a crawler request, not an access-control mechanism.
+# AQVERO crawler and content-use policy
+# Search indexing and AI-generated search answers are permitted.
+# Model training is not permitted via these content signals and crawler rules.
+# These are crawler instructions, not technical access controls.
 
+# Search and user-requested page fetching
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: Googlebot
-Allow: /
-
 User-agent: Bingbot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: Claude-User
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Perplexity-User
+Content-Signal: search=yes,ai-input=yes,ai-train=no,use=reference
 Allow: /
 
-# Known AI training crawlers
+# Known model-training crawlers
 User-agent: GPTBot
-Disallow: /
-
 User-agent: Google-Extended
-Disallow: /
-
 User-agent: ClaudeBot
 Disallow: /
 
-# Other crawlers
+# General crawlers and other search engines
 User-agent: *
+Content-Signal: search=yes,ai-input=yes,ai-train=no,use=reference
 Allow: /
 
 Sitemap: https://aqvero.in/sitemap.xml
