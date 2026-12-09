@@ -577,8 +577,8 @@
 (() => {
   'use strict';
   const client = 'ca-pub-3689176550968742';
-  const path = (window.location.pathname.replace(/\\/+$/, '') || '/');
-  if (/^\\/games(?:\\/|$)/.test(path)) return;
+  const path = (window.location.pathname.replace(/\/+$/, '') || '/');
+  if (/^\/games(?:\/|$)/.test(path)) return;
 
   // Respect an active game in another tab as well as the current page.
   try {
@@ -598,7 +598,7 @@
   }
 
   function placeAllUnits() {
-    if (/^\\/games(?:\\/|$)/.test(window.location.pathname.replace(/\\/+$/, '') || '/')) return;
+    if (/^\/games(?:\/|$)/.test(window.location.pathname.replace(/\/+$/, '') || '/')) return;
     try {
       const raw = JSON.parse(localStorage.getItem('aqveroActiveGameTabs') || '{}');
       const now = Date.now();
