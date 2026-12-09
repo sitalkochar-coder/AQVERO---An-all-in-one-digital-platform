@@ -4,6 +4,18 @@
    Adsterra inventory content filtering is managed by the publisher. */
 (() => {
   'use strict';
+
+  // Load the AQVERO AdSense library once wherever the shared ad manager is used.
+  // Existing page-level installations are respected to prevent duplicate script tags.
+  const ADSENSE_CLIENT = 'ca-pub-3689176550968742';
+  const ADSENSE_SCRIPT_SELECTOR = 'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]';
+  if (!document.querySelector(ADSENSE_SCRIPT_SELECTOR)) {
+    const adsenseScript = document.createElement('script');
+    adsenseScript.async = true;
+    adsenseScript.crossOrigin = 'anonymous';
+    adsenseScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    (document.head || document.documentElement).appendChild(adsenseScript);
+  }
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
 
