@@ -313,7 +313,7 @@
         // Try the next normal rotation only after the no-fill slot is removed.
         scheduleAds();
       }
-    }, 12000);
+    }, 30000);
     iframe.addEventListener('load', () => {
       // The wrapper can load before the provider has finished rendering.
       // Keep the delayed inspection above as the single no-fill decision point.
