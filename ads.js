@@ -1,6 +1,6 @@
 /* AQVERO advertising.
-   Ad-free first 60 seconds. Responsive Adsterra banners and Monetag in-page ads
-   rotate on eligible pages; active games/tools are excluded from timed ads, while Cricket Auction keeps a fixed banner.
+   AdSense and responsive Adsterra placements run on eligible pages; active games/tools
+   are excluded from timed ads, while Cricket Auction keeps its fixed banner.
    Adsterra inventory content filtering is managed by the publisher. */
 (() => {
   'use strict';
@@ -25,14 +25,8 @@
   const ACTION_AD_DISPLAY_DURATION = 90 * 1000;
   const AD_WINDOW = 5 * 60 * 1000;
   const AD_HISTORY_KEY = 'aqveroAdOpportunityHistory';
-  const NEXT_FORMAT_KEY = 'aqveroNextAdFormat';
   const NEXT_MOBILE_PLACEMENT_KEY = 'aqveroNextMobilePlacement';
   const ACTIVE_GAMES_KEY = 'aqveroActiveGameTabs';
-  const MONETAG_INPAGE = {
-    zone: '12434207',
-    src: 'https://nap5k.com/tag.min.js'
-  };
-
   const ADSTERRA_BOTTOM_ZONES = [
     { key: 'd335fc5653209baceabf8d4c76e3ce90', width: 320, height: 50, min: 0, max: 767 },
     { key: '1722073f978f39256815b5a44b91396f', width: 468, height: 60, min: 768, max: 1023 },
@@ -169,7 +163,6 @@
   if (gamePage || auctionActivePage) markGameActive();
   if (!eligiblePage) return;
 
-  let monetagLoaded = false;
   let adsterraLoaded = false;
   let activeAdSlot = null;
   const persistentAdSlots = [];
@@ -190,15 +183,13 @@
   analyticsConsentObserver.observe(document.documentElement, { childList: true, subtree: true });
   syncAnalyticsConsentAdPriority();
   let adsterraExpiryTimer = null;
-  let monetagTimer = null;
+  let adRotationTimer = null;
   let lastInteractiveActionAt = 0;
 
   window.addEventListener('aqvero:game-start', () => {
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
     document.querySelectorAll('.aqvero-native-ad').forEach(slot => slot.remove());
-    if (smartlinkTimer) { clearTimeout(smartlinkTimer); smartlinkTimer = null; }
-    removeSmartlinkPrompt();
     // Keep the Cricket Auction fixed banner even when its own gameplay lifecycle fires.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
       const slot = persistentAdSlots[i];
@@ -214,17 +205,6 @@
     if (adsterraExpiryTimer) { clearTimeout(adsterraExpiryTimer); adsterraExpiryTimer = null; }
   });
 
-  function injectMonetagInpage() {
-    if (monetagLoaded || document.visibilityState !== 'visible') return;
-    monetagLoaded = true;
-    const script = document.createElement('script');
-    script.src = MONETAG_INPAGE.src;
-    script.dataset.zone = MONETAG_INPAGE.zone;
-    script.dataset.aqveroZone = MONETAG_INPAGE.zone;
-    script.async = true;
-    script.setAttribute('data-cfasync', 'false');
-    (document.head || document.documentElement).appendChild(script);
-  }
   function selectedZone(placement) {
     const width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
     const zones = placement === 'in-content' ? ADSTERRA_IN_CONTENT_ZONES : ADSTERRA_BOTTOM_ZONES;
@@ -363,126 +343,11 @@
       return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > Date.now() - AD_WINDOW && t <= Date.now()) : [];
     } catch (_) { return []; }
   }
-  // Optional Smartlink prompt: never redirects automatically. A real user click opens the sponsor link.
-  const SMARTLINK_URL = 'https://uplcm.com/4/12434201';
-  const SMARTLINK_HISTORY_KEY = 'aqveroSmartlinkOpportunityHistory';
-  const SMARTLINK_PAGEVIEW_COUNT_KEY = 'aqveroSmartlinkEligiblePageviews';
-  const SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY = 20;
-  const SMARTLINK_FIRST_DELAY = 60000;
-  const SMARTLINK_MIN_INTERVAL = 120000;
-  const SMARTLINK_MAX_PER_WINDOW = 2;
-  let smartlinkTimer = null;
-  let smartlinkPrompt = null;
-
-  // Count eligible browser page views, not raw HTTP requests or bot traffic.
-  // The sponsor link is only opened after the visitor deliberately clicks its prompt.
-  if (eligiblePage) {
-    try {
-      const count = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0);
-      sessionStorage.setItem(SMARTLINK_PAGEVIEW_COUNT_KEY, String(count + 1));
-    } catch (_) {}
-  }
-
-  function readSmartlinkHistory() {
-    try {
-      const now = Date.now();
-      const raw = JSON.parse(sessionStorage.getItem(SMARTLINK_HISTORY_KEY) || '[]');
-      return Array.isArray(raw) ? raw.map(Number).filter(t => Number.isFinite(t) && t > now - AD_WINDOW && t <= now) : [];
-    } catch (_) { return []; }
-  }
-  function removeSmartlinkPrompt() {
-    if (smartlinkPrompt) smartlinkPrompt.remove();
-    smartlinkPrompt = null;
-  }
-  function showSmartlinkPrompt() {
-    if (smartlinkPrompt || document.visibilityState !== 'visible' || anyGameActive() || cricketAuctionPage || isUserBusy()) return;
-    const history = readSmartlinkHistory();
-    if (history.length >= SMARTLINK_MAX_PER_WINDOW) return;
-    let pageviews = 0;
-    try { pageviews = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0); } catch (_) {}
-    if (pageviews < SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY) return;
-    try { sessionStorage.setItem(SMARTLINK_PAGEVIEW_COUNT_KEY, '0'); } catch (_) {}
-    const prompt = document.createElement('aside');
-    prompt.className = 'aqvero-smartlink-prompt';
-    prompt.setAttribute('role', 'region');
-    prompt.setAttribute('aria-label', 'Optional sponsored link');
-    prompt.innerHTML = '<span><small>OPTIONAL SPONSOR</small><strong>Support AQVERO</strong></span><button type="button" class="aqvero-smartlink-open">View sponsor</button><button type="button" class="aqvero-smartlink-close" aria-label="Dismiss sponsor prompt">×</button>';
-    prompt.style.cssText = 'position:fixed;z-index:2147482500;right:12px;bottom:calc(var(--aqvero-bottom-ad-space,0px) + 12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:9px 10px 9px 13px;border:1px solid #53647b;border-radius:13px;background:#101a2a;color:#f4f7ff;box-shadow:0 8px 28px #0007;font:12px/1.25 system-ui,sans-serif';
-    const copy = prompt.querySelector('span');
-    copy.style.cssText = 'display:flex;flex-direction:column;gap:3px';
-    copy.querySelector('small').style.cssText = 'font-size:9px;letter-spacing:.1em;color:#aab6ca';
-    copy.querySelector('strong').style.cssText = 'font-size:13px';
-    const open = prompt.querySelector('.aqvero-smartlink-open');
-    open.style.cssText = 'border:0;border-radius:9px;background:#83d8c9;color:#071b1b;padding:9px 11px;font:700 12px system-ui,sans-serif;white-space:nowrap';
-    const close = prompt.querySelector('.aqvero-smartlink-close');
-    close.style.cssText = 'border:0;background:transparent;color:#c7d0dc;font-size:20px;padding:0 3px;line-height:1;cursor:pointer';
-    open.addEventListener('click', () => {
-      // window.open is intentionally called directly inside the trusted click handler.
-      const opened = window.open(SMARTLINK_URL, '_blank');
-      if (!opened) {
-        open.textContent = 'Allow pop-ups';
-        return;
-      }
-      try { opened.opener = null; } catch (_) {}
-      const now = Date.now();
-      const next = readSmartlinkHistory();
-      next.push(now);
-      try { sessionStorage.setItem(SMARTLINK_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
-      removeSmartlinkPrompt();
-      scheduleSmartlinkPrompt(SMARTLINK_MIN_INTERVAL);
-    });
-    close.addEventListener('click', () => {
-      const now = Date.now();
-      const next = readSmartlinkHistory();
-      next.push(now);
-      try { sessionStorage.setItem(SMARTLINK_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
-      removeSmartlinkPrompt();
-      scheduleSmartlinkPrompt(SMARTLINK_MIN_INTERVAL);
-    });
-    document.body.appendChild(prompt);
-    smartlinkPrompt = prompt;
-  }
-  function scheduleSmartlinkPrompt(delay) {
-    if (smartlinkTimer) clearTimeout(smartlinkTimer);
-    if (!eligiblePage || cricketAuctionPage || gamePage) return;
-    const elapsed = Date.now() - sessionStartedAt;
-    const wait = Math.max(delay || 0, SMARTLINK_FIRST_DELAY - elapsed, 0);
-    smartlinkTimer = window.setTimeout(() => {
-      smartlinkTimer = null;
-      if (document.visibilityState !== 'visible' || anyGameActive() || cricketAuctionPage || isUserBusy()) {
-        scheduleSmartlinkPrompt(15000);
-        return;
-      }
-      let pageviews = 0;
-      try { pageviews = Number(sessionStorage.getItem(SMARTLINK_PAGEVIEW_COUNT_KEY) || 0); } catch (_) {}
-      if (pageviews < SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY) return;
-      const history = readSmartlinkHistory();
-      if (history.length >= SMARTLINK_MAX_PER_WINDOW) {
-        scheduleSmartlinkPrompt(Math.max(1000, history[0] + AD_WINDOW - Date.now()));
-        return;
-      }
-      if (history.length) {
-        const remaining = SMARTLINK_MIN_INTERVAL - (Date.now() - Math.max(...history));
-        if (remaining > 0) {
-          scheduleSmartlinkPrompt(remaining);
-          return;
-        }
-      }
-      showSmartlinkPrompt();
-    }, wait);
-  }
-
-  // Network pop/in-page tags are loaded only after the first 60 seconds and on eligible pages.
-  // One tag is armed per deliberate page interaction; no tag is loaded during games or auctions.
+  // The remaining optional network tag is Adsterra only; it is armed after a deliberate interaction.
   const NETWORK_TAG_HISTORY_KEY = 'aqveroNetworkTagOpportunityHistory';
   const NETWORK_TAG_LOADED_KEY = 'aqveroNetworkTagLoaded';
   const NETWORK_TAGS = [
     { id: 'adsterra-pop', name: 'Adsterra popunder', src: 'https://abscloud.org/1/1dcc43f8030c6f3dfd4a66193104dde1' },
-    { id: 'monetag-12433383', name: 'Monetag OnClick 12433383', src: 'https://al5sm.com/tag.min.js', zone: '12433383' },
-    { id: 'monetag-12434210', name: 'Monetag OnClick 12434210', src: 'https://al5sm.com/tag.min.js', zone: '12434210' },
-    { id: 'monetag-12434214', name: 'Monetag Push 12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214' },
-    { id: 'monetag-321347', name: 'Monetag Multitag 321347', src: 'https://quge5.com/88/tag.min.js', zone: '321347' },
-    { id: 'monetag-321342', name: 'Monetag Multitag 321342', src: 'https://quge5.com/88/tag.min.js', zone: '321342' }
   ];
   let networkTagIndex = 0;
   function readNetworkTagHistory() {
@@ -537,22 +402,22 @@
   }, true);
 
   function scheduleAds() {
-    if (monetagTimer) {
-      clearTimeout(monetagTimer);
-      monetagTimer = null;
+    if (adRotationTimer) {
+      clearTimeout(adRotationTimer);
+      adRotationTimer = null;
     }
     const elapsed = Date.now() - sessionStartedAt;
     if (elapsed < FIRST_AD_DELAY) {
-      monetagTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
+      adRotationTimer = window.setTimeout(scheduleAds, FIRST_AD_DELAY - elapsed);
       return;
     }
     if (document.visibilityState !== 'visible' || anyGameActive() || isUserBusy()) {
-      monetagTimer = window.setTimeout(scheduleAds, 15000);
+      adRotationTimer = window.setTimeout(scheduleAds, 15000);
       return;
     }
     const history = readAdHistory();
     if (history.length >= MAX_ADS_PER_WINDOW) {
-      monetagTimer = window.setTimeout(
+      adRotationTimer = window.setTimeout(
         scheduleAds,
         Math.max(1000, history[0] + AD_WINDOW - Date.now())
       );
@@ -560,25 +425,16 @@
     }
     const remaining = MIN_AD_INTERVAL - (Date.now() - (history.length ? Math.max(...history) : 0));
     if (history.length && remaining > 0) {
-      monetagTimer = window.setTimeout(scheduleAds, remaining);
+      adRotationTimer = window.setTimeout(scheduleAds, remaining);
       return;
     }
     if (adsterraLoaded) return;
 
-    let next = 'adsterra';
-    try { next = localStorage.getItem(NEXT_FORMAT_KEY) || 'adsterra'; } catch (_) {}
     try {
       history.push(Date.now());
       localStorage.setItem(AD_HISTORY_KEY, JSON.stringify(history));
-      localStorage.setItem(NEXT_FORMAT_KEY, next === 'adsterra' ? 'monetag' : 'adsterra');
     } catch (_) {}
 
-    if (next === 'monetag' && !monetagLoaded && path !== '/games') {
-      injectMonetagInpage();
-      // Always schedule the next eligible rotation; do not depend on another user click.
-      monetagTimer = window.setTimeout(scheduleAds, MIN_AD_INTERVAL);
-      return;
-    }
 
     let placement = 'bottom';
     if (isIndividualTool) {
@@ -596,23 +452,23 @@
   ['click','change','submit'].forEach(type => document.addEventListener(type, event => {
     if (event.target && event.target.closest && event.target.closest('main')) {
       lastInteractiveActionAt = Date.now();
-      if (monetagTimer) clearTimeout(monetagTimer);
-      monetagTimer = window.setTimeout(scheduleAds, 60000);
+      if (adRotationTimer) clearTimeout(adRotationTimer);
+      adRotationTimer = window.setTimeout(scheduleAds, 60000);
     }
   }, true));
   document.addEventListener('focusin', event => {
     if (event.target && event.target.matches && event.target.matches('input,select,textarea,[contenteditable="true"]')) {
-      if (monetagTimer) { clearTimeout(monetagTimer); monetagTimer = null; }
+      if (adRotationTimer) { clearTimeout(adRotationTimer); adRotationTimer = null; }
     }
   });
   document.addEventListener('focusout', () => {
-    if (monetagTimer) clearTimeout(monetagTimer);
-    monetagTimer = window.setTimeout(scheduleAds, 60000);
+    if (adRotationTimer) clearTimeout(adRotationTimer);
+    adRotationTimer = window.setTimeout(scheduleAds, 60000);
   });
   window.addEventListener('storage', event => { if (event.key === ACTIVE_GAMES_KEY && !anyGameActive()) scheduleAds(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (monetagTimer !== null) { clearTimeout(monetagTimer); monetagTimer = null; }
+      if (adRotationTimer !== null) { clearTimeout(adRotationTimer); adRotationTimer = null; }
       return;
     }
     scheduleAds();
@@ -760,16 +616,7 @@
       if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
       actionAdSlot = createAdsterraSlot('in-content');
       if (actionAdSlot) {
-        // A clearly labelled, optional direct sponsor link sits below the ad creative.
-        // It opens only after a deliberate click and never replaces the tool's output/download.
-        const sponsor = document.createElement('a');
-        sponsor.href = SMARTLINK_URL;
-        sponsor.target = '_blank';
-        sponsor.rel = 'sponsored nofollow noopener noreferrer';
-        sponsor.textContent = 'Visit sponsor';
-        sponsor.setAttribute('aria-label', 'Optional sponsored link — Visit sponsor');
-        sponsor.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;margin:6px auto 2px;padding:8px 13px;border:1px solid #71809a;border-radius:8px;background:#17263a;color:#eaf4ff;font:600 12px system-ui,sans-serif;text-decoration:none';
-        actionAdSlot.appendChild(sponsor);
+        // Keep the tool's output/download unobstructed; only the normal Adsterra creative is shown.
         window.setTimeout(() => {
           if (actionAdSlot && actionAdSlot.isConnected) actionAdSlot.remove();
           actionAdSlot = null;
@@ -782,12 +629,10 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadImmediateCorePlacements();
       scheduleAds();
-      scheduleSmartlinkPrompt();
     }, { once: true });
   } else {
     loadImmediateCorePlacements();
     scheduleAds();
-    scheduleSmartlinkPrompt();
   }
 })();
 
