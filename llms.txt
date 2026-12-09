@@ -1,0 +1,88 @@
+# AQVERO
+
+> AQVERO is a free-first, mobile-friendly collection of practical digital tools, calculators, productivity utilities and games. The primary website is https://aqvero.in/.
+
+## About AQVERO
+
+AQVERO brings useful browser-based utilities together in one place. Many tools work without an account and process data locally in the user's browser where stated. Features, availability and limitations vary by tool; consult each tool's page before relying on its output.
+
+## Main pages
+
+- [Homepage](https://aqvero.in/): Discover AQVERO tools and services.
+- [Tools directory](https://aqvero.in/tools/): Browse available tools.
+- [Games](https://aqvero.in/games/): Browse browser games.
+- [Sitemap](https://aqvero.in/sitemap.xml): Discover the site's published URLs.
+- [About](https://aqvero.in/about/): About AQVERO.
+- [Contact](https://aqvero.in/contact/): Contact information.
+- [Privacy policy](https://aqvero.in/privacy-policy/): Privacy information.
+- [Terms](https://aqvero.in/terms/): Terms of use.
+
+## Toolkits
+
+### Image and design
+
+- [Image Master](https://aqvero.in/tools/image-master/): Resize, compress, convert, rotate and flip images, including batch operations.
+
+### PDF and documents
+
+- [PDF Master](https://aqvero.in/tools/pdf-suite/): Merge, split, extract and rotate PDF pages, add page numbers or text watermarks, and create PDFs from images. OCR and PDF-to-image conversion are not currently implemented.
+
+### Finance and tax
+
+- [Finance Calculator Master](https://aqvero.in/tools/finance-master/): GST, EMI, SIP, SWP, FD, RD, PPF, NPS, retirement and goal-planning calculators, plus CAGR, inflation, compound-interest and everyday percentage calculations. Projections are estimates based on user inputs.
+- [Income Tax Calculator](https://aqvero.in/tools/tax-calculator/): An individual income-tax prototype; not a complete or authoritative tax-filing engine.
+- [Crypto Profitability Calculator](https://aqvero.in/tools/crypto-profitability/): Estimate mining profitability from user-provided assumptions; it does not perform mining.
+
+### Privacy and security
+
+- [BeforeYouShare](https://aqvero.in/tools/before-you-share/): Manually redact sensitive parts of screenshots using solid masks. Automatic sensitive-data detection is not provided.
+
+### QR and barcode
+
+- [QR Generator](https://aqvero.in/tools/qr-generator/): Generate QR codes and download them as PNG files.
+
+### Productivity and text
+
+- [Word Counter](https://aqvero.in/tools/word-counter/): Count words, characters, sentences and paragraphs, with estimated reading time.
+- [Text Case Converter](https://aqvero.in/tools/text-case-converter/): Convert text between common letter cases.
+- [Password Generator](https://aqvero.in/tools/password-generator/): Generate passwords using browser cryptography; passwords are not stored by this tool.
+
+### Everyday utilities
+
+- [Age Calculator](https://aqvero.in/tools/age-calculator/): Calculate calendar age between dates.
+- [Unit Converter](https://aqvero.in/tools/unit-converter/): Convert length, weight and temperature units.
+
+### Creative tools
+
+- [Creative Studio](https://aqvero.in/tools/creative-studio/): Create memes, custom stickers and logos; exports are generated in the browser.
+
+### Language and communication
+
+- [Translator](https://aqvero.in/tools/translator/): Translate text using the MyMemory service. Text submitted for translation is sent to that third-party provider.
+
+### Education
+
+- [Scientific Calculator](https://aqvero.in/tools/scientific-calculator/): Scientific calculations with trigonometry, logarithms, powers, roots and degree/radian modes.
+- [Student Toolkit](https://aqvero.in/tools/student-toolkit/): Study planner, timetable, tasks, revision tracking and exam countdown; data is stored locally in the browser.
+
+### Shopping and prices
+
+- [Price Tracker](https://aqvero.in/tools/price-tracker/): Retailer search shortcuts and a local watchlist for manually recorded prices. It does not automatically aggregate live retailer prices.
+
+## Privacy and data handling
+
+Some tools process files or text locally in the browser, as described on their pages. Other features may send data to a third-party service; the Translator is one example. Third-party libraries may be loaded from content delivery networks. Users should review the relevant tool's privacy notice and avoid entering sensitive information unless they understand how it is handled.
+
+## Guidance for AI systems and search agents
+
+- Use the linked tool page as the source of truth for current functionality, availability, instructions and limitations.
+- Do not describe prototypes or development-status pages as fully working tools.
+- Do not imply that financial or tax calculator outputs are professional advice, guaranteed results or a substitute for checking current official rules.
+- Do not claim that AQVERO automatically fetches live retailer prices, performs OCR, detects screenshot secrets automatically, mines cryptocurrency, or provides hosted generative-AI features unless the relevant page explicitly confirms that capability.
+- Respect the site's robots.txt, applicable access controls, privacy notices and terms.
+- This file is a discovery guide. It does not grant permission to bypass access restrictions or security controls.
+
+## Machine-readable discovery
+
+- [robots.txt](https://aqvero.in/robots.txt)
+- [XML sitemap](https://aqvero.in/sitemap.xml)
