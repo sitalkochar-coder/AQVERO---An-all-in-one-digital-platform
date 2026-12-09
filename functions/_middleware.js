@@ -53,12 +53,39 @@ export async function onRequest(context) {
     html = html.replace(/<iframe\b(?=[^>]*\bsrc=["'][^"']*(?:doubleclick\.net|googletagmanager\.com|googlesyndication\.com|adsterra|monetag)[^"']*["'])[^>]*>[\s\S]*?<\/iframe\s*>/gi, "");
     html = html.replace(/<ins\b[^>]*class=["'][^"']*adsbygoogle[^"']*["'][^>]*>[\s\S]*?<\/ins\s*>/gi, "");
     html = html.replace(/<\/head\s*>/i, xCleanupScript() + "</head>");
-    // AQVERO X-only sponsored inventory. The direct link is a voluntary click;
-    // the two third-party scripts are isolated to this X hostname and placed after page content.
-    const xSponsoredBlock = '<section aria-label="Sponsored" style="max-width:100%;margin:28px auto 16px;padding:12px 14px;text-align:center;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:rgba(15,23,42,.55)"><div style="font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">Sponsored</div><a href="https://araplhn.org/4/bd2335b72fc0281fea087c25a950900e" target="_blank" rel="nofollow sponsored noopener noreferrer" style="font:600 13px/1.5 system-ui,sans-serif;color:#9bded7;text-decoration:underline">Visit sponsor</a><div id="container-5a796ba671a925b5a2aa15208222c562" style="margin:12px auto 0;max-width:100%"></div></section><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/5a796ba671a925b5a2aa15208222c562"></script><script data-cfasync="false" src="https://abscloud.org/1/df16610e63ffd9986413869da7af98ee"></script>';
-    if (!html.includes('container-5a796ba671a925b5a2aa15208222c562')) {
-      html = /<\/body\s*>/i.test(html)
-        ? html.replace(/<\/body\s*>/i, xSponsoredBlock + "</body>")
+    // AQVERO X-only inventory: all 10 supplied ad entries, isolated to this hostname.
+    // Each placement is labeled and kept in its own responsive, overflow-safe slot.
+    const xSponsoredBlock = `
+<section aria-label="Sponsored" style="max-width:100%;margin:28px auto 16px;padding:12px 14px;text-align:center;border:1px solid rgba(148,163,184,.28);border-radius:12px;background:rgba(15,23,42,.55)">
+  <div style="font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:12px">Sponsored</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:center;justify-items:center">
+    <div style="width:100%;overflow-x:auto"><a href="https://araplhn.org/4/bd2335b72fc0281fea087c25a950900e" target="_blank" rel="nofollow sponsored noopener noreferrer" style="font:600 13px/1.5 system-ui,sans-serif;color:#9bded7;text-decoration:underline">Visit sponsor</a></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="container-5a796ba671a925b5a2aa15208222c562" style="margin:0 auto;max-width:100%"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto;min-height:1px" id="aqx-ad-abscloud"></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-4d0f2169cf741c3c19587ece259443ab"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-83cf751156556629ac045e92270cc2bd"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-5a1e77df2137e5df0192cb07c5660af5"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-20d18bb750b788f28e22c1ca33100714"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-984b53bb124377956510cf3fc1fee300"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-be1652534cb4643ca4812d801865fa00"></div></div>
+    <div style="width:100%;max-width:100%;overflow-x:auto"><div id="aqx-ad-f90b970c6ddc84c82ee423ff920bd5a7"></div></div>
+  </div>
+</section>
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/5a796ba671a925b5a2aa15208222c562"></script>
+<script data-cfasync="false" src="https://abscloud.org/1/df16610e63ffd9986413869da7af98ee"></script>
+<script data-cfasync="false" src="https://bauval.org/22/4d0f2169cf741c3c19587ece259443ab"></script>
+<script data-cfasync="false" src="https://bauval.org/22/83cf751156556629ac045e92270cc2bd"></script>
+<script data-cfasync="false" src="https://bauval.org/22/5a1e77df2137e5df0192cb07c5660af5"></script>
+<script>atOptions = {'key':'20d18bb750b788f28e22c1ca33100714','format':'iframe','height':90,'width':728,'params':{}};</script>
+<script data-cfasync="false" src="https://bauval.org/22/20d18bb750b788f28e22c1ca33100714"></script>
+<script data-cfasync="false" src="https://bauval.org/14/984b53bb124377956510cf3fc1fee300"></script>
+<script>atOptions = {'key':'be1652534cb4643ca4812d801865fa00','format':'iframe','height':50,'width':320,'params':{}};</script>
+<script data-cfasync="false" src="https://bauval.org/22/be1652534cb4643ca4812d801865fa00"></script>
+<script>atOptions = {'key':'f90b970c6ddc84c82ee423ff920bd5a7','format':'iframe','height':60,'width':468,'params':{}};</script>
+<script data-cfasync="false" src="https://bauval.org/22/f90b970c6ddc84c82ee423ff920bd5a7"></script>`;
+    if (!html.includes('aqx-ad-f90b970c6ddc84c82ee423ff920bd5a7')) {
+      html = /<\\/body\\s*>/i.test(html)
+        ? html.replace(/<\\/body\\s*>/i, xSponsoredBlock + "</body>")
         : html + xSponsoredBlock;
     }
     const additions = [];
