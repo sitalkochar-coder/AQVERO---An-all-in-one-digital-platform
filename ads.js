@@ -364,7 +364,7 @@
     } catch (_) { return []; }
   }
   // Optional Smartlink prompt: never redirects automatically. A real user click opens the sponsor link.
-  const SMARTLINK_URL = 'https://araplhn.org/4/aa8a1db184a548447ba65ac4c75a02c7';
+  const SMARTLINK_URL = 'https://uplcm.com/4/12434201';
   const SMARTLINK_HISTORY_KEY = 'aqveroSmartlinkOpportunityHistory';
   const SMARTLINK_PAGEVIEW_COUNT_KEY = 'aqveroSmartlinkEligiblePageviews';
   const SMARTLINK_PAGEVIEWS_PER_OPPORTUNITY = 20;
@@ -477,10 +477,12 @@
   const NETWORK_TAG_HISTORY_KEY = 'aqveroNetworkTagOpportunityHistory';
   const NETWORK_TAG_LOADED_KEY = 'aqveroNetworkTagLoaded';
   const NETWORK_TAGS = [
-    { name: 'Adsterra popunder', src: 'https://abscloud.org/1/1dcc43f8030c6f3dfd4a66193104dde1' },
-    { name: 'Monetag zone 12433383', src: 'https://al5sm.com/tag.min.js', zone: '12433383' },
-    { name: 'Monetag zone 321347', src: 'https://quge5.com/88/tag.min.js', zone: '321347' },
-    { name: 'Monetag in-page zone 12434207', src: 'https://nap5k.com/tag.min.js', zone: '12434207' }
+    { id: 'adsterra-pop', name: 'Adsterra popunder', src: 'https://abscloud.org/1/1dcc43f8030c6f3dfd4a66193104dde1' },
+    { id: 'monetag-12433383', name: 'Monetag OnClick 12433383', src: 'https://al5sm.com/tag.min.js', zone: '12433383' },
+    { id: 'monetag-12434210', name: 'Monetag OnClick 12434210', src: 'https://al5sm.com/tag.min.js', zone: '12434210' },
+    { id: 'monetag-12434214', name: 'Monetag Push 12434214', src: 'https://5gvci.com/act/files/tag.min.js?z=12434214' },
+    { id: 'monetag-321347', name: 'Monetag Multitag 321347', src: 'https://quge5.com/88/tag.min.js', zone: '321347' },
+    { id: 'monetag-321342', name: 'Monetag Multitag 321342', src: 'https://quge5.com/88/tag.min.js', zone: '321342' }
   ];
   let networkTagIndex = 0;
   function readNetworkTagHistory() {
@@ -504,7 +506,7 @@
     let tag = null;
     for (let i = 0; i < NETWORK_TAGS.length; i++) {
       const candidate = NETWORK_TAGS[(networkTagIndex + i) % NETWORK_TAGS.length];
-      if (!used.includes(candidate.src)) {
+      if (!used.includes(candidate.id)) {
         tag = candidate;
         networkTagIndex = (networkTagIndex + i + 1) % NETWORK_TAGS.length;
         break;
@@ -513,7 +515,7 @@
     if (!tag) return;
     // Record before insertion to avoid duplicate loads from rapid taps.
     history.push(Date.now());
-    used.push(tag.src);
+    used.push(tag.id);
     try {
       sessionStorage.setItem(NETWORK_TAG_HISTORY_KEY, JSON.stringify(history));
       sessionStorage.setItem(NETWORK_TAG_LOADED_KEY, JSON.stringify(used));
