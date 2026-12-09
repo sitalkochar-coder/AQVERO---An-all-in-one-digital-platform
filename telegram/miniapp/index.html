@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="AQVERO Telegram Mini App — free tools, games and utilities in one place.">
+<title>AQVERO · Telegram</title>
+<link rel="icon" href="https://aqvero.in/icons/aqvero-fresh-tech.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="https://aqvero.in/icons/aqvero-fresh-tech.svg" alt="" onerror="this.hidden=true"><span>AQVERO</span></div>
+  <span class="tg-label">TELEGRAM APP</span>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">EVERYTHING DIGITAL. ONE PLATFORM.</p>
+    <h1>What do you<br><span>want to do?</span></h1>
+    <p class="sub">Free browser-based tools, useful utilities and games. Open what you need without installing another app.</p>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search tools and games…" autocomplete="off"></label>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Explore AQVERO</h2><a href="https://aqvero.in/tools/" target="_blank" rel="noopener">All tools ↗</a></div>
+    <div class="categories" id="categories">
+      <button class="category active" data-filter="all"><span>✦</span> All</button>
+      <button class="category" data-filter="files"><span>▤</span> PDF & Files</button>
+      <button class="category" data-filter="images"><span>▧</span> Images</button>
+      <button class="category" data-filter="finance"><span>＄</span> Finance</button>
+      <button class="category" data-filter="students"><span>⌁</span> Students</button>
+      <button class="category" data-filter="business"><span>▦</span> Business</button>
+      <button class="category" data-filter="games"><span>♧</span> Games</button>
+    </div>
+    <div class="tool-grid" id="tool-grid" aria-live="polite"></div>
+    <p class="empty" id="empty" hidden>No matching tools. Try another search.</p>
+  </section>
+  <section class="promo">
+    <div><p class="eyebrow">MORE THAN A TOOLBOX</p><h2>One platform.<br>More possibilities.</h2><p>Discover the full AQVERO experience on the web.</p></div>
+    <a class="primary" href="https://aqvero.in/" target="_blank" rel="noopener">Visit AQVERO ↗</a>
+  </section>
+</main>
+<footer><span>© AQVERO</span><span>Free tools · Games · Utilities</span></footer>
+<script src="./app.js"></script>
+</body>
+</html>
