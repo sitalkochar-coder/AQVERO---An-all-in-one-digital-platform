@@ -91,6 +91,13 @@ export async function onRequest(context) {
         ? html.replace(/<\/body\s*>/i, xSponsoredBlock + "</body>")
         : html + xSponsoredBlock;
     }
+    // One-way, clearly labeled referral from AQVERO X to the separate main platform.
+    const mainPlatformInvite = '<section aria-label="Explore the main AQVERO platform" style="max-width:760px;margin:18px auto 24px;padding:14px 16px;text-align:center;border:1px solid rgba(148,163,184,.22);border-radius:12px;background:rgba(15,23,42,.28)"><div style="font:600 12px/1.5 system-ui,sans-serif;color:#cbd5e1;margin-bottom:5px">Looking for more everyday tools?</div><p style="font:12px/1.6 system-ui,sans-serif;color:#94a3b8;margin:0 0 9px">Explore the separate AQVERO main platform for online tools, calculators, study utilities and games.</p><a href="https://aqvero.in/?utm_source=aqvero_x&utm_medium=referral&utm_campaign=main_platform_discovery" target="_blank" rel="noopener noreferrer" style="display:inline-block;font:600 12px/1.4 system-ui,sans-serif;color:#9bded7;text-decoration:underline;text-underline-offset:3px">Explore AQVERO.in</a></section>';
+    if (!html.includes('main_platform_discovery')) {
+      html = /<\/body\s*>/i.test(html)
+        ? html.replace(/<\/body\s*>/i, mainPlatformInvite + "</body>")
+        : html + mainPlatformInvite;
+    }
     const additions = [];
     if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/script.js?v=search-html-2" defer></script>');
     const updated = additions.length
