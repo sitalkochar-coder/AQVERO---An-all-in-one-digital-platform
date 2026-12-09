@@ -1,10 +1,11 @@
 /**
- * AQVERO lightweight edge security.
- * Keep normal browsing permissive; reject only obsolete/tunnelling methods and
- * apply consistent browser security headers to every response.
+ * AQVERO / AQVERO X host-aware edge middleware.
+ * The legacy Pages hostname is the isolated AQVERO X experience.
  */
-const LEGACY_HOST = "aqvero---an-all-in-one-digital-platform.pages.dev";
+const X_HOST = "aqvero---an-all-in-one-digital-platform.pages.dev";
+const LEGACY_HOST = X_HOST;
 const CANONICAL_ORIGIN = "https://aqvero.in";
+const X_ORIGIN = "https://" + X_HOST;
 const DISALLOWED_METHODS = new Set(["TRACE", "TRACK", "CONNECT"]);
 
 function withSecurityHeaders(response) {
@@ -14,53 +15,69 @@ function withSecurityHeaders(response) {
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("Strict-Transport-Security", "max-age=15552000");
   headers.set("X-Permitted-Cross-Domain-Policies", "none");
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers
-  });
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function xCleanupScript() {
+  return '<script>(function(){try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if("caches" in window){caches.keys().then(function(ks){ks.filter(function(k){return /^aqvero-shell-/i.test(k);}).forEach(function(k){caches.delete(k);});}).catch(function(){});}}catch(e){}})();</script>';
 }
 
 export async function onRequest(context) {
   const request = context.request;
   const requestUrl = new URL(request.url);
   const method = request.method.toUpperCase();
+  const isX = requestUrl.hostname === X_HOST;
 
-  // These methods are not used by AQVERO and are commonly abused for probing.
-  // Do not restrict ordinary GET, HEAD, POST, PUT, PATCH, DELETE or OPTIONS.
   if (DISALLOWED_METHODS.has(method)) {
     return withSecurityHeaders(new Response("Method not allowed", {
-      status: 405,
-      headers: { "Allow": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS" }
+      status: 405, headers: { "Allow": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS" }
     }));
   }
 
-  if (requestUrl.hostname === LEGACY_HOST && (method === "GET" || method === "HEAD")) {
+  if (isX && (requestUrl.pathname === "/sw.js" ||
+              requestUrl.pathname === "/manifest.webmanifest" ||
+              requestUrl.pathname === "/pwa.js")) {
+    return withSecurityHeaders(new Response("Not found", { status: 404 }));
+  }
+
+  if (!isX && requestUrl.hostname === LEGACY_HOST && (method === "GET" || method === "HEAD")) {
     const destination = new URL(requestUrl.pathname + requestUrl.search, CANONICAL_ORIGIN);
     return withSecurityHeaders(Response.redirect(destination.toString(), 301));
   }
 
   const response = await context.next();
   const contentType = response.headers.get("content-type") || "";
-  if (method !== "GET" || !contentType.toLowerCase().includes("text/html") || response.status !== 200) {
-    return withSecurityHeaders(response);
+
+  if (isX && method === "GET" && contentType.toLowerCase().includes("text/html") && response.status === 200) {
+    let html = await response.text();
+    html = html.replace(/https:\/\/aqvero\.in/gi, X_ORIGIN);
+    html = html.replace(/AQVERO/g, "AQVERO X");
+    html = html.replace(/<link\b[^>]*rel=["']manifest["'][^>]*>/gi, "");
+    html = html.replace(/<link\b[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, "");
+    html = html.replace(/<script\b[^>]*src=["'][^"']*(?:\/ads\.js|\/analytics\.js|\/pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com)[^"']*["'][^>]*>\s*<\/script>/gi, "");
+    html = html.replace(/<script\b[^>]*src=["'][^"']*(?:\/ads\.js|\/analytics\.js|\/pwa\.js|pagead2\.googlesyndication\.com|googletagmanager\.com)[^"']*["'][^>]*\s*\/?>/gi, "");
+    html = html.replace(/<\/head\s*>/i, xCleanupScript() + "</head>");
+    const additions = [];
+    if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/script.js?v=search-html-2" defer></script>');
+    const updated = additions.length
+      ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
+      : html;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.set("cache-control", "no-store");
+    return withSecurityHeaders(new Response(updated, { status: response.status, statusText: response.statusText, headers }));
   }
 
-  let html = await response.text();
-  const searchMarkup = '<div data-aqvero-search style="position:relative;display:flex;align-items:center;margin-left:auto;margin-right:8px;flex:0 0 auto;z-index:30"><button type="button" data-aqvero-search-toggle aria-label="Open AQVERO search" aria-expanded="false" style="display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:1px solid #6de0d2;border-radius:10px;background:#17243a;color:#eef4ff;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap">⌕ Search</button><div data-aqvero-search-panel hidden style="position:absolute;top:calc(100% + 10px);right:0;width:min(88vw,380px);padding:10px;border:1px solid #53617d;border-radius:13px;background:#10182a;box-shadow:0 14px 35px #000b"><input type="search" data-aqvero-search-input placeholder="Search tools, games, calculators…" aria-label="Search AQVERO" autocomplete="off" style="width:100%;padding:12px;border:1px solid #53617d;border-radius:9px;background:#0b1220;color:#fff;font:14px system-ui,sans-serif"><div data-aqvero-search-results style="max-height:55vh;overflow:auto;margin-top:7px"></div></div></div>';
-  if (!html.includes("data-aqvero-search-toggle")) {
-    html = html.replace(/<\/header\s*>/i, searchMarkup + "</header>");
+  if (isX && (requestUrl.pathname === "/robots.txt" || requestUrl.pathname === "/sitemap.xml")) {
+    const body = await response.text();
+    const updated = body.replace(/https:\/\/aqvero\.in/gi, X_ORIGIN).replace(/AQVERO/g, "AQVERO X");
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.set("cache-control", "no-store");
+    return withSecurityHeaders(new Response(updated, { status: response.status, statusText: response.statusText, headers }));
   }
-  const additions = [];
-  if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/script.js?v=search-html-2" defer></script>');
-  if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?ads\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/ads.js" defer></script>');
-  const updated = additions.length
-    ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
-    : html;
-  const headers = new Headers(response.headers);
-  headers.delete("content-length");
-  headers.delete("content-encoding");
-  headers.set("cache-control", "no-store");
-  const secured = new Response(updated, { status: response.status, statusText: response.statusText, headers });
-  return withSecurityHeaders(secured);
+
+  return withSecurityHeaders(response);
 }
