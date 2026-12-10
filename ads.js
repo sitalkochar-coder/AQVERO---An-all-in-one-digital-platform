@@ -413,7 +413,8 @@
     } catch (_) { return []; }
   }
   function armNextNetworkTag() {
-    if (!eligiblePage || cricketAuctionPage || gamePage || anyGameActive() ||
+    // Do not let a popunder steal focus or interrupt navigation on desktop browsers.
+    if (window.innerWidth > 767 || !eligiblePage || cricketAuctionPage || gamePage || anyGameActive() ||
         Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
     const history = readNetworkTagHistory();
     if (history.length >= 2) return;
