@@ -36,9 +36,11 @@
     { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
     { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
-  // Use the largest configured Adsterra end-of-content format on every eligible page.
+  // Use the configured large end-of-content format by viewport:
+  // 300x250 on mobile and the available 728x90 leaderboard on wider screens.
   const ADSTERRA_HOME_END_ZONES = [
-    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: Infinity }
+    { key: '04d7b9dfdc51124238141a86badbaaec', width: 300, height: 250, min: 0, max: 767 },
+    { key: '376291e8f7e7232ef2429bfce5a35771', width: 728, height: 90, min: 768, max: Infinity }
   ];
 
   let sessionStartedAt = Date.now();
@@ -580,14 +582,17 @@
         !document.querySelector('.aqvero-ad-bottom')) {
       createAdsterraSlot('bottom', 0, { persistent: true });
     }
-    // Add a 300x250 end-of-content unit on every eligible non-game page.
+    // Add the large responsive Adsterra end-of-content unit on eligible non-game pages.
     // Active gameplay and Cricket Auction retain their existing ad exclusions.
     if (!gameplayActive && !cricketAuctionPage &&
         !document.querySelector('.aqvero-ad-home-end')) {
       createAdsterraSlot('home-end', 0, { persistent: true });
     }
-    // The extra NativeBanner duplicated the end-of-content Adsterra and AdSense units.
-    // It is intentionally not loaded; keep one clearly separated end-of-content placement.
+    // Restore the separate NativeBanner placement after the main content.
+    // This is a second provider placement, not a promise of multiple filled creatives.
+    if (!gameplayActive && !cricketAuctionPage && !postGamePage) {
+      loadNativeBannerPlacement();
+    }
   }
 
   // Generation/download opportunities are counted per browser tab session.
