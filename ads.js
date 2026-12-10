@@ -160,6 +160,58 @@
     if (gameHeartbeat) clearInterval(gameHeartbeat);
   }, { once: true });
   if (gamePage || auctionActivePage) markGameActive();
+
+  // Add structured application data to real tool pages (not category hubs,
+  // retired pages, or legacy redirects). The JSON-LD is attached inside <head>.
+  const schemaToolSlugs = new Set([
+    'age-calculator', 'ai-shorts-studio', 'before-you-share', 'business-suite',
+    'creative-studio', 'crypto-profitability', 'finance-master',
+    'global-money-toolkit', 'image-master', 'instagram-downloader',
+    'password-generator', 'pdf-suite', 'price-tracker', 'qr-generator',
+    'restaurant-menu-maker', 'resume-builder', 'scientific-calculator',
+    'seo-toolkit', 'social-media-manager', 'student-toolkit', 'student-widget',
+    'tax-calculator', 'text-case-converter', 'translator', 'unit-converter',
+    'universal-converter', 'word-counter'
+  ]);
+  const toolSlug = path.split('/').filter(Boolean).pop();
+  if (isIndividualTool && schemaToolSlugs.has(toolSlug) &&
+      !document.getElementById('aqvero-webapplication-jsonld')) {
+    const titleText = (document.querySelector('h1')?.textContent ||
+      document.title || 'AQVERO Web Application').replace(/\\s+/g, ' ').trim();
+    const appName = titleText.replace(/\\s*[|—-]\\s*AQVERO\\s*$/i, '').trim();
+    const description = document.querySelector('meta[name="description"]')?.content?.trim() ||
+      (toolSlug === 'student-widget'
+        ? 'A free browser-based study widget for organising learning and exam preparation.'
+        : appName + ' — a free browser-based tool from AQVERO.');
+    const canonical = document.querySelector('link[rel="canonical"]')?.href ||
+      (window.location.origin + window.location.pathname);
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': ['SoftwareApplication', 'WebApplication'],
+      name: appName,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      description,
+      url: canonical,
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'INR'
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'AQVERO',
+        url: 'https://aqvero.in/'
+      }
+    };
+    const jsonLd = document.createElement('script');
+    jsonLd.id = 'aqvero-webapplication-jsonld';
+    jsonLd.type = 'application/ld+json';
+    jsonLd.textContent = JSON.stringify(schema);
+    (document.head || document.documentElement).appendChild(jsonLd);
+  }
+
   if (!eligiblePage) return;
 
   let adsterraLoaded = false;
