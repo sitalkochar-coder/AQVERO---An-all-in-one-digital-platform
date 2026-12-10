@@ -677,10 +677,14 @@
     const main = document.querySelector('main');
     if (!main) return;
     const footer = document.querySelector('footer');
-    // Keep one in-flow AdSense unit. The previous five-unit stack crowded
-    // the same pages as the Adsterra end-of-content placement and bottom banner.
+    // Activate all five existing AdSense publisher units. These are in-flow placements;
+    // none is fixed or positioned over navigation, tool controls, or game screens.
     const units = [
-      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' }
+      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' },
+      { slot: '9333114746', format: 'auto', responsive: true, placement: 'end' },
+      { slot: '6812048134', format: 'autorelaxed', placement: 'end' },
+      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' },
+      { slot: '7114767632', format: 'auto', responsive: true, placement: 'end' }
     ];
     const contentAnchor = main.querySelector(':scope > section') || main.firstElementChild;
     units.forEach((unit, index) => {
