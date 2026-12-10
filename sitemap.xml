@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Main discovery and regional pages -->
   <url><loc>https://aqvero.in/</loc></url>
+  <url><loc>https://aqvero.in/india/</loc></url>
+  <url><loc>https://aqvero.in/united-states/</loc></url>
   <url><loc>https://aqvero.in/command-center/</loc></url>
   <url><loc>https://aqvero.in/creator-studio/</loc></url>
   <url><loc>https://aqvero.in/deals/</loc></url>
   <url><loc>https://aqvero.in/website-monetization/</loc></url>
-  <url><loc>https://aqvero.in/india/</loc></url>
-  <url><loc>https://aqvero.in/united-states/</loc></url>
+
+  <!-- Tool directory and category landing pages -->
   <url><loc>https://aqvero.in/tools/</loc></url>
   <url><loc>https://aqvero.in/tools/files/</loc></url>
   <url><loc>https://aqvero.in/tools/images/</loc></url>
@@ -17,26 +20,27 @@
   <url><loc>https://aqvero.in/tools/media/</loc></url>
   <url><loc>https://aqvero.in/tools/everyday/</loc></url>
   <url><loc>https://aqvero.in/tools/shopping-career/</loc></url>
-  <url><loc>https://aqvero.in/about.html</loc></url>
-  <url><loc>https://aqvero.in/privacy-policy.html</loc></url>
-  <url><loc>https://aqvero.in/terms.html</loc></url>
-  <url><loc>https://aqvero.in/contact.html</loc></url>
-  <url><loc>https://aqvero.in/faq.html</loc></url>
-  <url><loc>https://aqvero.in/whats-new.html</loc></url>
-  <url><loc>https://aqvero.in/affiliate-disclosure.html</loc></url>
+
+  <!-- Individual public tools -->
   <url><loc>https://aqvero.in/tools/age-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/ai-shorts-studio/</loc></url>
   <url><loc>https://aqvero.in/tools/before-you-share/</loc></url>
   <url><loc>https://aqvero.in/tools/business-suite/</loc></url>
+  <url><loc>https://aqvero.in/tools/compound-interest-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/creative-studio/</loc></url>
   <url><loc>https://aqvero.in/tools/crypto-profitability/</loc></url>
+  <url><loc>https://aqvero.in/tools/discount-calculator/</loc></url>
+  <url><loc>https://aqvero.in/tools/emi-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/finance-master/</loc></url>
   <url><loc>https://aqvero.in/tools/global-money-toolkit/</loc></url>
+  <url><loc>https://aqvero.in/tools/gst-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/image-master/</loc></url>
+  <url><loc>https://aqvero.in/tools/image-toolkit/</loc></url>
   <url><loc>https://aqvero.in/tools/instagram-downloader/</loc></url>
+  <url><loc>https://aqvero.in/tools/movie-finder/</loc></url>
   <url><loc>https://aqvero.in/tools/password-generator/</loc></url>
   <url><loc>https://aqvero.in/tools/pdf-suite/</loc></url>
-  <url><loc>https://aqvero.in/tools/universal-converter/</loc></url>
+  <url><loc>https://aqvero.in/tools/percentage-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/price-tracker/</loc></url>
   <url><loc>https://aqvero.in/tools/qr-generator/</loc></url>
   <url><loc>https://aqvero.in/tools/restaurant-menu-maker/</loc></url>
@@ -48,13 +52,28 @@
   <url><loc>https://aqvero.in/tools/student-widget/</loc></url>
   <url><loc>https://aqvero.in/tools/tax-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/text-case-converter/</loc></url>
+  <url><loc>https://aqvero.in/tools/tip-calculator/</loc></url>
   <url><loc>https://aqvero.in/tools/translator/</loc></url>
   <url><loc>https://aqvero.in/tools/unit-converter/</loc></url>
+  <url><loc>https://aqvero.in/tools/universal-converter/</loc></url>
   <url><loc>https://aqvero.in/tools/word-counter/</loc></url>
+
+  <!-- Games and public game information -->
   <url><loc>https://aqvero.in/games/</loc></url>
+  <url><loc>https://aqvero.in/games/hexgl/</loc></url>
+  <url><loc>https://aqvero.in/games/minesweeper/</loc></url>
   <url><loc>https://aqvero.in/games/neon-drift/</loc></url>
-  <url><loc>https://aqvero.in/games/prism-break/</loc></url><url><loc>https://aqvero.in/games/minesweeper/</loc></url>
+  <url><loc>https://aqvero.in/games/prism-break/</loc></url>
   <url><loc>https://aqvero.in/games/cricket-auction/</loc></url>
   <url><loc>https://aqvero.in/games/cricket-auction/players/</loc></url>
   <url><loc>https://aqvero.in/games/cricket-auction/rulebook/</loc></url>
+
+  <!-- Trust, support and legal information -->
+  <url><loc>https://aqvero.in/about.html</loc></url>
+  <url><loc>https://aqvero.in/whats-new.html</loc></url>
+  <url><loc>https://aqvero.in/faq.html</loc></url>
+  <url><loc>https://aqvero.in/contact.html</loc></url>
+  <url><loc>https://aqvero.in/affiliate-disclosure.html</loc></url>
+  <url><loc>https://aqvero.in/privacy-policy.html</loc></url>
+  <url><loc>https://aqvero.in/terms.html</loc></url>
 </urlset>
