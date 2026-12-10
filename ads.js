@@ -177,8 +177,8 @@
   if (isIndividualTool && schemaToolSlugs.has(toolSlug) &&
       !document.getElementById('aqvero-webapplication-jsonld')) {
     const titleText = (document.querySelector('h1')?.textContent ||
-      document.title || 'AQVERO Web Application').replace(/\\s+/g, ' ').trim();
-    const appName = titleText.replace(/\\s*[|—-]\\s*AQVERO\\s*$/i, '').trim();
+      document.title || 'AQVERO Web Application').replace(/\s+/g, ' ').trim();
+    const appName = titleText.replace(/\s*[|—-]\s*AQVERO\s*$/i, '').trim();
     const description = document.querySelector('meta[name="description"]')?.content?.trim() ||
       (toolSlug === 'student-widget'
         ? 'A free browser-based study widget for organising learning and exam preparation.'
