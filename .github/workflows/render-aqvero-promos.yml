@@ -31,7 +31,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install rendering dependencies
-        run: python -m pip install --upgrade pip pillow edge-tts playwright
+        run: |
+          python -m pip install --upgrade pip pillow edge-tts playwright
           python -m playwright install --with-deps chromium
 
       - name: Capture genuine AQVERO product screens
