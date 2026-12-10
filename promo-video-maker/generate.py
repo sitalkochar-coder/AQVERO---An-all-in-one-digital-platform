@@ -57,12 +57,12 @@ def make_scene(path,screenshot,title1,title2,detail,kicker,index,total):
     d.text((72,316),title2,font=font(62,True),fill=(88,230,213,255))
     d.text((74,405),detail,font=font(23),fill=(202,218,230,255))
     shot=Image.open(screenshot).convert("RGB")
-    screen_w,screen_h=760,1260
+    screen_w,screen_h=620,1345
     ratio=min(screen_w/shot.width,screen_h/shot.height)
     resized=shot.resize((int(shot.width*ratio),int(shot.height*ratio)),Image.Resampling.LANCZOS)
     screen=Image.new("RGB",(screen_w,screen_h),"#0b1422")
     screen.paste(resized,((screen_w-resized.width)//2,(screen_h-resized.height)//2))
-    frame_x,frame_y,frame_w,frame_h=145,455,790,1320
+    frame_x,frame_y,frame_w,frame_h=215,420,650,1390
     shadow=Image.new("RGBA",(W,H),(0,0,0,0))
     ImageDraw.Draw(shadow).rounded_rectangle((frame_x-12,frame_y+18,frame_x+frame_w+12,frame_y+frame_h+18),radius=58,fill=(0,0,0,145))
     im=Image.alpha_composite(im,shadow.filter(ImageFilter.GaussianBlur(28)))
@@ -71,11 +71,11 @@ def make_scene(path,screenshot,title1,title2,detail,kicker,index,total):
     sx,sy=frame_x+15,frame_y+18
     im.paste(screen,(sx,sy),rounded_mask((screen_w,screen_h),34))
     d=ImageDraw.Draw(im,"RGBA")
-    d.rounded_rectangle((frame_x+330,frame_y+7,frame_x+460,frame_y+13),radius=4,fill=(110,125,145,220))
-    d.rounded_rectangle((72,1790,1008,1888),radius=24,fill=(9,22,37,248),outline=(88,230,213,120),width=2)
-    d.text((105,1812),kicker,font=font(20,True),fill=(240,248,252,255))
-    d.text((105,1849),"aqvero.in",font=font(20),fill=(88,230,213,255))
-    d.text((915,1830),f"{index+1:02d}/{total:02d}",font=font(18,True),fill=(165,190,205,255))
+    d.rounded_rectangle((frame_x+260,frame_y+7,frame_x+390,frame_y+13),radius=4,fill=(110,125,145,220))
+    d.rounded_rectangle((72,1810,1008,1900),radius=22,fill=(9,22,37,248),outline=(88,230,213,120),width=2)
+    d.text((105,1828),kicker,font=font(18,True),fill=(240,248,252,255))
+    d.text((105,1862),"aqvero.in",font=font(18),fill=(88,230,213,255))
+    d.text((915,1845),f"{index+1:02d}/{total:02d}",font=font(18,True),fill=(165,190,205,255))
     im.convert("RGB").save(path,quality=96)
 
 async def make_voice(text,dest):
