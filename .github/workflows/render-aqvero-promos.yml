@@ -31,7 +31,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install rendering dependencies
-        run: python -m pip install --upgrade pip pillow edge-tts
+        run: python -m pip install --upgrade pip pillow edge-tts playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Capture genuine AQVERO product screens
+        run: python promo-video-maker/capture_screens.py
 
       - name: Render the three vertical videos
         run: python promo-video-maker/generate.py
