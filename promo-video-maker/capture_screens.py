@@ -30,7 +30,7 @@ def make_demo_image(path):
 def hide_ads(page):
     page.add_style_tag(content="""
       .aqvero-ad-slot,.aqvero-adsense-slot,.adsbygoogle,#aqvero-adblock-notice,
-      [aria-label="Advertisement"]{display:none!important;visibility:hidden!important}
+      #aq-analytics-consent,#aq-analytics-settings,[aria-label="Advertisement"]{display:none!important;visibility:hidden!important}
       html,body{scroll-behavior:auto!important}
     """)
     # Dismiss the optional analytics dialog so the real product controls are visible.
