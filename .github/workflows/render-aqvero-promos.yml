@@ -1,0 +1,45 @@
+name: Render AQVERO promo videos
+
+on:
+  push:
+    branches:
+      - aqvero-promo-videos
+    paths:
+      - ".github/workflows/render-aqvero-promos.yml"
+      - "promo-video-maker/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out video-only branch
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install rendering dependencies
+        run: python -m pip install --upgrade pip pillow edge-tts
+
+      - name: Render the three vertical videos
+        run: python promo-video-maker/generate.py
+
+      - name: Upload MP4 videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqvero-promo-videos
+          path: output/*.mp4
+          if-no-files-found: error
+          retention-days: 14
