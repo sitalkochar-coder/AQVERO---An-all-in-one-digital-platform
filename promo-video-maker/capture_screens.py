@@ -33,6 +33,14 @@ def hide_ads(page):
       [aria-label="Advertisement"]{display:none!important;visibility:hidden!important}
       html,body{scroll-behavior:auto!important}
     """)
+    # Dismiss the optional analytics dialog so the real product controls are visible.
+    try:
+        reject = page.get_by_role("button", name="Reject optional analytics")
+        if reject.is_visible():
+            reject.click(timeout=2500)
+            page.wait_for_timeout(300)
+    except Exception:
+        pass
 
 def snap(page, name, scroll=0):
     page.evaluate("(y)=>window.scrollTo(0,y)", scroll)
