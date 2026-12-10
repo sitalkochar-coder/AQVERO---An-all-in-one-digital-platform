@@ -1,7 +1,21 @@
-# AQVERO promo video renderer
+# AQVERO promotional video production
 
-This branch is dedicated to producing three 9:16 MP4 promo clips for Finance Master, Before You Share, and PDF Suite.
+This isolated branch renders three vertical 9:16 promotional videos:
+- Finance Master
+- Before You Share
+- PDF Suite
 
-The GitHub Actions workflow installs FFmpeg, creates Indian-English narration and renders the videos as downloadable workflow artifacts. It does not publish or deploy anything to aqvero.in.
+## Production approach
 
-To run again, open the repository's Actions tab, select "Render AQVERO promo videos", and choose "Run workflow" on the aqvero-promo-videos branch.
+1. `capture_screens.py` opens the real AQVERO tool pages in a mobile Chromium browser.
+2. It captures genuine product screens and creates a clearly fictional sample image for the Before You Share demonstration.
+3. `generate.py` builds 1080×1920 scenes around those screenshots, adds subtle camera motion and generates Indian-English male narration.
+4. GitHub Actions uploads the three MP4 files as the `aqvero-promo-videos` artifact.
+
+The workflow blocks ad-network requests and hides ad containers during capture so the product UI is shown cleanly. It does not publish or deploy anything to aqvero.in and does not modify the main website branch.
+
+## Run
+
+Open the repository's Actions tab, choose **Render AQVERO promo videos**, select the `aqvero-promo-videos` branch and run the workflow.
+
+Generated videos are uploaded as a downloadable workflow artifact.
