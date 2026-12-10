@@ -79,8 +79,20 @@ def make_scene(path,screenshot,title1,title2,detail,kicker,index,total):
     im.convert("RGB").save(path,quality=96)
 
 async def make_voice(text,dest):
-    communicate=edge_tts.Communicate(text,"en-IN-PrabhatNeural",rate="+0%",volume="+0%")
-    await communicate.save(str(dest))
+    # TTS can occasionally close a connection under load; retry and keep a male-voice fallback.
+    last_error=None
+    for voice in ("en-IN-PrabhatNeural","en-US-GuyNeural"):
+        for attempt in range(3):
+            try:
+                communicate=edge_tts.Communicate(text,voice,rate="+0%",volume="+0%")
+                await communicate.save(str(dest))
+                if dest.exists() and dest.stat().st_size > 12000:
+                    return
+                raise RuntimeError("Narration audio was unexpectedly empty.")
+            except Exception as exc:
+                last_error=exc
+                await asyncio.sleep(2 + attempt * 3)
+    raise RuntimeError(f"Unable to generate narration after retries: {last_error}")
 
 def run(cmd):
     subprocess.run(cmd,check=True)
