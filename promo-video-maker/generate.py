@@ -53,16 +53,16 @@ def make_scene(path,screenshot,title1,title2,detail,kicker,index,total):
     d.text((285,81),"EVERYTHING DIGITAL. ONE PLATFORM.",font=font(16,True),fill=(130,190,198,255))
     d.rounded_rectangle((72,142,250,151),radius=5,fill=(88,230,213,230))
     d.text((72,188),f"PRODUCT SPOTLIGHT  /  0{index+1}",font=font(17,True),fill=(88,230,213,255))
-    d.text((72,235),title1,font=font(62,True),fill=(250,252,255,255))
-    d.text((72,316),title2,font=font(62,True),fill=(88,230,213,255))
-    d.text((74,405),detail,font=font(23),fill=(202,218,230,255))
+    d.text((72,220),title1,font=font(62,True),fill=(250,252,255,255))
+    d.text((72,295),title2,font=font(62,True),fill=(88,230,213,255))
+    d.text((74,375),detail,font=font(23),fill=(202,218,230,255))
     shot=Image.open(screenshot).convert("RGB")
     screen_w,screen_h=620,1345
     ratio=min(screen_w/shot.width,screen_h/shot.height)
     resized=shot.resize((int(shot.width*ratio),int(shot.height*ratio)),Image.Resampling.LANCZOS)
     screen=Image.new("RGB",(screen_w,screen_h),"#0b1422")
     screen.paste(resized,((screen_w-resized.width)//2,(screen_h-resized.height)//2))
-    frame_x,frame_y,frame_w,frame_h=215,420,650,1390
+    frame_x,frame_y,frame_w,frame_h=215,415,650,1390
     shadow=Image.new("RGBA",(W,H),(0,0,0,0))
     ImageDraw.Draw(shadow).rounded_rectangle((frame_x-12,frame_y+18,frame_x+frame_w+12,frame_y+frame_h+18),radius=58,fill=(0,0,0,145))
     im=Image.alpha_composite(im,shadow.filter(ImageFilter.GaussianBlur(28)))
