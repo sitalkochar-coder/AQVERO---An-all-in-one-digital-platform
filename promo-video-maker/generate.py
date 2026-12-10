@@ -109,7 +109,7 @@ def render_one(item):
              "-frames:v",str(frames),"-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p",str(seg)])
         segments.append(seg)
     concat=WORK/f"{name}-concat.txt"
-    concat.write_text("".join(f"file '{p.resolve()}'\\n" for p in segments))
+    concat.write_text("".join(f"file '{p.resolve()}'\n" for p in segments))
     silent=WORK/f"{name}-silent.mp4"
     run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(silent)])
     target=OUT/f"aqvero-{name}.mp4"
