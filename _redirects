@@ -1,3 +1,5 @@
 /favicon.ico /icons/aqvero-fresh-tech.svg 200
 /favicon.png /icons/aqvero-fresh-tech.svg 301
 /security.txt /.well-known/security.txt 301
+/faq /faq.html 301
+/faq/ /faq.html 301
