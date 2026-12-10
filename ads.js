@@ -484,6 +484,9 @@
       return;
     }
     if (adsterraLoaded) return;
+    // Immediate persistent placements already satisfy the page's ad opportunity.
+    // Do not inject a second scheduled overlay/inline ad on top of them.
+    if (document.querySelector('.aqvero-ad-home-end, .aqvero-ad-bottom')) return;
 
     try {
       history.push(Date.now());
@@ -569,8 +572,12 @@
     if (document.visibilityState !== 'visible') return;
     // Every Cricket Auction page gets the fixed banner; timed overlays/popunders remain blocked.
     const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
-    if (cricketAuctionPage || !gameplayActive) {
-      if (!document.querySelector('.aqvero-ad-bottom')) createAdsterraSlot('bottom', 0, { persistent: true });
+    // Keep the persistent bottom banner on mobile; desktop non-game pages use
+    // in-flow placements so fixed ads cannot cover navigation or tool controls.
+    if ((window.innerWidth <= 767 || cricketAuctionPage) &&
+        (cricketAuctionPage || !gameplayActive) &&
+        !document.querySelector('.aqvero-ad-bottom')) {
+      createAdsterraSlot('bottom', 0, { persistent: true });
     }
     // Add a 300x250 end-of-content unit on every eligible non-game page.
     // Active gameplay and Cricket Auction retain their existing ad exclusions.
@@ -578,7 +585,8 @@
         !document.querySelector('.aqvero-ad-home-end')) {
       createAdsterraSlot('home-end', 0, { persistent: true });
     }
-    loadNativeBannerPlacement();
+    // The extra NativeBanner duplicated the end-of-content Adsterra and AdSense units.
+    // It is intentionally not loaded; keep one clearly separated end-of-content placement.
   }
 
   // Generation/download opportunities are counted per browser tab session.
@@ -668,12 +676,10 @@
     const main = document.querySelector('main');
     if (!main) return;
     const footer = document.querySelector('footer');
+    // Keep one in-flow AdSense unit. The previous five-unit stack crowded
+    // the same pages as the Adsterra end-of-content placement and bottom banner.
     const units = [
-      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' },
-      { slot: '9333114746', format: 'auto', responsive: true, placement: 'end' },
-      { slot: '6812048134', format: 'autorelaxed', placement: 'end' },
-      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' },
-      { slot: '7114767632', format: 'auto', responsive: true, placement: 'end' }
+      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' }
     ];
     const contentAnchor = main.querySelector(':scope > section') || main.firstElementChild;
     units.forEach((unit, index) => {
