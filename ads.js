@@ -579,7 +579,7 @@
 })();
 
 
-/* AQVERO AdSense: all four publisher units on every non-game page.
+/* AQVERO AdSense: all five publisher units on every non-game page.
    The only page-level exclusion is the Games area, including all Cricket Auction
    pages (setup, lobby, live auction and results). */
 (() => {
@@ -620,7 +620,8 @@
       { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' },
       { slot: '9333114746', format: 'auto', responsive: true, placement: 'end' },
       { slot: '6812048134', format: 'autorelaxed', placement: 'end' },
-      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' }
+      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' },
+      { slot: '7114767632', format: 'auto', responsive: true, placement: 'end' }
     ];
     const contentAnchor = main.querySelector(':scope > section') || main.firstElementChild;
     units.forEach((unit, index) => {
