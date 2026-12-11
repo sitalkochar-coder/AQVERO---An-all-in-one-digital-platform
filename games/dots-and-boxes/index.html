@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Play Dots & Boxes free on AQVERO. Challenge a friend on the same phone or computer in this quick two-player strategy game.">
+<link rel="canonical" href="https://aqvero.in/games/dots-and-boxes/">
+<link rel="stylesheet" href="/styles.css">
+<title>Dots & Boxes — 2 Player Game | AQVERO</title>
+<script src="/analytics.js" defer></script>
+<style>
+.db-wrap{width:min(100% - 28px,760px);margin:28px auto 90px}.db-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.db-top a{color:var(--cyan);font-weight:700}.db-hero{padding:28px 0 18px}.db-hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;margin:8px 0}.db-hero p{color:var(--muted);line-height:1.65;max-width:620px}.db-panel{padding:clamp(14px,3vw,24px);border:1px solid #35435e;border-radius:18px;background:linear-gradient(145deg,#17213a,#101827)}.db-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.db-player{padding:12px;border:1px solid #45536d;border-radius:12px;background:#0d1729}.db-player strong{display:block;font-size:24px}.db-player.active{outline:3px solid var(--cyan);outline-offset:1px}.db-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;width:min(100%,440px);margin:16px auto;aspect-ratio:1}.db-cell{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}.db-dot{width:9px;height:9px;border-radius:50%;background:#e8f4ff;z-index:2}.db-edge{border:0;border-radius:5px;background:#3b4b67;cursor:pointer;touch-action:manipulation;min-width:0;min-height:0;padding:0}.db-edge:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:3}.db-edge.used{cursor:default}.db-h{height:9px;width:100%;align-self:center}.db-v{height:100%;width:9px;justify-self:center}.db-box{font-weight:900;font-size:clamp(12px,3vw,22px)}.db-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.db-btn{border:1px solid #52617d;background:#202d47;color:#f4f6ff;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.db-btn.primary{background:#dff8f3;color:#142033;border-color:#dff8f3}.db-status{text-align:center;min-height:28px;color:#eaf3ff;font-weight:700;margin:10px 0}.db-help{color:var(--muted);font-size:14px;line-height:1.6;margin:16px 0 0}@media(max-width:420px){.db-board{width:100%}.db-dot{width:7px;height:7px}.db-h{height:7px}.db-v{width:7px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/games/">All Games</a><a href="/tools/">Tools</a><a href="/">Home</a></nav></header>
+<main id="main-content" class="db-wrap">
+<div class="db-top"><a href="/games/">← Game library</a><span class="eyebrow">AQVERO ORIGINALS · TWO PLAYERS</span></div>
+<section class="db-hero"><h1>Dots <span style="color:var(--cyan)">&amp;</span> Boxes</h1><p>Take turns joining dots. Complete a box to claim it and earn another turn. The player with the most boxes wins. Pass the same phone or computer between two players.</p></section>
+<section class="db-panel" aria-label="Dots and Boxes game">
+<div class="db-score"><div class="db-player active" id="p1"><span>Player 1 · Cyan</span><strong id="s1">0</strong></div><div class="db-player" id="p2"><span>Player 2 · Violet</span><strong id="s2">0</strong></div></div>
+<div id="board" class="db-board" role="group" aria-label="Dots and Boxes board"></div>
+<p id="status" class="db-status" aria-live="polite">Player 1's turn. Choose an open line.</p>
+<div class="db-actions"><button class="db-btn primary" id="newGame">New game</button><button class="db-btn" id="howTo">How to play</button></div>
+<p id="help" class="db-help">Tap any grey line between two dots. Complete all four sides of a square to claim it. A player who completes a square gets another turn.</p>
+</section>
+</main>
+<script>
+(()=>{'use strict';
+const N=4, board=document.getElementById('board'), status=document.getElementById('status');
+let h,v,boxes,turn,scores,finished;
+const colors=['#61f4e2','#b89aff'];
+function init(){h=Array.from({length:N+1},()=>Array(N).fill(false));v=Array.from({length:N},()=>Array(N+1).fill(false));boxes=Array.from({length:N},()=>Array(N).fill(0));turn=1;scores=[0,0];finished=false;draw();say("Player 1's turn. Choose an open line.");}
+function edgeButton(kind,r,c){const b=document.createElement('button');b.type='button';b.className='db-edge '+(kind==='h'?'db-h':'db-v');b.setAttribute('aria-label',(kind==='h'?'Horizontal':'Vertical')+' line, row '+(r+1)+', column '+(c+1)+', '+(kind==='h'?h[r][c]:v[r][c]?'taken':'open'));b.disabled=(kind==='h'?h[r][c]:v[r][c])||finished;b.addEventListener('click',()=>play(kind,r,c));return b;}
+function cell(el){const x=document.createElement('div');x.className='db-cell';if(el)x.append(el);return x;}
+function draw(){board.innerHTML='';board.style.gridTemplateColumns='repeat(9,minmax(0,1fr))';for(let rr=0;rr<2*N+1;rr++){for(let cc=0;cc<2*N+1;cc++){if(rr%2===0&&cc%2===0){const d=document.createElement('span');d.className='db-dot';board.append(cell(d));}else if(rr%2===0){board.append(cell(edgeButton('h',rr/2,(cc-1)/2)));}else if(cc%2===0){board.append(cell(edgeButton('v',(rr-1)/2,cc/2)));}else{const box=document.createElement('span');box.className='db-box';const owner=boxes[(rr-1)/2][(cc-1)/2];box.style.background=owner?colors[owner-1]+'33':'transparent';box.style.color=owner?colors[owner-1]:'transparent';box.textContent=owner?'●':'';box.setAttribute('aria-label',owner?'Claimed by Player '+owner:'Unclaimed box');board.append(cell(box));}}}document.getElementById('s1').textContent=scores[0];document.getElementById('s2').textContent=scores[1];document.getElementById('p1').classList.toggle('active',turn===1&&!finished);document.getElementById('p2').classList.toggle('active',turn===2&&!finished);}
+function say(t){status.textContent=t;}
+function play(kind,r,c){if(finished)return;if(kind==='h'){if(h[r][c])return;h[r][c]=true;}else{if(v[r][c])return;v[r][c]=true;}let got=0;for(let br=0;br<N;br++)for(let bc=0;bc<N;bc++){if(boxes[br][bc])continue;if(h[br][bc]&&h[br+1][bc]&&v[br][bc]&&v[br][bc+1]){boxes[br][bc]=turn;scores[turn-1]++;got++;}}if(!got)turn=turn===1?2:1;const total=scores[0]+scores[1];if(total===N*N){finished=true;draw();say(scores[0]===scores[1]?'It’s a draw! Play another round.':'Player '+(scores[0]>scores[1]?1:2)+' wins! 🎉');window.dispatchEvent(new Event('aqvero:game-ended'));return;}draw();say(got?'Player '+turn+' completed '+got+' box'+(got===1?'':'es')+' and plays again.':"Player "+turn+"'s turn.");}
+document.getElementById('newGame').addEventListener('click',init);
+document.getElementById('howTo').addEventListener('click',()=>{document.getElementById('help').textContent='Players take turns selecting one open line. If your line completes a square, you claim it and take another turn. When every square is claimed, the player with the most boxes wins.';});
+init();
+})();
+</script>
+<script src="/ads.js" defer></script>
+</body>
+</html>
