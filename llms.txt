@@ -12,10 +12,10 @@ AQVERO brings useful browser-based utilities together in one place. Many tools w
 - [Tools directory](https://aqvero.in/tools/): Browse available tools.
 - [Games](https://aqvero.in/games/): Browse browser games.
 - [Sitemap](https://aqvero.in/sitemap.xml): Discover the site's published URLs.
-- [About](https://aqvero.in/about/): About AQVERO.
-- [Contact](https://aqvero.in/contact/): Contact information.
-- [Privacy policy](https://aqvero.in/privacy-policy/): Privacy information.
-- [Terms](https://aqvero.in/terms/): Terms of use.
+- [About](https://aqvero.in/about.html): About AQVERO.
+- [Contact](https://aqvero.in/contact.html): Contact information.
+- [Privacy policy](https://aqvero.in/privacy-policy.html): Privacy information.
+- [Terms](https://aqvero.in/terms.html): Terms of use.
 
 ## Toolkits
 
