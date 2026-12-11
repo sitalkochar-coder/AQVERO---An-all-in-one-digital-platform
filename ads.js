@@ -1,21 +1,9 @@
 /* AQVERO advertising.
-   AdSense and responsive Adsterra placements run on eligible pages; active games/tools
-   are excluded from timed ads, while Cricket Auction keeps its fixed banner.
-   Adsterra inventory content filtering is managed by the publisher. */
+   Google AdSense is temporarily paused. Adsterra placements remain enabled.
+   Active games/tools are excluded from timed ads, while Cricket Auction keeps its fixed banner. */
 (() => {
   'use strict';
 
-  // Load the AQVERO AdSense library once wherever the shared ad manager is used.
-  // Existing page-level installations are respected to prevent duplicate script tags.
-  const ADSENSE_CLIENT = 'ca-pub-3689176550968742';
-  const ADSENSE_SCRIPT_SELECTOR = 'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]';
-  if (!document.querySelector(ADSENSE_SCRIPT_SELECTOR)) {
-    const adsenseScript = document.createElement('script');
-    adsenseScript.async = true;
-    adsenseScript.crossOrigin = 'anonymous';
-    adsenseScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
-    (document.head || document.documentElement).appendChild(adsenseScript);
-  }
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
 
@@ -645,89 +633,6 @@
 })();
 
 
-/* AQVERO AdSense: all five publisher units on every non-game page.
-   The only page-level exclusion is the Games area, including all Cricket Auction
-   pages (setup, lobby, live auction and results). */
-(() => {
-  'use strict';
-  const client = 'ca-pub-3689176550968742';
-  const path = (window.location.pathname.replace(/\/+$/, '') || '/');
-  if (/^\/games(?:\/|$)/.test(path)) return;
-
-  // Respect an active game in another tab as well as the current page.
-  try {
-    const raw = JSON.parse(localStorage.getItem('aqveroActiveGameTabs') || '{}');
-    const now = Date.now();
-    const active = Object.values(raw).some(value => Number(value) > now - 45000);
-    if (active) return;
-  } catch (_) {}
-
-  const scriptSelector = 'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]';
-  if (!document.querySelector(scriptSelector)) {
-    const script = document.createElement('script');
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client;
-    (document.head || document.documentElement).appendChild(script);
-  }
-
-  function placeAllUnits() {
-    if (/^\/games(?:\/|$)/.test(window.location.pathname.replace(/\/+$/, '') || '/')) return;
-    try {
-      const raw = JSON.parse(localStorage.getItem('aqveroActiveGameTabs') || '{}');
-      const now = Date.now();
-      if (Object.values(raw).some(value => Number(value) > now - 45000)) return;
-    } catch (_) {}
-
-    const main = document.querySelector('main');
-    if (!main) return;
-    const footer = document.querySelector('footer');
-    // Activate all five existing AdSense publisher units. These are in-flow placements;
-    // none is fixed or positioned over navigation, tool controls, or game screens.
-    const units = [
-      { slot: '3577003998', format: 'fluid', layout: 'in-article', placement: 'content' },
-      { slot: '9333114746', format: 'auto', responsive: true, placement: 'end' },
-      { slot: '6812048134', format: 'autorelaxed', placement: 'end' },
-      { slot: '5053737191', format: 'fluid', layoutKey: '-gw-3+1f-3d+2z', placement: 'content' },
-      { slot: '7114767632', format: 'auto', responsive: true, placement: 'end' }
-    ];
-    const contentAnchor = main.querySelector(':scope > section') || main.firstElementChild;
-    units.forEach((unit, index) => {
-      if (document.querySelector('ins.adsbygoogle[data-aqvero-adsense-unit="' + unit.slot + '"]')) return;
-      const section = document.createElement('section');
-      section.className = 'aqvero-ad-slot aqvero-ad-inline aqvero-adsense-slot';
-      section.setAttribute('aria-label', 'Advertisement');
-      section.innerHTML = '<p class="aqvero-ad-label">Advertisement</p>';
-      const ad = document.createElement('ins');
-      ad.className = 'adsbygoogle';
-      ad.dataset.aqveroAdsenseUnit = unit.slot;
-      ad.style.cssText = 'display:block;width:100%;min-width:0;text-align:center';
-      ad.setAttribute('data-ad-client', client);
-      ad.setAttribute('data-ad-slot', unit.slot);
-      ad.setAttribute('data-ad-format', unit.format);
-      if (unit.layout) ad.setAttribute('data-ad-layout', unit.layout);
-      if (unit.layoutKey) ad.setAttribute('data-ad-layout-key', unit.layoutKey);
-      if (unit.responsive) ad.setAttribute('data-full-width-responsive', 'true');
-      section.appendChild(ad);
-
-      if (unit.placement === 'content' && contentAnchor && contentAnchor.parentNode) {
-        contentAnchor.insertAdjacentElement('afterend', section);
-      } else if (footer) {
-        footer.insertAdjacentElement('beforebegin', section);
-      } else {
-        main.insertAdjacentElement('afterend', section);
-      }
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', placeAllUnits, { once: true });
-  } else {
-    placeAllUnits();
-  }
-})();
- 
 /* AQVERO contextual tool discovery. Kept separate from ad placements. */
 (() => {
   const tools = {
