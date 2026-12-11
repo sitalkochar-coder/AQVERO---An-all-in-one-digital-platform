@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Main discovery and regional pages -->
+  <!-- Main discovery page -->
   <url><loc>https://aqvero.in/</loc></url>
-  <url><loc>https://aqvero.in/india/</loc></url>
-  <url><loc>https://aqvero.in/africa/</loc></url>
-  <url><loc>https://aqvero.in/united-states/</loc></url>
   <url><loc>https://aqvero.in/command-center/</loc></url>
   <url><loc>https://aqvero.in/creator-studio/</loc></url>
   <url><loc>https://aqvero.in/deals/</loc></url>
