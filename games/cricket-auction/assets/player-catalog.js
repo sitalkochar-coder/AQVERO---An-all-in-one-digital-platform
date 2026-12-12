@@ -194,7 +194,14 @@
 ["Paras Khadka","Nepal","All-rounder","Retired",900],["Gyanendra Malla","Nepal","Batter","Retired",850],["Sharad Vesawkar","Nepal","Batter","Retired",800],["Dipendra Singh Airee","Nepal","All-rounder","Active",900],["Kushal Malla","Nepal","All-rounder","Active",850],["Aasif Sheikh","Nepal","Wicketkeeper","Active",800],["Sompal Kami","Nepal","All-rounder","Active",800],["Sandeep Lamichhane","Nepal","Bowler","Active",900],["Karan KC","Nepal","Bowler","Active",800],["Rohit Paudel","Nepal","Batter","Active",850],
 ["Aqib Ilyas","Oman","All-rounder","Active",800],["Gerhard Erasmus","Namibia","All-rounder","Active",900],["David Wiese","Namibia","All-rounder","Active",850],["JJ Smit","Namibia","All-rounder","Active",850],["Jan Frylinck","Namibia","All-rounder","Active",800],["Ruben Trumpelmann","Namibia","Bowler","Active",850],["Bernard Scholtz","Namibia","Bowler","Active",800],["Craig Williams","Namibia","Batter","Retired",800],
 ["Dinesh Karthik","India","Wicketkeeper","Retired",850],["Suresh Raina","India","Batter","Retired",900],["Robin Uthappa","India","Wicketkeeper","Retired",850],["Harbhajan Singh","India","Bowler","Retired",900],["Zaheer Khan","India","Bowler","Retired",900],["Ashish Nehra","India","Bowler","Retired",850],["Virender Sehwag","India","Batter","Retired",950],["Yuvraj Singh","India","All-rounder","Retired",950],["MS Dhoni","India","Wicketkeeper","Retired",1000],["Sachin Tendulkar","India","Batter","Retired",1000]
-];
+
+["Mayank Agarwal","India","Batter","Active",750],
+["Deepak Hooda","India","All-rounder","Active",750],
+["Tim David","Australia","Batter","Active",850],
+["James Neesham","New Zealand","All-rounder","Active",800],
+["Kusal Perera","Sri Lanka","Wicketkeeper","Active",800],
+["Saurabh Netravalkar","USA","Bowler","Active",800],
+["Corey Anderson","USA","All-rounder","Active",800]];
 const elitePlayers=[["Virat Kohli","India","Batter","Active",1000,"GOAT"],
 
 ["Wasim Akram","Pakistan","All-rounder","Retired",1000,"GOAT"],
