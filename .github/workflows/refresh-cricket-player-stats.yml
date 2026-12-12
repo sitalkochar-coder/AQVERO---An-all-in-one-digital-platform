@@ -33,5 +33,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          CRICKET_STATS_FORMAT: ${{ inputs.format || (github.event_name == 'push' && 'ODI' || '') }}
+          CRICKET_STATS_FORMAT: ${{ inputs.format || (github.event_name == 'push' && 'Test' || '') }}
         run: python scripts/cricket_stats_sync.py
