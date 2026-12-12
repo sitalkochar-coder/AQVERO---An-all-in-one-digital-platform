@@ -343,7 +343,7 @@ def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
-      battingInnings=0,notOuts=0,highestScore=0,bowlingInnings=0,fiveWicketHauls=0,tenWicketHauls=0,
+      battingInnings=0,notOuts=0,highestScore=0,bowlingInnings=0,fourWicketHauls=0,fiveWicketHauls=0,tenWicketHauls=0,bestBowlingWickets=0,bestBowlingRuns=None,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None,lastMatchDate=None)
 
@@ -463,7 +463,7 @@ def parse_file(data,source_format,players,totals,seen):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
       if rawname in match_bowl:
-        b=match_bowl[rawname]; s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0); s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5); s["tenWicketHauls"]+=1 if source_format=="Test" and b["w"]>=10 else 0; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
+        b=match_bowl[rawname]; s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0); s["fourWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=4); s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5); s["tenWicketHauls"]+=1 if source_format=="Test" and b["w"]>=10 else 0; s["wickets"]+=b["w"];\n        for figures in innings_bowling[rawname]:\n          if figures["w"]>s["bestBowlingWickets"] or (figures["w"]==s["bestBowlingWickets"] and figures["w"]>0 and (s["bestBowlingRuns"] is None or figures["runs"]<s["bestBowlingRuns"])):\n            s["bestBowlingWickets"]=figures["w"]; s["bestBowlingRuns"]=figures["runs"] s["lbwBowled"]+=b["lbw"]
         s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
         s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
         # Award only the highest qualifying haul tier in a match.
@@ -528,7 +528,7 @@ def main():
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
         stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
         stats["bowlingAverage"]=round(s["runsConceded"]/s["wickets"],2) if s["wickets"] else None
-        stats["bowlingStrikeRate"]=round(s["ballsBowled"]/s["wickets"],2) if s["wickets"] else None
+        stats["bowlingStrikeRate"]=round(s["ballsBowled"]/s["wickets"],2) if s["wickets"] else None\n        stats["bestBowlingFigures"]=str(s["bestBowlingWickets"])+"/"+str(s["bestBowlingRuns"]) if s["bestBowlingRuns"] is not None else None
         rows.append(dict(player_key=pk,player_name=name,country=country,format=fmt,stats=stats,
           matches=s["matches"],source_name="Cricsheet",source_url=sources[fmt],
           synced_at=datetime.datetime.now(datetime.timezone.utc).isoformat()))
