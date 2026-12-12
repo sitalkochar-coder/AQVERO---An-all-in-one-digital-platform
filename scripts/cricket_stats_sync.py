@@ -519,10 +519,13 @@ def main():
     feeds=[("ODI","odis"),("Test","tests"),("T20I","t20s"),("IPL","ipl"),("IPL 2026","ipl")]
     requested=os.environ.get("CRICKET_STATS_FORMAT","").strip()
     if requested:
-      feeds=[item for item in feeds if item[0].lower()==requested.lower()]
-      if not feeds:
-        raise ValueError("Unsupported CRICKET_STATS_FORMAT: "+requested)
-      print("TARGETED FORMAT REFRESH:",feeds[0][0])
+      requested_formats=[x.strip().lower() for x in requested.split(",") if x.strip()]
+      available={item[0].lower() for item in feeds}
+      invalid=[x for x in requested_formats if x not in available]
+      if invalid:
+        raise ValueError("Unsupported CRICKET_STATS_FORMAT: "+", ".join(invalid))
+      feeds=[item for item in feeds if item[0].lower() in requested_formats]
+      print("TARGETED FORMAT REFRESH:",", ".join(item[0] for item in feeds))
     else:
       print("FULL FORMAT REFRESH: all formats")
     for fmt,archive in feeds:
