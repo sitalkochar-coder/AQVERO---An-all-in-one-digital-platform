@@ -182,7 +182,7 @@ PLAYER_ALIASES = {
     "smpollock": "shaunpollock",
     "jrhazlewood": "joshhazlewood",
     "gbhogg": "bradhogg",
-    "wpucjvaas": "chamindavaas",
+    "wpujcvaas": "chamindavaas",
     "hmnicholls": "henrynicholls",
     "atcarey": "alexcarey",
     "cltryon": "chloetryon",
