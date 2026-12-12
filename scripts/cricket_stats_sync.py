@@ -463,7 +463,17 @@ def parse_file(data,source_format,players,totals,seen):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
       if rawname in match_bowl:
-        b=match_bowl[rawname]; s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0); s["fourWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=4); s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5); s["tenWicketHauls"]+=1 if source_format=="Test" and b["w"]>=10 else 0; s["wickets"]+=b["w"];\n        for figures in innings_bowling[rawname]:\n          if figures["w"]>s["bestBowlingWickets"] or (figures["w"]==s["bestBowlingWickets"] and figures["w"]>0 and (s["bestBowlingRuns"] is None or figures["runs"]<s["bestBowlingRuns"])):\n            s["bestBowlingWickets"]=figures["w"]; s["bestBowlingRuns"]=figures["runs"] s["lbwBowled"]+=b["lbw"]
+        b=match_bowl[rawname]
+        s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0)
+        s["fourWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=4)
+        s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5)
+        if source_format=="Test" and b["w"]>=10: s["tenWicketHauls"]+=1
+        s["wickets"]+=b["w"]
+        for figures in innings_bowling[rawname]:
+          if figures["w"]>s["bestBowlingWickets"] or (figures["w"]==s["bestBowlingWickets"] and figures["w"]>0 and (s["bestBowlingRuns"] is None or figures["runs"]<s["bestBowlingRuns"])):
+            s["bestBowlingWickets"]=figures["w"]
+            s["bestBowlingRuns"]=figures["runs"]
+        s["lbwBowled"]+=b["lbw"]
         s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
         s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
         # Award only the highest qualifying haul tier in a match.
