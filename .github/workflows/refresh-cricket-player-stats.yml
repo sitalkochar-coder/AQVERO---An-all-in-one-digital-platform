@@ -1,5 +1,17 @@
 name: Refresh cricket player statistics
 on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: 'Format to refresh (leave blank for all formats)'
+        required: false
+        type: choice
+        options:
+          - ODI
+          - Test
+          - T20I
+          - IPL
+          - IPL 2026
   push:
     paths:
       - 'scripts/cricket_stats_sync.py'
@@ -22,4 +34,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CRICKET_STATS_FORMAT: ${{ inputs.format || (github.event_name == 'push' && 'ODI' || '') }}
         run: python scripts/cricket_stats_sync.py
