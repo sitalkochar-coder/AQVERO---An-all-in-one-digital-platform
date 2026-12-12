@@ -538,7 +538,8 @@ def main():
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
         stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
         stats["bowlingAverage"]=round(s["runsConceded"]/s["wickets"],2) if s["wickets"] else None
-        stats["bowlingStrikeRate"]=round(s["ballsBowled"]/s["wickets"],2) if s["wickets"] else None\n        stats["bestBowlingFigures"]=str(s["bestBowlingWickets"])+"/"+str(s["bestBowlingRuns"]) if s["bestBowlingRuns"] is not None else None
+        stats["bowlingStrikeRate"]=round(s["ballsBowled"]/s["wickets"],2) if s["wickets"] else None
+        stats["bestBowlingFigures"]=str(s["bestBowlingWickets"])+"/"+str(s["bestBowlingRuns"]) if s["bestBowlingRuns"] is not None else None
         rows.append(dict(player_key=pk,player_name=name,country=country,format=fmt,stats=stats,
           matches=s["matches"],source_name="Cricsheet",source_url=sources[fmt],
           synced_at=datetime.datetime.now(datetime.timezone.utc).isoformat()))
