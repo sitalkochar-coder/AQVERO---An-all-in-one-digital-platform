@@ -119,7 +119,7 @@ grant execute on function public.aqvero_cricket_start_shared_auction(uuid,jsonb)
       and (f.stats->>'lastMatchDate')::date >= date '2011-01-01'
   );
   if pending_names is not null then
-    raise exception 'Auction blocked: Pending Review players have no verified post-2010 appearance: %', pending_names;
+    raise exception 'Auction could not start because the player pool failed validation: %', pending_names;
   end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
@@ -169,7 +169,7 @@ $$;
       and (f.stats->>'lastMatchDate')::date >= date '2011-01-01'
   );
   if pending_names is not null then
-    raise exception 'Auction blocked: Pending Review players have no verified post-2010 appearance: %', pending_names;
+    raise exception 'Auction could not start because the player pool failed validation: %', pending_names;
   end if;
 
   select count(*) into m_count from public.cricket_auction_members where room_id=p_room_id;
