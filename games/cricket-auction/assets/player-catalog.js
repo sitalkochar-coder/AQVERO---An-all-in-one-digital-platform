@@ -297,7 +297,27 @@ window.AQVERO_PLAYER_FORMATS={
  "jitesh sharma|india":["T20 International","Domestic T20 / Franchise"],
  "harshit rana|india":["T20 International","Domestic T20 / Franchise"],
  "shashank singh|india":["Domestic T20 / Franchise"],
- "rajat patidar|india":["Domestic T20 / Franchise"]
+ "rajat patidar|india":["Domestic T20 / Franchise"],
+ "virat kohli|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "rohit sharma|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "ms dhoni|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "sachin tendulkar|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "yuvraj singh|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "suresh raina|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "shakib al hasan|bangladesh":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "david warner|australia":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "steve smith|australia":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "kane williamson|new zealand":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "chris gayle|west indies":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "ab de villiers|south africa":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "lasith malinga|sri lanka":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "andre russell|west indies":["ODI Cricket","T20 Cricket","IPL"],
+ "dwayne bravo|west indies":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "shane watson|australia":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "kieron pollard|west indies":["ODI Cricket","T20 Cricket","IPL"],
+ "sunil narine|west indies":["ODI Cricket","T20 Cricket","IPL"],
+ "ravindra jadeja|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
+ "ravichandran ashwin|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"]
 };
 
 })();
