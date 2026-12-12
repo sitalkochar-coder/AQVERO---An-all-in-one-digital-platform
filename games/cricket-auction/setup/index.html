@@ -188,7 +188,7 @@ $('leaveRoom').onclick=async()=>{if(roomChannel){await getSupabase().removeChann
 function saveAuctionSession(){if(state)try{sessionStorage.setItem('aqveroCricketAuctionState',JSON.stringify({...state,passed:[...(state.passed||[])]}))}catch(e){}}
 function playerLimit(){const v=$('playerLimit').value;return v==='custom'?Math.max(2,Math.min(1000,Number($('customPlayerLimit').value)||100)):Number(v)}
 $('playerLimit').addEventListener('change',()=> $('customLimitWrap').classList.toggle('hidden',$('playerLimit').value!=='custom'));
-document.getElementById('directoryCount').textContent=players.length;
+
 async function start(){const button=$('startAuction');button.disabled=true;button.textContent='Preparing player pool…';try{
 let n=Math.max(2,Math.min(10,Number($('teamCount').value)||4)),purse=Math.max(100000000,Number($('purse').value)||1000000000),max=Math.max(11,Math.min(25,Number($('squadSize').value)||15));const chosenFormat=$('matchFormat').value;
 // Every player in AQVERO's curated directory is selectable in every auction format.
