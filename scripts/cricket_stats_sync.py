@@ -517,6 +517,14 @@ def main():
     players=catalog_players()
     totals=defaultdict(dict); seen=defaultdict(set); sources={}
     feeds=[("ODI","odis"),("Test","tests"),("T20I","t20s"),("IPL","ipl"),("IPL 2026","ipl")]
+    requested=os.environ.get("CRICKET_STATS_FORMAT","").strip()
+    if requested:
+      feeds=[item for item in feeds if item[0].lower()==requested.lower()]
+      if not feeds:
+        raise ValueError("Unsupported CRICKET_STATS_FORMAT: "+requested)
+      print("TARGETED FORMAT REFRESH:",feeds[0][0])
+    else:
+      print("FULL FORMAT REFRESH: all formats")
     for fmt,archive in feeds:
       z,url=download_zip(archive); sources[fmt]=url
       for entry in z.namelist():
