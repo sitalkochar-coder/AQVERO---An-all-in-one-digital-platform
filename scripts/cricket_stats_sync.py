@@ -343,6 +343,7 @@ def empty():
     return dict(runs=0,fours=0,sixes=0,wickets=0,lbwBowled=0,catches=0,stumpings=0,
       otherRunouts=0,ducks=0,dotBalls=0,maidens=0,matches=0,
       ballsFaced=0,ballsBowled=0,runsConceded=0,batDismissals=0,
+      battingInnings=0,notOuts=0,highestScore=0,bowlingInnings=0,fiveWicketHauls=0,tenWicketHauls=0,
       milestones={},fifties=0,hundreds=0,doubleCenturies=0,tripleCenturies=0,quadrupleCenturies=0,hauls={},threeCatchMatches=0,economyPoints=0,strikeRatePoints=0,
       directRunouts=None,lastMatchDate=None)
 
@@ -381,10 +382,12 @@ def parse_file(data,source_format,players,totals,seen):
     registry=info.get("registry",{}).get("people",{})
     match_seen=set()
     match_bat=defaultdict(int); match_balls=defaultdict(int); innings_runs=defaultdict(list); innings_balls_faced=defaultdict(list); innings_ducks=defaultdict(int)
+    innings_not_outs=defaultdict(list); innings_bowling=defaultdict(list)
     match_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0,"dots":0,"maidens":0,"lbw":0})
     match_field=defaultdict(lambda:{"catches":0,"stumpings":0,"directRunouts":0,"otherRunouts":0})
     for innings in m.get("innings",[]):
       innings_bat=defaultdict(int); innings_balls=defaultdict(int)
+      innings_bowl=defaultdict(lambda:{"w":0,"balls":0,"runs":0})
       for over in innings.get("overs",[]):
        over_bowler=None; legal_in_over=0; conceded_in_over=0
        for d in over.get("deliveries",[]):
@@ -397,15 +400,15 @@ def parse_file(data,source_format,players,totals,seen):
           match_bat[batter]+=br; innings_bat[batter]+=br
           if "wides" not in ex: match_balls[batter]+=1; innings_balls[batter]+=1
         if bowler:
-          b=match_bowl[bowler]; b["runs"]+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
-          if not illegal: b["balls"]+=1; legal_in_over+=1
+          b=match_bowl[bowler]; ib=innings_bowl[bowler]; conceded=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0); b["runs"]+=conceded; ib["runs"]+=conceded
+          if not illegal: b["balls"]+=1; ib["balls"]+=1; legal_in_over+=1
           conceded_in_over+=total-ex.get("byes",0)-ex.get("legbyes",0)-ex.get("penalty",0)
           if total==0: b["dots"]+=1
         for w in d.get("wickets",[]):
           kind=w.get("kind",""); out=w.get("player_out","")
           if out: match_seen.add(out)
           if kind not in ("run out","retired hurt","obstructing the field","retired out","timed out"):
-            match_bowl[bowler]["w"]+=1
+            match_bowl[bowler]["w"]+=1; innings_bowl[bowler]["w"]+=1
             if kind in ("lbw","bowled"): match_bowl[bowler]["lbw"]+=1
           fielders=w.get("fielders",[])
           for f in fielders:
@@ -423,8 +426,12 @@ def parse_file(data,source_format,players,totals,seen):
       for pname,iruns in innings_bat.items():
         innings_runs[pname].append(iruns)
         innings_balls_faced[pname].append(innings_balls[pname])
+        dismissed=any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]))
+        innings_not_outs[pname].append(not dismissed)
         if iruns==0 and innings_balls[pname]>0 and any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[])):
           innings_ducks[pname]+=1
+      for pname,figures in innings_bowl.items():
+        innings_bowling[pname].append(figures)
     # Only scorecard participants are added. Map their names to the curated directory.
     for rawname in match_seen:
       matched=resolve_catalog_player(rawname,players)
@@ -436,6 +443,7 @@ def parse_file(data,source_format,players,totals,seen):
       if pk not in totals[source_format]: totals[source_format][pk]=empty()
       s=totals[source_format][pk]
       if rawname in match_bat:
+        s["battingInnings"]+=len(innings_runs[rawname]); s["notOuts"]+=sum(innings_not_outs[rawname]); s["highestScore"]=max(s["highestScore"],max(innings_runs[rawname],default=0))
         runs=match_bat[rawname]; balls=match_balls[rawname]
         s["runs"]+=runs; s["ballsFaced"]+=balls
         s["ducks"]+=innings_ducks[rawname]
@@ -455,7 +463,7 @@ def parse_file(data,source_format,players,totals,seen):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
         s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
       if rawname in match_bowl:
-        b=match_bowl[rawname]; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
+        b=match_bowl[rawname]; s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0); s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5); s["tenWicketHauls"]+=1 if source_format=="Test" and b["w"]>=10 else 0; s["wickets"]+=b["w"]; s["lbwBowled"]+=b["lbw"]
         s["dotBalls"]+=b["dots"]; s["maidens"]+=b["maidens"]
         s["ballsBowled"]+=b["balls"]; s["runsConceded"]+=b["runs"]
         # Award only the highest qualifying haul tier in a match.
@@ -519,6 +527,8 @@ def main():
         stats["battingAverage"]=round(s["runs"]/s["batDismissals"],2) if s["batDismissals"] else None
         stats["strikeRate"]=round(100*s["runs"]/s["ballsFaced"],2) if s["ballsFaced"] else None
         stats["economy"]=round(6*s["runsConceded"]/s["ballsBowled"],2) if s["ballsBowled"] else None
+        stats["bowlingAverage"]=round(s["runsConceded"]/s["wickets"],2) if s["wickets"] else None
+        stats["bowlingStrikeRate"]=round(s["ballsBowled"]/s["wickets"],2) if s["wickets"] else None
         rows.append(dict(player_key=pk,player_name=name,country=country,format=fmt,stats=stats,
           matches=s["matches"],source_name="Cricsheet",source_url=sources[fmt],
           synced_at=datetime.datetime.now(datetime.timezone.utc).isoformat()))
