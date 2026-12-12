@@ -352,7 +352,7 @@ def download_zip(name):
     last_error=None
     for attempt,delay in enumerate((0,5,15,30),start=1):
         if delay: time.sleep(delay)
-        req=urllib.request.Request(url,headers={"User-Agent":"AQVERO-CricketStats/1.0","Accept":"application/zip,application/octet-stream"})
+        req=urllib.request.Request(url,headers={"User-Agent":"AQVERO-CricketStats/1.0","Accept":"*/*"})
         try:
             with urllib.request.urlopen(req,timeout=180) as response:
                 payload=response.read()
