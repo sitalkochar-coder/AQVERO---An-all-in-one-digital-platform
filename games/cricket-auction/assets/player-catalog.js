@@ -293,11 +293,11 @@ window.AQVERO_PLAYER_CATALOG=mensPlayerDirectory;
 window.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
 window.AQVERO_PLAYER_CATALOG_COUNT=mensPlayerDirectory.length;window.AQVERO_PLAYER_CATALOG_REMOVED_DUPLICATES=([ ...base,...additions,...extraPlayers,...elitePlayers].length-playerDirectory.length);window.AQVERO_PLAYER_CATALOG_REMOVED_WOMEN=playerDirectory.filter(p=>womensNames.has(String(p[0]).trim())).length;window.AQVERO_PLAYER_CATALOG_REMOVED_UAE=playerDirectory.filter(p=>String(p[1]).trim().toLowerCase()==='uae').length;window.AQVERO_PLAYER_CATALOG_REMOVED_PRE_2006=0;
 window.AQVERO_PLAYER_FORMATS={
- "sarfaraz khan|india":["Test Cricket","Domestic T20 / Franchise"],
- "jitesh sharma|india":["T20 International","Domestic T20 / Franchise"],
- "harshit rana|india":["T20 International","Domestic T20 / Franchise"],
- "shashank singh|india":["Domestic T20 / Franchise"],
- "rajat patidar|india":["Domestic T20 / Franchise"],
+ "sarfaraz khan|india":["Test Cricket","T20 Cricket","IPL"],
+ "jitesh sharma|india":["T20 Cricket","IPL"],
+ "harshit rana|india":["T20 Cricket","IPL"],
+ "shashank singh|india":["T20 Cricket","IPL"],
+ "rajat patidar|india":["T20 Cricket","IPL"],
  "virat kohli|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
  "rohit sharma|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
  "ms dhoni|india":["Test Cricket","ODI Cricket","T20 Cricket","IPL"],
