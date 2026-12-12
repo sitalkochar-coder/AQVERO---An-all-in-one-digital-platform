@@ -201,7 +201,7 @@
 ["James Neesham","New Zealand","All-rounder","Active",800],
 ["Kusal Perera","Sri Lanka","Wicketkeeper","Active",800],
 ["Saurabh Netravalkar","USA","Bowler","Active",800],
-["Corey Anderson","USA","All-rounder","Active",800]];
+["Corey Anderson","USA","All-rounder","Active",800]["Sarfaraz Khan","India","Batter","Active",800]];
 const elitePlayers=[["Virat Kohli","India","Batter","Active",1000,"GOAT"],
 
 ["Wasim Akram","Pakistan","All-rounder","Retired",1000,"GOAT"],
@@ -292,5 +292,12 @@ const mensPlayerDirectory=playerDirectory.filter(p=>!womensNames.has(String(p[0]
 window.AQVERO_PLAYER_CATALOG=mensPlayerDirectory;
 window.AQVERO_PLAYER_TIER_OVERRIDES=Object.fromEntries(elitePlayers.map(p=>[String(p[0]).trim().toLowerCase()+'|'+String(p[1]).trim().toLowerCase(),p[5]]));
 window.AQVERO_PLAYER_CATALOG_COUNT=mensPlayerDirectory.length;window.AQVERO_PLAYER_CATALOG_REMOVED_DUPLICATES=([ ...base,...additions,...extraPlayers,...elitePlayers].length-playerDirectory.length);window.AQVERO_PLAYER_CATALOG_REMOVED_WOMEN=playerDirectory.filter(p=>womensNames.has(String(p[0]).trim())).length;window.AQVERO_PLAYER_CATALOG_REMOVED_UAE=playerDirectory.filter(p=>String(p[1]).trim().toLowerCase()==='uae').length;window.AQVERO_PLAYER_CATALOG_REMOVED_PRE_2006=0;
+window.AQVERO_PLAYER_FORMATS={
+ "sarfaraz khan|india":["Test Cricket","Domestic T20 / Franchise"],
+ "jitesh sharma|india":["T20 International","Domestic T20 / Franchise"],
+ "harshit rana|india":["T20 International","Domestic T20 / Franchise"],
+ "shashank singh|india":["Domestic T20 / Franchise"],
+ "rajat patidar|india":["Domestic T20 / Franchise"]
+};
 
 })();
