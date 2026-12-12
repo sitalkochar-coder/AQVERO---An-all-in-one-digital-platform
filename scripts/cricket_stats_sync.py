@@ -426,9 +426,9 @@ def parse_file(data,source_format,players,totals,seen):
       for pname,iruns in innings_bat.items():
         innings_runs[pname].append(iruns)
         innings_balls_faced[pname].append(innings_balls[pname])
-        dismissed=any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]))
+        dismissed=any(w.get("player_out")==pname and w.get("kind")!="retired hurt" for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]))
         innings_not_outs[pname].append(not dismissed)
-        if iruns==0 and innings_balls[pname]>0 and any(w.get("player_out")==pname for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[])):
+        if iruns==0 and innings_balls[pname]>0 and any(w.get("player_out")==pname and w.get("kind")!="retired hurt" for ov in innings.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[])):
           innings_ducks[pname]+=1
       for pname,figures in innings_bowl.items():
         innings_bowling[pname].append(figures)
@@ -461,11 +461,11 @@ def parse_file(data,source_format,players,totals,seen):
           elif innings_score >= 400: s["quadrupleCenturies"]+=1
           for threshold in (25,30,50,75,90,100,140,150,200,250,300,400):
             if innings_score>=threshold: s["milestones"][str(threshold)]=s["milestones"].get(str(threshold),0)+1
-        s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname)
+        s["batDismissals"]+=sum(1 for inn in m.get("innings",[]) for ov in inn.get("overs",[]) for d in ov.get("deliveries",[]) for w in d.get("wickets",[]) if w.get("player_out")==rawname and w.get("kind")!="retired hurt")
       if rawname in match_bowl:
         b=match_bowl[rawname]
-        s["bowlingInnings"]+=sum(1 for figures in innings_bowling[rawname] if figures["balls"]>0)
-        s["fourWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=4)
+        s["bowlingInnings"]+=len(innings_bowling[rawname])
+        s["fourWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]==4)
         s["fiveWicketHauls"]+=sum(1 for figures in innings_bowling[rawname] if figures["w"]>=5)
         if source_format=="Test" and b["w"]>=10: s["tenWicketHauls"]+=1
         s["wickets"]+=b["w"]
