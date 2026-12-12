@@ -121,8 +121,8 @@ $('prevLot').onclick=()=>{if(state&&state.idx>0){state.idx-=2;nextPlayer()}};
 function finish(){if(!location.pathname.includes('/results/')){saveAuctionSession();location.href='../results/';return;}try{const mine=state.teams[0];if(!state.historyId)state.historyId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);saveAuctionSession();if(window.AQCricketHistory&&mine)AQCricketHistory.save({id:'local-'+state.historyId,completedAt:Date.now(),mode:'Solo / local',completionStatus:state.abandonedAt?'Ended early':'Completed',format:state.format||'T20I',teamName:mine.name,roomName:'Solo auction',squad:mine.squad||[],spent:mine.spent||0,remaining:(mine.purse||0)-(mine.spent||0),teams:state.teams.map(t=>({name:t.name,remaining:(t.purse||0)-(t.spent||0),spent:t.spent||0,squad:t.squad||[]}))}).catch(console.error)}catch(e){console.warn('Local history save failed',e)}$('auction').classList.add('hidden');$('results').classList.remove('hidden');$('resultsBody').innerHTML=state.teams.map(t=>{let bowl=t.squad.filter(p=>p.role==='Bowler').length,wk=t.squad.filter(p=>p.role==='Wicketkeeper').length,bat=t.squad.filter(p=>p.role==='Batter').length,all=t.squad.filter(p=>p.role==='All-rounder').length,ok=bowl>=3&&wk>=1&&bat+all>=3&&t.squad.length>=11;return '<div class="panel"><div class="teamrow"><strong>'+t.name+'</strong><span>'+t.squad.length+' players · spent '+money(t.spent)+' · left '+money(t.purse-t.spent)+'</span></div><p class="hint">'+(ok?'✓ Squad balance satisfied':'⚠ Squad incomplete: need 3 bowlers, 1 wicketkeeper, 3 batters/all-rounders and 11 players')+' · '+bowl+' bowlers · '+wk+' WK · '+bat+' batters · '+all+' all-rounders</p>'+(t.squad.length?t.squad.map(p=>'<div class="teamrow"><span>'+p.name+' <small class="hint">('+p.country+' · '+p.role+' · '+p.category+')</small></span><strong>'+money(p.price)+'</strong></div>').join(''):'<p class="hint">No players bought.</p>')+'</div>'}).join('');$('results').scrollIntoView({behavior:'smooth'});loadCareerLeaderboard().catch(async err=>{
   // Stats unavailable: apply the user's zero-for-missing-data rule and still persist a room leaderboard.
   const ranked=state.teams.map(team=>{
-    const players=(team.squad||[]).map((p,index)=>({name:p.name||p.player?.name||'Player',basePoints:0,role:index===0?'Captain':index===1?'Vice-captain':'',multiplier:index===0?2:index===1?1.5:1,weightedPoints:0}));
-    return {name:team.name,points:0,known:0,total:players.length,complete:false,captain:players[0]||null,vice:players[1]||null,players};
+    const players=(team.squad||[]).map(p=>({name:p.name||p.player?.name||'Player',basePoints:0,role:'',multiplier:1,weightedPoints:0,complete:false}));
+    return {name:team.name,points:0,known:0,total:players.length,complete:false,captain:null,vice:null,missing:players.map(p=>p.name),players};
   }).sort((a,b)=>b.points-a.points);
   const panel=document.createElement('section');panel.className='panel';
   const heading=document.createElement('h3');heading.textContent='Career-points leaderboard · '+(state.format||'T20I');panel.appendChild(heading);
@@ -152,9 +152,9 @@ async function loadCareerLeaderboard(){
     const players=(team.squad||[]).map(player=>{
       const key=AQCricketScoring.playerKey(player.name,player.country),row=records.get(key);
       const score=AQCricketScoring.calculateCareer(row?.stats||{},fmt);
-      return {name:player.name,basePoints:score?score.points:0,complete:true};
+      return {name:player.name,basePoints:score?score.points:0,complete:!!row&&!!score?.complete};
     });
-    const missing=[];
+    const missing=players.filter(p=>!p.complete).map(p=>p.name);
     const standings=players.map((p,index)=>({...p,index})).sort((a,b)=>b.basePoints-a.basePoints||a.index-b.index);
     const canAssign=missing.length===0&&standings.length>=2;
     const captainIndex=canAssign?standings[0].index:-1,viceIndex=canAssign?standings[1].index:-1;
@@ -176,12 +176,12 @@ async function loadCareerLeaderboard(){
     const right=document.createElement('strong');right.textContent=team.points.toLocaleString()+' pts';
     row.append(left,right);panel.appendChild(row);
     const detail=document.createElement('p');detail.className='hint';
-    detail.textContent='Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.total+'/'+team.total+' players scored';
+    detail.textContent=team.complete?'Captain: '+team.captain.name+' (2×) · Vice-captain: '+team.vice.name+' (1.5×) · '+team.known+'/'+team.total+' players have complete stats':'Incomplete stats for: '+(team.missing.join(', ')||'fewer than two squad members')+'. Captain/vice-captain multipliers not applied.';
     panel.appendChild(detail);
     team.players.forEach(player=>{
       const line=document.createElement('div');line.className='teamrow';
       const who=document.createElement('span');who.textContent=player.name+(player.role?' · '+player.role+' ×'+player.multiplier:'');
-      const pts=document.createElement('strong');pts.textContent=player.weightedPoints.toLocaleString()+' pts';
+      const pts=document.createElement('strong');pts.textContent=(player.weightedPoints??player.basePoints).toLocaleString()+' pts'+(player.complete?'':' · incomplete');
       line.append(who,pts);panel.appendChild(line);
     });
   });
