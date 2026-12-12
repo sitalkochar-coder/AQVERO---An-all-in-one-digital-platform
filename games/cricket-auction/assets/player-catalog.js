@@ -376,7 +376,27 @@ window.AQVERO_PLAYER_FORMATS={
  "samuel badree|west indies":["T20 International"],
  "sunil narine|west indies":["T20 International"],
  "jerome taylor|west indies":["T20 International"],
- "makhaya ntini|south africa":["T20 International"]
+ "makhaya ntini|south africa":["T20 International"],
+ "sanju samson|india":["T20 International"],
+ "ishan kishan|india":["T20 International"],
+ "axar patel|india":["T20 International"],
+ "rinku singh|india":["T20 International"],
+ "shivam dube|india":["T20 International"],
+ "yashasvi jaiswal|india":["T20 International"],
+ "abhishek sharma|india":["T20 International"],
+ "kuldeep yadav|india":["T20 International"],
+ "varun chakravarthy|india":["T20 International"],
+ "kl rahul|india":["T20 International"],
+ "shreyas iyer|india":["T20 International"],
+ "ruturaj gaikwad|india":["T20 International"],
+ "washington sundar|india":["T20 International"],
+ "yuzvendra chahal|india":["T20 International"],
+ "bhuvneshwar kumar|india":["T20 International"],
+ "deepak chahar|india":["T20 International"],
+ "harshal patel|india":["T20 International"],
+ "venkatesh iyer|india":["T20 International"],
+ "dinesh karthik|india":["T20 International"],
+ "manish pandey|india":["T20 International"]
 };
 
 })();
