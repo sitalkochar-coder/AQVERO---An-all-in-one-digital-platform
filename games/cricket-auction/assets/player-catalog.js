@@ -282,7 +282,7 @@ const elitePlayers=[["Virat Kohli","India","Batter","Active",1000,"GOAT"],
 
 ];
 const playerDirectory=[];const seenPlayers=new Set();
-for(const player of [...base,...additions,...extraPlayers,...elitePlayers]){
+for(const player of [...base,...additions,...extraPlayers,...elitePlayers].filter(Array.isArray)){
  const key=String(player[0]).trim().toLocaleLowerCase()+"|"+String(player[1]).trim().toLocaleLowerCase();
  if(!seenPlayers.has(key)){seenPlayers.add(key);playerDirectory.push(player);}
 }
