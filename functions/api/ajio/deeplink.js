@@ -7,7 +7,7 @@
 const JSON_HEADERS={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:JSON_HEADERS});}
 function findTrackingLink(value,originalUrl){
- const preferred=new Set(["deeplink","deep_link","deeplinkurl","deep_link_url","tracking_url","trackingurl","tracking_link","trackinglink","click_url","clickurl","short_url","shorturl","generated_url","generatedurl","affiliate_url","affiliateurl"]),seen=new Set();
+ const preferred=new Set(["deeplink","deep_link","deeplinkurl","deep_link_url","tracking_url","trackingurl","tracking_link","trackinglink","click_url","clickurl","short_url","shorturl","generated_url","generatedurl","affiliate_url","affiliateurl","redirect_url","redirecturl","link","generatedlink","trackinglinkurl","url"]),seen=new Set();
  function visit(node,depth=0){if(!node||depth>8||typeof node!=="object"||seen.has(node))return null;seen.add(node);
   if(Array.isArray(node)){for(const item of node){const found=visit(item,depth+1);if(found)return found;}return null;}
   for(const [key,item] of Object.entries(node)){if(preferred.has(key.toLowerCase())&&typeof item==="string"){try{const u=new URL(item);if(["http:","https:"].includes(u.protocol)&&u.href!==originalUrl)return u.href;}catch{}}}
@@ -52,7 +52,7 @@ export async function onRequestPost({request,env}){
   const upstream=await fetch("https://api.trackier.com/v2/publishers/bulk-deeplink",{method:"POST",headers:{"X-Api-Key":apiKey,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({deeplinks:[{url:productUrl.href,campaignIds:[String(campaignId)]}],adnParams:{p2:"AQVERO"},encodeURL:false}),signal:controller.signal});
   const raw=await upstream.text();let result;try{result=JSON.parse(raw);}catch{result={message:raw.slice(0,500)};}
   if(!upstream.ok)return json({error:"Trackier rejected the deeplink request.",providerStatus:upstream.status,details:typeof result?.message==="string"?result.message.slice(0,400):undefined},502);
-  const deeplink=findTrackingLink(result,productUrl.href);if(!deeplink)return json({error:"Trackier response did not contain a recognised tracking link."},502);
+  const deeplink=findTrackingLink(result,productUrl.href);if(!deeplink){let diagnostic="Trackier returned HTTP 200, but its response did not include a recognised affiliate URL.";try{const preview=JSON.stringify(result);if(preview)diagnostic+=" Response preview: "+preview.slice(0,900);}catch{}return json({error:"Trackier response did not contain a recognised tracking link.",providerStatus:upstream.status,details:diagnostic},502);}
   return json({success:true,deeplink});
  }catch(error){return json({error:error?.name==="AbortError"?"Trackier request timed out.":error?.message||"Could not reach Trackier.",...(Number.isFinite(error?.providerStatus)?{providerStatus:error.providerStatus}:{}),...(error?.providerDetails?{details:error.providerDetails}:{})},502);}
  finally{clearTimeout(timeout);}
