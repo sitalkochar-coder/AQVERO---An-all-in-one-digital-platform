@@ -231,14 +231,15 @@
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
     document.querySelectorAll('.aqvero-native-ad').forEach(slot => slot.remove());
-    // Keep the Cricket Auction fixed banner even when its own gameplay lifecycle fires.
+    // The fixed bottom banner is the only Adsterra format and remains visible
+    // during games; all non-fixed/persistent placements are removed.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
       const slot = persistentAdSlots[i];
-      if (cricketAuctionPage && slot.classList.contains('aqvero-ad-bottom')) continue;
+      if (slot.classList.contains('aqvero-ad-bottom')) continue;
       slot.remove();
       persistentAdSlots.splice(i, 1);
     }
-    if (!cricketAuctionPage || !document.querySelector('.aqvero-ad-bottom')) {
+    if (!document.querySelector('.aqvero-ad-bottom')) {
       document.body.classList.remove('aqvero-has-bottom-ad');
       document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
     }
@@ -563,12 +564,9 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // AQVERO's only Adsterra placement is the responsive fixed bottom banner.
-    // Keep it on eligible pages; active game screens remain protected, while
-    // Cricket Auction retains its fixed banner throughout the session.
-    const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
-    if ((cricketAuctionPage || !gameplayActive) &&
-        !document.querySelector('.aqvero-ad-bottom')) {
+    // Fixed responsive bottom banner is retained on every eligible page,
+    // including active games and Cricket Auction. No other Adsterra units load.
+    if (!document.querySelector('.aqvero-ad-bottom')) {
       createAdsterraSlot('bottom', 0, { persistent: true });
     }
   }
