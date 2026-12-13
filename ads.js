@@ -403,6 +403,7 @@
     } catch (_) { return []; }
   }
   function armNextNetworkTag() {
+    return; // Popunder and all network-managed Adsterra tags are disabled.
     // Do not let a popunder steal focus or interrupt navigation on desktop browsers.
     if (window.innerWidth > 767 || !eligiblePage || cricketAuctionPage || gamePage || anyGameActive() ||
         Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
@@ -448,6 +449,7 @@
   }, true);
 
   function scheduleAds() {
+    return; // No timed, rotating, page-end or in-content Adsterra placements.
     if (adRotationTimer) {
       clearTimeout(adRotationTimer);
       adRotationTimer = null;
@@ -561,25 +563,13 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Every Cricket Auction page gets the fixed banner; timed overlays/popunders remain blocked.
+    // AQVERO's only Adsterra placement is the responsive fixed bottom banner.
+    // Keep it on eligible pages; active game screens remain protected, while
+    // Cricket Auction retains its fixed banner throughout the session.
     const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
-    // Keep the persistent bottom banner on mobile; desktop non-game pages use
-    // in-flow placements so fixed ads cannot cover navigation or tool controls.
-    if ((window.innerWidth <= 767 || cricketAuctionPage) &&
-        (cricketAuctionPage || !gameplayActive) &&
+    if ((cricketAuctionPage || !gameplayActive) &&
         !document.querySelector('.aqvero-ad-bottom')) {
       createAdsterraSlot('bottom', 0, { persistent: true });
-    }
-    // Add the large responsive Adsterra end-of-content unit on eligible non-game pages.
-    // Active gameplay and Cricket Auction retain their existing ad exclusions.
-    if (!gameplayActive && !cricketAuctionPage &&
-        !document.querySelector('.aqvero-ad-home-end')) {
-      createAdsterraSlot('home-end', 0, { persistent: true });
-    }
-    // Restore the separate NativeBanner placement after the main content.
-    // This is a second provider placement, not a promise of multiple filled creatives.
-    if (!gameplayActive && !cricketAuctionPage && !postGamePage) {
-      loadNativeBannerPlacement();
     }
   }
 
@@ -598,6 +588,7 @@
     return /generate|download|export|merge|split|compress|convert|create pdf|create image|resize|watermark|extract pages|rotate and download|save file/.test(label);
   }
   function handleGenerateDownloadAction(event) {
+    return; // Never show Adsterra after generate/download actions.
     if (!isGenerateOrDownloadAction(event.target)) return;
     if (protectedToolPage || cricketAuctionPage || gamePage || anyGameActive()) return;
     let count = 0;
