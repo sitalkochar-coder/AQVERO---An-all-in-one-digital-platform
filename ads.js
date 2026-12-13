@@ -38,7 +38,8 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  let path = window.location.pathname;
+  while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
   const cricketAuctionPage = /^\/games\/cricket-auction(?:\/|$)/.test(path);
   const postGamePage = /^\/games\/cricket-auction\/results(?:\.html)?$/.test(path);
   const gamePage = /^\/games\/(play|minesweeper)(?:\/|\.html|$)/.test(path);
@@ -231,14 +232,15 @@
     if (activeAdSlot) activeAdSlot.remove();
     activeAdSlot = null;
     document.querySelectorAll('.aqvero-native-ad').forEach(slot => slot.remove());
-    // Keep the Cricket Auction fixed banner even when its own gameplay lifecycle fires.
+    // The fixed bottom banner is the only Adsterra format and remains visible
+    // during games; all non-fixed/persistent placements are removed.
     for (let i = persistentAdSlots.length - 1; i >= 0; i--) {
       const slot = persistentAdSlots[i];
-      if (cricketAuctionPage && slot.classList.contains('aqvero-ad-bottom')) continue;
+      if (slot.classList.contains('aqvero-ad-bottom')) continue;
       slot.remove();
       persistentAdSlots.splice(i, 1);
     }
-    if (!cricketAuctionPage || !document.querySelector('.aqvero-ad-bottom')) {
+    if (!document.querySelector('.aqvero-ad-bottom')) {
       document.body.classList.remove('aqvero-has-bottom-ad');
       document.documentElement.style.removeProperty('--aqvero-bottom-ad-space');
     }
@@ -403,6 +405,7 @@
     } catch (_) { return []; }
   }
   function armNextNetworkTag() {
+    return; // Popunder and all network-managed Adsterra tags are disabled.
     // Do not let a popunder steal focus or interrupt navigation on desktop browsers.
     if (window.innerWidth > 767 || !eligiblePage || cricketAuctionPage || gamePage || anyGameActive() ||
         Date.now() - sessionStartedAt < FIRST_AD_DELAY || document.visibilityState !== 'visible') return;
@@ -448,6 +451,7 @@
   }, true);
 
   function scheduleAds() {
+    return; // No timed, rotating, page-end or in-content Adsterra placements.
     if (adRotationTimer) {
       clearTimeout(adRotationTimer);
       adRotationTimer = null;
@@ -561,25 +565,10 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Every Cricket Auction page gets the fixed banner; timed overlays/popunders remain blocked.
-    const gameplayActive = gamePage || (isGameScreen && !postGamePage) || anyGameActive();
-    // Keep the persistent bottom banner on mobile; desktop non-game pages use
-    // in-flow placements so fixed ads cannot cover navigation or tool controls.
-    if ((window.innerWidth <= 767 || cricketAuctionPage) &&
-        (cricketAuctionPage || !gameplayActive) &&
-        !document.querySelector('.aqvero-ad-bottom')) {
+    // Fixed responsive bottom banner is retained on every eligible page,
+    // including active games and Cricket Auction. No other Adsterra units load.
+    if (!document.querySelector('.aqvero-ad-bottom')) {
       createAdsterraSlot('bottom', 0, { persistent: true });
-    }
-    // Add the large responsive Adsterra end-of-content unit on eligible non-game pages.
-    // Active gameplay and Cricket Auction retain their existing ad exclusions.
-    if (!gameplayActive && !cricketAuctionPage &&
-        !document.querySelector('.aqvero-ad-home-end')) {
-      createAdsterraSlot('home-end', 0, { persistent: true });
-    }
-    // Restore the separate NativeBanner placement after the main content.
-    // This is a second provider placement, not a promise of multiple filled creatives.
-    if (!gameplayActive && !cricketAuctionPage && !postGamePage) {
-      loadNativeBannerPlacement();
     }
   }
 
@@ -598,6 +587,7 @@
     return /generate|download|export|merge|split|compress|convert|create pdf|create image|resize|watermark|extract pages|rotate and download|save file/.test(label);
   }
   function handleGenerateDownloadAction(event) {
+    return; // Never show Adsterra after generate/download actions.
     if (!isGenerateOrDownloadAction(event.target)) return;
     if (protectedToolPage || cricketAuctionPage || gamePage || anyGameActive()) return;
     let count = 0;
@@ -693,4 +683,78 @@
   if (main) main.appendChild(section);
   else if (footer && footer.parentNode) footer.parentNode.insertBefore(section, footer);
   else document.body.appendChild(section);
+})();
+
+
+/* AQVERO sponsored Amazon offers: contextual placements on selected pages.
+   Each card opens only its own supplied affiliate destination; no automatic redirects. */
+(() => {
+  'use strict';
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const path = pathParts.length ? '/' + pathParts.join('/') : '/';
+  const audible = {
+    label: 'SPONSORED · AMAZON AFFILIATE',
+    title: 'Audible Premium',
+    description: 'Explore Audible membership and audiobook listening options.',
+    href: 'https://amzn.to/3XFjAIr',
+    cta: 'Explore Audible'
+  };
+  const business = {
+    label: 'SPONSORED · AMAZON AFFILIATE',
+    title: 'Amazon Business',
+    description: 'Explore Amazon Business purchasing options for organisations and business needs.',
+    href: 'https://amzn.to/4tQTRso',
+    cta: 'Explore Amazon Business'
+  };
+  const placements = {
+    '/': { title: 'Featured Amazon offers', intro: 'Selected offers from our affiliate partners. Your support helps keep AQVERO free.', offers: [audible, business], anchor: '.home-hero' },
+    '/tools': { title: 'Featured Amazon offers', intro: 'Useful services and business-shopping options, clearly marked as sponsored.', offers: [audible, business], anchor: '.directory-intro' },
+    '/tools/business-suite': { title: 'Business shopping pick', intro: 'A sponsored option for business purchasing.', offers: [business], anchor: 'main > *' },
+    '/tools/students': { title: 'Listen and learn', intro: 'A sponsored audiobook-listening option for study breaks and learning on the go.', offers: [audible], anchor: 'main > *' },
+    '/tools/student-toolkit': { title: 'Listen and learn', intro: 'A sponsored audiobook-listening option for study breaks and learning on the go.', offers: [audible], anchor: 'main > *' }
+  };
+  const config = placements[path];
+  if (!config || document.querySelector('[data-aqvero-sponsored-amazon]')) return;
+  const main = document.querySelector('main');
+  if (!main) return;
+  const anchor = main.querySelector(config.anchor) || main.firstElementChild;
+  if (!anchor) return;
+
+  const section = document.createElement('section');
+  section.setAttribute('data-aqvero-sponsored-amazon', '');
+  section.setAttribute('aria-labelledby', 'aqvero-sponsored-amazon-title');
+  const heading = document.createElement('h2');
+  heading.id = 'aqvero-sponsored-amazon-title';
+  heading.textContent = config.title;
+  const intro = document.createElement('p');
+  intro.className = 'aqvero-sponsored-intro';
+  intro.textContent = config.intro;
+  const grid = document.createElement('div');
+  grid.className = 'aqvero-sponsored-grid';
+
+  config.offers.forEach(offer => {
+    const card = document.createElement('article');
+    card.className = 'aqvero-sponsored-card';
+    const label = document.createElement('span');
+    label.className = 'aqvero-sponsored-label';
+    label.textContent = offer.label;
+    const title = document.createElement('h3');
+    title.textContent = offer.title;
+    const description = document.createElement('p');
+    description.textContent = offer.description;
+    const link = document.createElement('a');
+    link.href = offer.href;
+    link.target = '_blank';
+    link.rel = 'sponsored nofollow noopener noreferrer';
+    link.textContent = offer.cta + ' →';
+    const disclosure = document.createElement('small');
+    disclosure.textContent = 'As an Amazon Associate, AQVERO may earn from qualifying purchases.';
+    card.append(label, title, description, link, disclosure);
+    grid.appendChild(card);
+  });
+  section.append(heading, intro, grid);
+  const style = document.createElement('style');
+  style.textContent = '[data-aqvero-sponsored-amazon]{box-sizing:border-box;max-width:1160px;margin:26px auto;padding:20px;border:1px solid #344866;border-radius:17px;background:linear-gradient(145deg,#14243a,#101a2c);color:#f4f7ff;font-family:system-ui,sans-serif}[data-aqvero-sponsored-amazon] h2{font-size:clamp(20px,3vw,26px);margin:0 0 6px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-intro{margin:0;color:#aebbd0;font-size:12px;line-height:1.6}[data-aqvero-sponsored-amazon] .aqvero-sponsored-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px;border:1px solid #3a506c;border-radius:13px;background:#0e192b}[data-aqvero-sponsored-amazon] .aqvero-sponsored-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#7cebd0}[data-aqvero-sponsored-amazon] h3{font-size:16px;margin:0}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card p{font-size:12px;line-height:1.55;color:#b8c5d9;margin:0}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card a{display:inline-flex;margin-top:auto;padding:9px 12px;border-radius:8px;background:#7cebd0;color:#071a22;text-decoration:none;font-size:11px;font-weight:800}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card a:focus-visible{outline:2px solid #fff;outline-offset:3px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card small{font-size:9px;line-height:1.4;color:#9eabc2}@media(max-width:600px){[data-aqvero-sponsored-amazon]{margin:20px 14px;padding:15px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-grid{grid-template-columns:1fr}}';
+  section.prepend(style);
+  anchor.insertAdjacentElement('afterend', section);
 })();
