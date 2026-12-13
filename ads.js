@@ -694,3 +694,76 @@
   else if (footer && footer.parentNode) footer.parentNode.insertBefore(section, footer);
   else document.body.appendChild(section);
 })();
+
+
+/* AQVERO sponsored Amazon offers: contextual placements on selected pages.
+   Each card opens only its own supplied affiliate destination; no automatic redirects. */
+(() => {
+  'use strict';
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const audible = {
+    label: 'SPONSORED · AMAZON AFFILIATE',
+    title: 'Audible Premium',
+    description: 'Explore Audible membership and audiobook listening options.',
+    href: 'https://amzn.to/3XFjAIr',
+    cta: 'Explore Audible'
+  };
+  const business = {
+    label: 'SPONSORED · AMAZON AFFILIATE',
+    title: 'Amazon Business',
+    description: 'Explore Amazon Business purchasing options for organisations and business needs.',
+    href: 'https://amzn.to/4tQTRso',
+    cta: 'Explore Amazon Business'
+  };
+  const placements = {
+    '/': { title: 'Featured Amazon offers', intro: 'Selected offers from our affiliate partners. Your support helps keep AQVERO free.', offers: [audible, business], anchor: '.home-hero' },
+    '/tools': { title: 'Featured Amazon offers', intro: 'Useful services and business-shopping options, clearly marked as sponsored.', offers: [audible, business], anchor: '.directory-intro' },
+    '/tools/business-suite': { title: 'Business shopping pick', intro: 'A sponsored option for business purchasing.', offers: [business], anchor: 'main > *' },
+    '/tools/students': { title: 'Listen and learn', intro: 'A sponsored audiobook-listening option for study breaks and learning on the go.', offers: [audible], anchor: 'main > *' },
+    '/tools/student-toolkit': { title: 'Listen and learn', intro: 'A sponsored audiobook-listening option for study breaks and learning on the go.', offers: [audible], anchor: 'main > *' }
+  };
+  const config = placements[path];
+  if (!config || document.querySelector('[data-aqvero-sponsored-amazon]')) return;
+  const main = document.querySelector('main');
+  if (!main) return;
+  const anchor = main.querySelector(config.anchor) || main.firstElementChild;
+  if (!anchor) return;
+
+  const section = document.createElement('section');
+  section.setAttribute('data-aqvero-sponsored-amazon', '');
+  section.setAttribute('aria-labelledby', 'aqvero-sponsored-amazon-title');
+  const heading = document.createElement('h2');
+  heading.id = 'aqvero-sponsored-amazon-title';
+  heading.textContent = config.title;
+  const intro = document.createElement('p');
+  intro.className = 'aqvero-sponsored-intro';
+  intro.textContent = config.intro;
+  const grid = document.createElement('div');
+  grid.className = 'aqvero-sponsored-grid';
+
+  config.offers.forEach(offer => {
+    const card = document.createElement('article');
+    card.className = 'aqvero-sponsored-card';
+    const label = document.createElement('span');
+    label.className = 'aqvero-sponsored-label';
+    label.textContent = offer.label;
+    const title = document.createElement('h3');
+    title.textContent = offer.title;
+    const description = document.createElement('p');
+    description.textContent = offer.description;
+    const link = document.createElement('a');
+    link.href = offer.href;
+    link.target = '_blank';
+    link.rel = 'sponsored nofollow noopener noreferrer';
+    link.textContent = offer.cta + ' →';
+    const disclosure = document.createElement('small');
+    disclosure.textContent = 'As an Amazon Associate, AQVERO may earn from qualifying purchases.';
+    card.append(label, title, description, link, disclosure);
+    grid.appendChild(card);
+  });
+  section.append(heading, intro, grid);
+  const style = document.createElement('style');
+  style.textContent = '[data-aqvero-sponsored-amazon]{box-sizing:border-box;max-width:1160px;margin:26px auto;padding:20px;border:1px solid #344866;border-radius:17px;background:linear-gradient(145deg,#14243a,#101a2c);color:#f4f7ff;font-family:system-ui,sans-serif}[data-aqvero-sponsored-amazon] h2{font-size:clamp(20px,3vw,26px);margin:0 0 6px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-intro{margin:0;color:#aebbd0;font-size:12px;line-height:1.6}[data-aqvero-sponsored-amazon] .aqvero-sponsored-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px;border:1px solid #3a506c;border-radius:13px;background:#0e192b}[data-aqvero-sponsored-amazon] .aqvero-sponsored-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#7cebd0}[data-aqvero-sponsored-amazon] h3{font-size:16px;margin:0}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card p{font-size:12px;line-height:1.55;color:#b8c5d9;margin:0}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card a{display:inline-flex;margin-top:auto;padding:9px 12px;border-radius:8px;background:#7cebd0;color:#071a22;text-decoration:none;font-size:11px;font-weight:800}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card a:focus-visible{outline:2px solid #fff;outline-offset:3px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-card small{font-size:9px;line-height:1.4;color:#9eabc2}@media(max-width:600px){[data-aqvero-sponsored-amazon]{margin:20px 14px;padding:15px}[data-aqvero-sponsored-amazon] .aqvero-sponsored-grid{grid-template-columns:1fr}}';
+  section.prepend(style);
+  anchor.insertAdjacentElement('afterend', section);
+})();
