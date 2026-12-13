@@ -30,7 +30,7 @@ function findAjioCampaignId(payload){
  return unique.length===1?{id:unique[0]}:{id:null,count:unique.length};
 }
 async function resolveCampaignId(apiKey,signal){
- const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("limit","1000");url.searchParams.set("page","1");
+ const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("apiKey",apiKey);url.searchParams.set("limit","1000");url.searchParams.set("page","1");
  const response=await fetch(url.toString(),{headers:{"Accept":"application/json","X-Api-Key":apiKey},signal});
  const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{data={message:raw.slice(0,300)};}
  if(!response.ok)throw new Error("Trackier campaign lookup failed ("+response.status+").");
@@ -49,7 +49,7 @@ export async function onRequestPost({request,env}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const campaignId=await resolveCampaignId(apiKey,controller.signal);
-  const upstream=await fetch("https://api.trackier.com/v2/publishers/bulk-deeplink",{method:"POST",headers:{"X-Api-Key":apiKey,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({deeplinks:[{url:productUrl.href}],campaignIds:[String(campaignId)],adParams:{p2:"AQVERO"},encodeURL:false}),signal:controller.signal});
+  const upstream=await fetch("https://api.trackier.com/v2/publishers/bulk-deeplink",{method:"POST",headers:{"X-Api-Key":apiKey,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({deeplinks:[{url:productUrl.href,campaignIds:[String(campaignId)]}],adnParams:{p2:"AQVERO"},encodeURL:false}),signal:controller.signal});
   const raw=await upstream.text();let result;try{result=JSON.parse(raw);}catch{result={message:raw.slice(0,500)};}
   if(!upstream.ok)return json({error:"Trackier rejected the deeplink request.",providerStatus:upstream.status,details:typeof result?.message==="string"?result.message.slice(0,400):undefined},502);
   const deeplink=findTrackingLink(result,productUrl.href);if(!deeplink)return json({error:"Trackier response did not contain a recognised tracking link."},502);
