@@ -38,7 +38,8 @@
     else sessionStorage.setItem('aqveroAdSessionStartedAt', String(sessionStartedAt));
   } catch (_) {}
 
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  let path = window.location.pathname;
+  while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
   const cricketAuctionPage = /^\/games\/cricket-auction(?:\/|$)/.test(path);
   const postGamePage = /^\/games\/cricket-auction\/results(?:\.html)?$/.test(path);
   const gamePage = /^\/games\/(play|minesweeper)(?:\/|\.html|$)/.test(path);
