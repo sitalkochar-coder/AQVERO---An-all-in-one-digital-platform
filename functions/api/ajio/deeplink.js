@@ -30,7 +30,7 @@ function findAjioCampaignId(payload){
  return unique.length===1?{id:unique[0]}:{id:null,count:unique.length};
 }
 async function resolveCampaignId(apiKey,signal){
- const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("apiKey",apiKey);url.searchParams.set("limit","1000");url.searchParams.set("page","1");
+ const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("apiKey",apiKey);url.searchParams.set("limit","1000");url.searchParams.set("page","1");url.searchParams.set("showApproved","1");
  const response=await fetch(url.toString(),{headers:{"Accept":"application/json","X-Api-Key":apiKey},signal});
  const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{data={message:raw.slice(0,300)};}
  if(!response.ok){const error=new Error("Trackier campaign lookup failed.");error.providerStatus=response.status;error.providerDetails=typeof data?.message==="string"?data.message.slice(0,400):typeof data?.error==="string"?data.error.slice(0,400):"Trackier returned an unsuccessful campaign-list response.";throw error;}
