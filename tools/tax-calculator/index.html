@@ -65,63 +65,7 @@
 <script>
 const $=id=>document.getElementById(id);
 const cfg={
-GLOBAL:{symbol:'{symbol:'₹',locale:'en-IN',label:'India FY 2025–26',calc(income){
-const regime=$('regime').value,standard=regime==='new'?75000:50000,ded=regime==='old'?Math.max(0,Number($('deductions').value)||0):0;
-const heads={salary:Number($('inSalary').value)||0,house:Number($('inHouse').value)||0,business:Number($('inBusiness').value)||0,capital:Number($('inCapital').value)||0,other:Number($('inOther').value)||0};
-const normalIncome=Math.max(0,heads.salary+heads.house+heads.business+heads.other),taxable=Math.max(0,normalIncome-standard-ded);
-const slabs=regime==='new'?[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
-let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
-let rebate=0;if(regime==='new'&&taxable<=1200000)rebate=Math.min(tax,60000);if(regime==='old'&&taxable<=500000)rebate=Math.min(tax,12500);
-if(regime==='new'&&taxable>1200000&&tax-rebate>taxable-1200000)rebate=tax-(taxable-1200000);
-tax=Math.max(0,tax-rebate);const cess=tax*.04;return{tax:tax+cess,taxable,rate,extra:'Income heads entered — salary: '+fmt(heads.salary,'IN')+'; house property: '+fmt(heads.house,'IN')+'; business/profession: '+fmt(heads.business,'IN')+'; capital gains entered: '+fmt(heads.capital,'IN')+' (excluded from this preliminary slab estimate pending separate gain-type/rate rules); other sources: '+fmt(heads.other,'IN')+'. Standard deduction: '+fmt(standard,'IN')+'. '+(ded?'Other entered deductions: '+fmt(ded,'IN')+'. ':'')+'Health and education cess: 4%.',caveat:'Preliminary India input prototype: capital gains are not included in the tax figure because their rates/exemptions depend on asset type and dates. House-property loss limits, exemptions, business provisions, special-rate income, surcharge/marginal relief and other detailed rules are not fully modelled.'};
-}},
-US:{symbol:'$',locale:'en-US',label:'United States federal 2025 · Single filer',calc(income){
-const taxable=Math.max(0,income-15000),slabs=[[11925,.10],[48350,.12],[103350,.22],[197300,.24],[250525,.32],[626350,.35],[Infinity,.37]];
-let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
-return{tax,taxable,rate,extra:'Assumed $15,000 standard deduction for a single filer. Federal income tax only.',caveat:'Does not include state/local income tax, payroll taxes, credits, itemized deductions, filing statuses other than single, or other income types.'};
-}},
-UK:{symbol:'£',locale:'en-GB',label:'United Kingdom 2025–26 · England/Wales/Northern Ireland',calc(income){
-let allowance=12570;if(income>100000)allowance=Math.max(0,allowance-(income-100000)/2);const taxable=Math.max(0,income-allowance);
-const bands=[[37700,.20],[125140-12570,.40],[Infinity,.45]];let tax=0,prev=0,rate=0;for(const [limit,r] of bands){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
-return{tax,taxable,rate,extra:'Personal allowance: '+fmt(allowance,'UK')+'. Assumes non-Scottish employment income.',caveat:'Does not include National Insurance, Scottish tax bands, savings/dividend rates, pension relief, benefits or other allowances.'};
-}},
-DE:{symbol:'€',locale:'de-DE',label:'Germany 2025 · Individual income tax',calc(income){
-const x=Math.floor(Math.max(0,income));let tax=0;
-if(x<=12096)tax=0;
-else if(x<=17443){const y=(x-12096)/10000;tax=(932.30*y+1400)*y;}
-else if(x<=68480){const z=(x-17443)/10000;tax=(176.64*z+2397)*z+1015.13;}
-else if(x<=277825)tax=.42*x-10911.92;
-else tax=.45*x-19246.67;
-tax=Math.max(0,Math.floor(tax));const y=(x-12096)/10000,z=(x-17443)/10000;const rate=x>277825?.45:x>68480?.42:x>17443?(2*176.64*z+2397)/10000:x>12096?(2*932.30*y+1400)/10000:0;
-return{tax,taxable:x,rate,extra:'Simplified German 2025 basic income tax formula. Basic tax-free allowance: €12,096.',caveat:'Solidarity surcharge, church tax, social insurance, joint assessment, special expenses and other deductions are excluded. This simplified formula should be checked against the official calculator.'};
-}},
-NL:{symbol:'€',locale:'nl-NL',label:'Netherlands 2025 · Box 1, below AOW age',calc(income){
-const taxable=Math.max(0,income),slabs=[[38441,.3575],[78426,.3756],[Infinity,.495]];let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(taxable>prev){tax+=(Math.min(taxable,limit)-prev)*r;rate=r}if(taxable<=limit)break;prev=limit}
-return{tax,taxable,rate,extra:'Box 1 rates include national insurance contributions for people below state pension age.',caveat:'Tax credits, deductions, 30% ruling, AOW-age variations, Box 2/3 income and other personal circumstances are excluded.'};
-}},
-SG:{symbol:'S$',locale:'en-SG',label:'Singapore YA 2025 · Tax resident',calc(income){
-const slabs=[[20000,0],[30000,.02],[40000,.035],[80000,.07],[120000,.115],[160000,.15],[200000,.18],[240000,.19],[280000,.195],[320000,.20],[Infinity,.22]];let tax=0,prev=0,rate=0;for(const [limit,r] of slabs){if(income>prev){tax+=(Math.min(income,limit)-prev)*r;rate=r}if(income<=limit)break;prev=limit}
-return{tax,taxable:income,rate,extra:'Progressive resident individual rates for Year of Assessment 2025.',caveat:'Personal reliefs, rebates, non-resident rates, foreign income rules and other special cases are excluded.'};
-}}
-};
-function fmt(n,c){const o=cfg[c]||cfg.GLOBAL;return o.symbol+new Intl.NumberFormat(o.locale,{maximumFractionDigits:2}).format(Math.max(0,n))}
-function calculate(){
-const c=$('country').value,conf=cfg[c],india=c==='IN',ids=india?['inSalary','inHouse','inBusiness','inCapital','inOther']:['income'],values=ids.map(id=>$(id).value.trim()===''?NaN:Number($(id).value)),period=india?1:Number($('period').value);if(values.some(v=>!Number.isFinite(v)||v<0||v>1000000000000)||!Number.isFinite(period)||period<=0||period>365){$('tax').textContent='—';$('takehome').textContent='—';$('effective').textContent='—';$('taxable').textContent='—';$('marginal').textContent='—';$('breakdown').textContent='Enter valid non-negative income values and a valid annualization period.';$('taxBar').style.width='0%';return;}const raw=values.reduce((a,v)=>a+v,0),income=raw*period,r=conf.calc(income),effective=income?r.tax/income*100:0;
-const hasUnmodelledCapitalGains=india&&(Number($('inCapital').value)||0)>0;if(c==='GLOBAL'&&(!/^[A-Z]{3}$/.test(String($('globalCurrency').value||'').trim().toUpperCase())||!Number.isFinite(Number($('globalRate').value))||Number($('globalRate').value)<0||Number($('globalRate').value)>100)){ $('tax').textContent='—';$('takehome').textContent='—';$('effective').textContent='—';$('taxable').textContent='—';$('marginal').textContent='—';$('breakdown').textContent='Enter a valid currency code and effective tax rate.';$('taxBar').style.width='0%';return;}
-$('tax').textContent=fmt(r.tax,c);
-$('takehome').textContent=hasUnmodelledCapitalGains?'Not available':fmt(Math.max(0,income-r.tax),c);
-$('effective').textContent=hasUnmodelledCapitalGains?'Not available':effective.toFixed(2)+'%';
-$('taxable').textContent=fmt(r.taxable,c);$('marginal').textContent=(r.rate*100).toFixed(2)+'%';
-$('taxBar').style.width=hasUnmodelledCapitalGains?'0%':Math.min(100,effective)+'%';
-$('periodLabel').textContent=conf.label+' · annualized';
-$('breakdown').innerHTML='<p><strong>Calculation notes</strong><br>'+r.extra+'</p>';
-$('caveat').textContent=r.caveat+' Indicative estimate only. The 85–90% figure is an intended accuracy target for common, straightforward cases, not a promise or guarantee. Actual tax may vary depending on applicable rules and your circumstances.';
-if(hasUnmodelledCapitalGains){$('takehome').title='Not shown because capital gains tax is not calculated in this prototype.';$('effective').title='Not shown because the tax estimate excludes capital gains.'}
-}
-function updateCountry(){const c=$('country').value;for(const id of ['indiaOptions','usOptions','ukOptions','deOptions','nlOptions','sgOptions','globalOptions'])$(id).hidden=true;$(c==='IN'?'indiaOptions':c==='US'?'usOptions':c==='UK'?'ukOptions':c==='DE'?'deOptions':c==='NL'?'nlOptions':c==='SG'?'sgOptions':'globalOptions').hidden=false;$('commonIncomeRow').hidden=c==='IN';$('deductionField').hidden=c!=='IN'||$('regime').value!=='old';$('income').value=c==='US'?'80000':c==='UK'?'50000':c==='DE'?'50000':c==='NL'?'50000':'80000';$('period').value='1';calculate()}
-$('country').addEventListener('change',updateCountry);$('regime').addEventListener('change',()=>{$('deductionField').hidden=$('regime').value!=='old';calculate()});$('calculate').addEventListener('click',calculate);$('income').addEventListener('input',calculate);$('period').addEventListener('change',calculate);$('globalCurrency').addEventListener('input',calculate);$('globalRate').addEventListener('input',calculate);$('deductions').addEventListener('input',calculate);['inSalary','inHouse','inBusiness','inCapital','inOther'].forEach(id=>$(id).addEventListener('input',calculate));$('year').textContent=new Date().getFullYear();updateCountry();
-</script>
-<script src="/ads.js" defer></script></body></html>,locale:'en',label:'Custom rate estimate · user supplied',calc(income){const currency=String($('globalCurrency').value||'USD').trim().toUpperCase();const rate=Number($('globalRate').value);if(!/^[A-Z]{3}$/.test(currency)||!Number.isFinite(rate)||rate<0||rate>100)return{tax:NaN,taxable:income,rate:0,extra:'Enter a valid three-letter currency code and a tax rate from 0 to 100.',caveat:'This is not an official tax model.'};this.symbol=currency+' ';return{tax:income*rate/100,taxable:income,rate:rate/100,extra:'Custom effective rate supplied by you: '+rate+'%. AQVERO applies that percentage to the annual income entered.',caveat:'No country tax law, brackets, deductions, credits, social contributions, residency rules or local taxes are modelled. This is a mathematical estimate only; verify all rules with the relevant tax authority.'};}},
+GLOBAL:{symbol:'USD ',locale:'en',label:'Custom rate estimate · user supplied',calc(income){const currency=String(document.getElementById('globalCurrency').value||'USD').trim().toUpperCase();const rate=Number(document.getElementById('globalRate').value);if(!/^[A-Z]{3}$/.test(currency)||!Number.isFinite(rate)||rate<0||rate>100)return{tax:0,taxable:income,rate:0,extra:'Enter a valid three-letter currency code and a tax rate from 0 to 100.',caveat:'This is not an official tax model.'};this.symbol=currency+' ';return{tax:income*rate/100,taxable:income,rate:rate/100,extra:'Custom effective rate supplied by you: '+rate+'%. AQVERO applies that percentage to the annual income entered.',caveat:'No country tax law, brackets, deductions, credits, social contributions, residency rules or local taxes are modelled. This is a mathematical estimate only; verify all rules with the relevant tax authority.'};}},
 IN:{symbol:'₹',locale:'en-IN',label:'India FY 2025–26',calc(income){
 const regime=$('regime').value,standard=regime==='new'?75000:50000,ded=regime==='old'?Math.max(0,Number($('deductions').value)||0):0;
 const heads={salary:Number($('inSalary').value)||0,house:Number($('inHouse').value)||0,business:Number($('inBusiness').value)||0,capital:Number($('inCapital').value)||0,other:Number($('inOther').value)||0};
