@@ -690,7 +690,8 @@
    Each card opens only its own supplied affiliate destination; no automatic redirects. */
 (() => {
   'use strict';
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/';
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const path = pathParts.length ? '/' + pathParts.join('/') : '/';
   const audible = {
     label: 'SPONSORED · AMAZON AFFILIATE',
     title: 'Audible Premium',
