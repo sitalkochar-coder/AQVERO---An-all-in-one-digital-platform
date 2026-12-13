@@ -1,9 +1,8 @@
 /**
  * Secure AJIO / Trackier deeplink proxy for AQVERO.
- * Required Pages environment variables:
- *   AJIO_TRACKIER_API_KEY (secret)
- *   AJIO_TRACKIER_CAMPAIGN_ID
- * API credentials remain server-side; this endpoint is not exposed as a user-facing generator.
+ * Required Pages environment variable: AJIO_TRACKIER_API_KEY (secret).
+ * The AJIO campaign is discovered from the publisher campaign list; no
+ * manually-entered campaign ID is required.
  */
 const JSON_HEADERS={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:JSON_HEADERS});}
@@ -15,9 +14,33 @@ function findTrackingLink(value,originalUrl){
   for(const item of Object.values(node)){const found=visit(item,depth+1);if(found)return found;}return null;
  }return visit(value);
 }
+function findAjioCampaignId(payload){
+ const candidates=[],seen=new Set(),idKeys=["id","campaign_id","campaignid","campaignId"];
+ function walk(node,depth=0){
+  if(!node||typeof node!=="object"||depth>10||seen.has(node))return;seen.add(node);
+  if(Array.isArray(node)){for(const item of node)walk(item,depth+1);return;}
+  const values=Object.entries(node),text=values.filter(([,v])=>typeof v==="string"||typeof v==="number").map(([k,v])=>k+" "+v).join(" ").toLowerCase();
+  if(text.includes("ajio")){
+   for(const [key,value] of values){if(idKeys.includes(key.toLowerCase())&&(typeof value==="string"||typeof value==="number")&&String(value).trim())candidates.push(String(value).trim());}
+  }
+  for(const value of Object.values(node))walk(value,depth+1);
+ }
+ walk(payload);
+ const unique=[...new Set(candidates)];
+ return unique.length===1?{id:unique[0]}:{id:null,count:unique.length};
+}
+async function resolveCampaignId(apiKey,signal){
+ const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("limit","1000");url.searchParams.set("page","1");
+ const response=await fetch(url.toString(),{headers:{"Accept":"application/json","X-Api-Key":apiKey},signal});
+ const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{data={message:raw.slice(0,300)};}
+ if(!response.ok)throw new Error("Trackier campaign lookup failed ("+response.status+").");
+ const match=findAjioCampaignId(data);
+ if(!match.id)throw new Error(match.count>1?"More than one AJIO campaign matched. Campaign selection needs clarification.":"No AJIO campaign with an identifiable ID was found in your Trackier publisher account.");
+ return match.id;
+}
 export async function onRequestPost({request,env}){
- const apiKey=env.AJIO_TRACKIER_API_KEY,campaignId=env.AJIO_TRACKIER_CAMPAIGN_ID;
- if(!apiKey||!campaignId)return json({error:"AJIO affiliate integration is not configured."},503);
+ const apiKey=env.AJIO_TRACKIER_API_KEY;
+ if(!apiKey)return json({error:"Trackier API key is not configured in Cloudflare Pages."},503);
  let body;try{body=await request.json();}catch{return json({error:"Send valid JSON."},400);}
  const rawUrl=typeof body?.url==="string"?body.url.trim():"";if(!rawUrl||rawUrl.length>2048)return json({error:"A valid AJIO product URL is required."},400);
  let productUrl;try{productUrl=new URL(rawUrl);}catch{return json({error:"The product URL is invalid."},400);}
@@ -25,11 +48,12 @@ export async function onRequestPost({request,env}){
  if(!["http:","https:"].includes(productUrl.protocol)||!(host==="ajio.com"||host.endsWith(".ajio.com"))||productUrl.username||productUrl.password)return json({error:"Only public URLs hosted on ajio.com are accepted."},400);
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
+  const campaignId=await resolveCampaignId(apiKey,controller.signal);
   const upstream=await fetch("https://api.trackier.com/v2/publishers/bulk-deeplink",{method:"POST",headers:{"X-Api-Key":apiKey,"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({deeplinks:[{url:productUrl.href}],campaignIds:[String(campaignId)],adParams:{p2:"AQVERO"},encodeURL:false}),signal:controller.signal});
   const raw=await upstream.text();let result;try{result=JSON.parse(raw);}catch{result={message:raw.slice(0,500)};}
-  if(!upstream.ok)return json({error:"The affiliate provider rejected the request.",providerStatus:upstream.status,details:typeof result?.message==="string"?result.message.slice(0,400):undefined},502);
-  const deeplink=findTrackingLink(result,productUrl.href);if(!deeplink)return json({error:"Provider response did not contain a recognised tracking link."},502);
+  if(!upstream.ok)return json({error:"Trackier rejected the deeplink request.",providerStatus:upstream.status,details:typeof result?.message==="string"?result.message.slice(0,400):undefined},502);
+  const deeplink=findTrackingLink(result,productUrl.href);if(!deeplink)return json({error:"Trackier response did not contain a recognised tracking link."},502);
   return json({success:true,deeplink});
- }catch(error){return json({error:error?.name==="AbortError"?"The affiliate provider timed out.":"Could not reach the affiliate provider."},502);}
+ }catch(error){return json({error:error?.name==="AbortError"?"Trackier request timed out.":error?.message||"Could not reach Trackier."},502);}
  finally{clearTimeout(timeout);}
 }
