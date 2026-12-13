@@ -1,3 +1,76 @@
-<!doctype html><html lang="en"><head><link rel="canonical" href="https://aqvero.in/tools/unit-converter/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Unit Converter — a free browser-based utility from AQVERO."><title>Unit Converter — AQVERO</title><link rel="stylesheet" href="../../styles.css"><style>.wrap{max-width:850px;margin:55px auto;padding:0 22px}.panel{background:#121a2d;border:1px solid #343d5a;border-radius:16px;padding:24px;margin:18px 0}.field{display:block;margin:16px 0 8px;color:#cbd3e5}input,textarea,select{width:100%;padding:13px;background:#0b1020;color:#fff;border:1px solid #39445c;border-radius:9px;font:inherit}textarea{min-height:150px;resize:vertical}.action{margin:14px 8px 0 0;padding:12px 17px;border:0;border-radius:9px;background:#f4f6ff;color:#111629;font-weight:700;cursor:pointer}.secondary{background:#26324b;color:white}.hint{color:#a4aec4;font-size:13px;line-height:1.6}.result{font-size:18px;color:#6de0d2;min-height:26px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}.stat{padding:14px;background:#0b1020;border-radius:10px}.stat b{display:block;font-size:24px;color:#fff}.stat span{font-size:12px;color:#a4aec4}</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3689176550968742" crossorigin="anonymous"></script><script src="/analytics.js" defer></script>    
-</head><body>
-<a class="skip-link" href="#main-content">Skip to main content</a><header class="site-header"><a class="brand" href="../../"><span class="brand-mark">A</span><span>AQVERO</span></a><nav class="nav"><a href="../../#categories">Categories</a><a href="../../#tools">All tools</a></nav></header><main id="main-content" class="wrap"><div class="eyebrow">EVERYDAY UTILITIES</div><h1 style="font-size:clamp(38px,7vw,64px);letter-spacing:-2px">Unit Converter</h1><p class="hero-copy">Convert common length, weight and temperature units instantly.</p><div class="panel"><label class="field" for="kind">Measurement</label><select id="kind"><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option></select><label class="field" for="value">Value</label><input id="value" type="number" step="any" value="1"><div class="stats"><div><label class="field" for="from">From</label><select id="from"></select></div><div><label class="field" for="to">To</label><select id="to"></select></div></div><div class="result" id="result" aria-live="polite"></div></div><p class="hint">Free to use. This tool runs in your browser; the data you enter is not sent to AQVERO.</p><a class="coming-soon" href="../../#categories">← Back to categories</a></main><script>const $=id=>document.getElementById(id),units={length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254},weight:{kg:1,g:.001,mg:.000001,lb:.45359237,oz:.028349523125},temp:{C:'C',F:'F',K:'K'}};function fill(){const k=$('kind').value,keys=Object.keys(units[k]);$('from').innerHTML=$('to').innerHTML=keys.map(x=>'<option value="'+x+'">'+x+'</option>').join('');if(keys.length>1)$('to').selectedIndex=1;convert();}function convert(){const k=$('kind').value,v=Number($('value').value),a=$('from').value,b=$('to').value;if(!Number.isFinite(v)){$('result').textContent='Enter a valid number.';return;}let r;if(k==='temp'){let c=a==='C'?v:a==='F'?(v-32)*5/9:v-273.15;if(c< -273.15){$('result').textContent='Temperature cannot be below absolute zero (−273.15 °C).';return;}r=b==='C'?c:b==='F'?c*9/5+32:c+273.15;}else r=v*units[k][a]/units[k][b];$('result').textContent=Number(r.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})+' '+b;}$('kind').onchange=fill;$('value').oninput=convert;$('from').onchange=convert;$('to').onchange=convert;fill();</script><script src="/ads.js" defer></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="canonical" href="https://aqvero.in/tools/unit-converter/">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Convert length, weight, temperature and area, or calculate land and room areas from dimensions with AQVERO.">
+<title>Unit Converter & Area Calculator — AQVERO</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+.wrap{max-width:900px;margin:55px auto;padding:0 22px}.panel{background:#121a2d;border:1px solid #343d5a;border-radius:16px;padding:24px;margin:18px 0}.field{display:block;margin:16px 0 8px;color:#cbd3e5}input,textarea,select{width:100%;padding:13px;background:#0b1020;color:#fff;border:1px solid #39445c;border-radius:9px;font:inherit}textarea{min-height:150px;resize:vertical}.result{font-size:18px;color:#6de0d2;min-height:26px;margin-top:18px;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}.stat{padding:14px;background:#0b1020;border-radius:10px}.stat b{display:block;font-size:20px;color:#fff;overflow-wrap:anywhere}.stat span{font-size:12px;color:#a4aec4}.hint{color:#a4aec4;font-size:13px;line-height:1.6}.section-title{margin:28px 0 8px}.shape-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}.action{margin:14px 8px 0 0;padding:12px 17px;border:0;border-radius:9px;background:#f4f6ff;color:#111629;font-weight:700;cursor:pointer}.secondary{background:#26324b;color:white}.area-result{font-size:clamp(24px,5vw,34px);font-weight:750;color:#6de0d2;overflow-wrap:anywhere}.unit-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}.unit-list>div{background:#0b1020;padding:12px;border-radius:10px}.unit-list b{display:block;color:#fff;overflow-wrap:anywhere}.unit-list span{font-size:12px;color:#a4aec4}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3689176550968742" crossorigin="anonymous"></script>
+<script src="/analytics.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header"><a class="brand" href="../../"><span class="brand-mark">A</span><span>AQVERO</span></a><nav class="nav"><a href="../../#categories">Categories</a><a href="../../#tools">All tools</a></nav></header>
+<main id="main-content" class="wrap">
+<div class="eyebrow">EVERYDAY UTILITIES</div>
+<h1 style="font-size:clamp(38px,7vw,64px);letter-spacing:-2px">Unit Converter</h1>
+<p class="hero-copy">Convert length, weight, temperature and area instantly. Calculate room, plot and land areas from dimensions.</p>
+<section class="panel" aria-labelledby="convert-heading">
+<h2 id="convert-heading">Unit conversion</h2>
+<label class="field" for="kind">Measurement</label>
+<select id="kind"><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option><option value="area">Area</option></select>
+<label class="field" for="value">Value</label><input id="value" type="number" step="any" value="1">
+<div class="stats"><div><label class="field" for="from">From</label><select id="from"></select></div><div><label class="field" for="to">To</label><select id="to"></select></div></div>
+<div class="result" id="result" aria-live="polite"></div>
+</section>
+<section class="panel" aria-labelledby="area-heading">
+<h2 id="area-heading">Area calculator</h2>
+<p class="hint">Choose a shape, enter its dimensions and get the area in your preferred unit.</p>
+<label class="field" for="shape">Shape</label>
+<select id="shape">
+<option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="circle">Circle</option><option value="trapezoid">Trapezoid</option>
+</select>
+<div class="shape-fields" id="dimension-fields">
+<div id="field-a-wrap"><label class="field" id="label-a" for="dim-a">Length</label><input id="dim-a" type="number" min="0" step="any" placeholder="Enter length"></div>
+<div id="field-b-wrap"><label class="field" id="label-b" for="dim-b">Width</label><input id="dim-b" type="number" min="0" step="any" placeholder="Enter width"></div>
+<div id="field-c-wrap" hidden><label class="field" id="label-c" for="dim-c">Height</label><input id="dim-c" type="number" min="0" step="any" placeholder="Enter height"></div>
+</div>
+<label class="field" for="dimension-unit">Dimension unit</label>
+<select id="dimension-unit"><option value="m">Metres (m)</option><option value="cm">Centimetres (cm)</option><option value="mm">Millimetres (mm)</option><option value="ft">Feet (ft)</option><option value="in">Inches (in)</option><option value="yd">Yards (yd)</option></select>
+<label class="field" for="area-unit">Show area in</label>
+<select id="area-unit">
+<option value="m2">Square metres (m²)</option><option value="ft2">Square feet (ft²)</option><option value="yd2">Square yards (yd²)</option><option value="cm2">Square centimetres (cm²)</option><option value="acre">Acres</option><option value="hectare">Hectares</option><option value="decimal">Decimal / Shotangsho</option><option value="kathaWB">Katha (West Bengal)</option><option value="bighaWB">Bigha (West Bengal)</option>
+</select>
+<div class="result" id="area-error" aria-live="polite"></div>
+<div class="area-result" id="area-result" aria-live="polite">Enter dimensions to calculate.</div>
+<div class="unit-list" id="area-breakdown" aria-live="polite"></div>
+<p class="hint">West Bengal reference values used: 1 decimal = 435.6 ft²; 1 katha = 720 ft²; 1 bigha = 14,400 ft² (20 katha). Katha and bigha vary by region—these values are not universal. Confirm local land records for legal transactions.</p>
+</section>
+<p class="hint">Free to use. Calculations run in your browser; values you enter are not sent to AQVERO.</p>
+<a class="coming-soon" href="../../#categories">← Back to categories</a>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const units={
+ length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254,yd:.9144},
+ weight:{kg:1,g:.001,mg:.000001,lb:.45359237,oz:.028349523125},
+ area:{m2:1,km2:1e6,cm2:.0001,mm2:.000001,ft2:.09290304,in2:.00064516,yd2:.83612736,acre:4046.8564224,hectare:10000},
+ temp:{C:'C',F:'F',K:'K'}
+};
+function fillUnits(){const k=$('kind').value,keys=Object.keys(units[k]);$('from').innerHTML=keys.map(x=>'<option value="'+x+'">'+x+'</option>').join('');$('to').innerHTML=keys.map(x=>'<option value="'+x+'">'+x+'</option>').join('');if(keys.length>1)$('to').selectedIndex=1;convert();}
+function convert(){const k=$('kind').value,v=Number($('value').value),a=$('from').value,b=$('to').value;if($('value').value.trim()===''||!Number.isFinite(v)){$('result').textContent='Enter a valid number.';return;}let r;if(k==='temp'){let c=a==='C'?v:a==='F'?(v-32)*5/9:v-273.15;if(c< -273.15){$('result').textContent='Temperature cannot be below absolute zero (−273.15 °C).';return;}r=b==='C'?c:b==='F'?c*9/5+32:c+273.15;}else r=v*units[k][a]/units[k][b];$('result').textContent=Number(r.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:8})+' '+b;}
+$('kind').addEventListener('change',fillUnits);$('value').addEventListener('input',convert);$('from').addEventListener('change',convert);$('to').addEventListener('change',convert);fillUnits();
+const dimensionFactors={m:1,cm:.01,mm:.001,ft:.3048,in:.0254,yd:.9144};
+const areaFactors={m2:1,ft2:.09290304,yd2:.83612736,cm2:.0001,acre:4046.8564224,hectare:10000,decimal:40.468564224,kathaWB:66.8901888,bighaWB:1337.803776};
+const areaLabels={m2:'m²',ft2:'ft²',yd2:'yd²',cm2:'cm²',acre:'acres',hectare:'hectares',decimal:'decimals',kathaWB:'katha (WB)',bighaWB:'bigha (WB)'};
+function updateShapeFields(){const s=$('shape').value;const labels={rectangle:['Length','Width',''],square:['Side length','',''],triangle:['Base','Height',''],circle:['Radius','',''],trapezoid:['Parallel side A','Parallel side B','Height']};$('label-a').textContent=labels[s][0];$('label-b').textContent=labels[s][1];$('label-c').textContent=labels[s][2];$('field-b-wrap').hidden=s==='square'||s==='circle';$('field-c-wrap').hidden=s!=='trapezoid';$('dim-a').placeholder='Enter '+labels[s][0].toLowerCase();$('dim-b').placeholder='Enter '+(labels[s][1]||'');$('dim-c').placeholder='Enter height';calculateArea();}
+function fmt(n){return Number(n.toPrecision(10)).toLocaleString(undefined,{maximumFractionDigits:6});}
+function calculateArea(){const s=$('shape').value,u=$('dimension-unit').value,f=dimensionFactors[u];const rawA=$('dim-a').value,rawB=$('dim-b').value,rawC=$('dim-c').value;const required=s==='square'||s==='circle'?[rawA]:s==='trapezoid'?[rawA,rawB,rawC]:[rawA,rawB];if(required.some(v=>v.trim()==='')){$('area-error').textContent='';$('area-result').textContent='Enter dimensions to calculate.';$('area-breakdown').innerHTML='';return;}const vals=required.map(Number);if(vals.some(v=>!Number.isFinite(v)||v<0)||vals.every(v=>v===0)){$('area-error').textContent='Enter valid dimensions greater than zero.';$('area-result').textContent='';$('area-breakdown').innerHTML='';return;}const a=Number(rawA)*f,b=Number(rawB)*f,c=Number(rawC)*f;let m2=s==='rectangle'?a*b:s==='square'?a*a:s==='triangle'?.5*a*b:s==='circle'?Math.PI*a*a:.5*(a+b)*c;if(!Number.isFinite(m2)||m2<=0){$('area-error').textContent='Check the dimensions and try again.';$('area-result').textContent='';$('area-breakdown').innerHTML='';return;}$('area-error').textContent='';const selected=$('area-unit').value;$('area-result').textContent=fmt(m2/areaFactors[selected])+' '+areaLabels[selected];const show=['m2','ft2','yd2','acre','hectare','decimal','kathaWB','bighaWB'];$('area-breakdown').innerHTML=show.map(k=>'<div><b>'+fmt(m2/areaFactors[k])+'</b><span>'+areaLabels[k]+'</span></div>').join('');}
+['shape','dimension-unit','area-unit','dim-a','dim-b','dim-c'].forEach(id=>$(id).addEventListener(id==='dim-a'||id==='dim-b'||id==='dim-c'?'input':'change',id==='shape'?updateShapeFields:calculateArea));updateShapeFields();
+</script>
+<script src="/ads.js" defer></script>
+</body></html>
