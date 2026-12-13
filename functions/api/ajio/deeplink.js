@@ -15,17 +15,29 @@ function findTrackingLink(value,originalUrl){
  }return visit(value);
 }
 function findAjioCampaignId(payload){
- const candidates=[],seen=new Set(),idKeys=["id","campaign_id","campaignid","campaignId"];
- function walk(node,depth=0){
-  if(!node||typeof node!=="object"||depth>10||seen.has(node))return;seen.add(node);
-  if(Array.isArray(node)){for(const item of node)walk(item,depth+1);return;}
-  const values=Object.entries(node),text=values.filter(([,v])=>typeof v==="string"||typeof v==="number").map(([k,v])=>k+" "+v).join(" ").toLowerCase();
-  if(text.includes("ajio")){
-   for(const [key,value] of values){if(idKeys.includes(key.toLowerCase())&&(typeof value==="string"||typeof value==="number")&&String(value).trim())candidates.push(String(value).trim());}
+ const idKeys=new Set(["id","_id","campaign_id","campaignid","campaignid","campaign"]);
+ const seen=new Set(),candidates=[];
+ function inspect(node,depth=0){
+  if(!node||typeof node!=="object"||depth>12||seen.has(node))return {text:[],ids:[]};
+  seen.add(node);
+  const text=[],ids=[];
+  if(Array.isArray(node)){
+   for(const item of node){const child=inspect(item,depth+1);text.push(...child.text);ids.push(...child.ids);}
+   return {text,ids};
   }
-  for(const value of Object.values(node))walk(value,depth+1);
+  for(const [key,value] of Object.entries(node)){
+   if(typeof value==="string"||typeof value==="number"){
+    text.push(String(key)+" "+String(value));
+    if(idKeys.has(key.toLowerCase())&&String(value).trim())ids.push(String(value).trim());
+   }else if(value&&typeof value==="object"){
+    const child=inspect(value,depth+1);text.push(...child.text);ids.push(...child.ids);
+   }
+  }
+  const combined=text.join(" ").toLowerCase();
+  if(combined.includes("ajio"))candidates.push(...ids);
+  return {text,ids};
  }
- walk(payload);
+ inspect(payload);
  const unique=[...new Set(candidates)];
  return unique.length===1?{id:unique[0]}:{id:null,count:unique.length};
 }
