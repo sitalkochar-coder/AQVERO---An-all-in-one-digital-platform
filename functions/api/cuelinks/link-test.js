@@ -1,6 +1,6 @@
 /**
  * AQVERO Cuelinks API v3 write:links diagnostic.
- * POST /api/cuelinks/link-test with a supported Amazon.in or Flipkart product URL.
+ * POST /api/cuelinks/link-test with any public HTTPS merchant or product URL.
  * Server-side only; never exposes the API key or full tracking URL.
  * This test creates a link conversion at Cuelinks but does not publish it.
  */
@@ -35,7 +35,7 @@ export async function onRequestGet() {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AQVERO Cuelinks Test</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0b1220;color:#e8eef8;font:16px system-ui,sans-serif}.panel{width:min(100%,520px);padding:24px;border:1px solid #263751;border-radius:18px;background:#121d30}h1{font-size:22px;margin:0 0 8px}p{color:#aebbd0;line-height:1.5}.url{padding:12px;border-radius:10px;background:#0b1526;overflow-wrap:anywhere;font-size:14px}button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:10px;background:#16b8ad;color:#062321;font-weight:700;font-size:16px}button:disabled{opacity:.55}pre{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;border:1px solid #263751;border-radius:10px;padding:14px;margin-top:16px;font:13px ui-monospace,monospace}.note{font-size:13px}
-</style></head><body><main class="panel"><h1>Cuelinks link conversion test</h1><p>This one-time diagnostic tests Cuelinks conversion for this Flipkart product. It does not publish a link or show the tracking URL.</p><div class="url"><b>Product URL</b><br>https://dl.flipkart.com/s/ydwxhXNNNN</div><button id="run">Run link test</button><pre id="result" role="status"></pre><p class="note">The request is sent only after you tap the button. No API key entry is needed.</p></main>
+</style></head><body><main class="panel"><h1>Cuelinks link conversion test</h1><p>Test any public merchant or product URL with Cuelinks. It does not publish a link or show the tracking URL.</p><div class="url"><b>Product URL</b><br>https://www.tatacliq.com/wrogn-mens-beige-slim-fit-solid-sweater/p-mp000000031736654</div><button id="run">Run link test</button><pre id="result" role="status"></pre><p class="note">The request is sent only after you tap the button. No API key entry is needed.</p></main>
 <script>
 const b=document.getElementById('run'),o=document.getElementById('result');
 b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Testing…';o.style.display='block';o.textContent='Contacting Cuelinks…';try{const r=await fetch('/api/cuelinks/link-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://dl.flipkart.com/s/ydwxhXNNNN'})});const d=await r.json();o.textContent=JSON.stringify(d,null,2)}catch(e){o.textContent='Request failed: '+(e.message||'Network error')}finally{b.disabled=false;b.textContent='Run test again'}});
@@ -60,27 +60,29 @@ export async function onRequestPost({ request, env }) {
   try {
     destination = new URL(String(body?.url || ""));
   } catch {
-    return json({ success: false, stage: "input", message: "A valid HTTPS Amazon.in or Flipkart product URL is required." }, 400);
+    return json({ success: false, stage: "input", message: "Enter a valid absolute HTTPS merchant or product URL." }, 400);
   }
 
   const host = destination.hostname.toLowerCase();
-  const isAmazon = ["amazon.in", "www.amazon.in"].includes(host) &&
-    /^\/dp\/[A-Z0-9]{10}(?:\/|$)/i.test(destination.pathname);
-  const isFlipkart = ["flipkart.com", "www.flipkart.com"].includes(host) &&
-    /^\/(?:p|s)\/[A-Za-z0-9_-]+(?:\/|$)/i.test(destination.pathname);
-  const isFlipkartShort = host === "dl.flipkart.com" &&
-    /^\/s\/[A-Za-z0-9_-]+(?:\/|$)/i.test(destination.pathname);
-
-  if (destination.protocol !== "https:" || !(isAmazon || isFlipkart || isFlipkartShort)) {
-    return json({ success: false, stage: "input", message: "For this controlled test, provide an Amazon.in product URL or a Flipkart product/short URL." }, 400);
+  const isIpLiteral = /^\\[?[0-9a-f:.]+\\]?$/i.test(host);
+  const blockedSuffixes = [".localhost", ".local", ".internal", ".test", ".invalid", ".example"];
+  if (
+    destination.protocol !== "https:" ||
+    !host ||
+    !host.includes(".") ||
+    isIpLiteral ||
+    host === "localhost" ||
+    blockedSuffixes.some(suffix => host.endsWith(suffix)) ||
+    destination.username ||
+    destination.password ||
+    (destination.port && destination.port !== "443")
+  ) {
+    return json({ success: false, stage: "input", message: "Only public merchant URLs using HTTPS on the standard web port are accepted." }, 400);
   }
 
-  // Strip query/ref parameters from standard product URLs. Preserve the Flipkart short-link path so Cuelinks can resolve it.
-  const cleanUrl = isAmazon
-    ? "https://www.amazon.in" + destination.pathname.split("/").slice(0, 3).join("/")
-    : isFlipkartShort
-      ? "https://dl.flipkart.com" + destination.pathname
-      : "https://" + host + destination.pathname;
+  // Preserve the merchant path and query; remove only the fragment.
+  destination.hash = "";
+  const cleanUrl = destination.toString();
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
