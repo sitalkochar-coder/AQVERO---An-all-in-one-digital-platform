@@ -30,6 +30,19 @@ function safeHost(value) {
   }
 }
 
+export async function onRequestGet() {
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AQVERO Cuelinks Test</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0b1220;color:#e8eef8;font:16px system-ui,sans-serif}.panel{width:min(100%,520px);padding:24px;border:1px solid #263751;border-radius:18px;background:#121d30}h1{font-size:22px;margin:0 0 8px}p{color:#aebbd0;line-height:1.5}.url{padding:12px;border-radius:10px;background:#0b1526;overflow-wrap:anywhere;font-size:14px}button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:10px;background:#16b8ad;color:#062321;font-weight:700;font-size:16px}button:disabled{opacity:.55}pre{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;border:1px solid #263751;border-radius:10px;padding:14px;margin-top:16px;font:13px ui-monospace,monospace}.note{font-size:13px}
+</style></head><body><main class="panel"><h1>Cuelinks link conversion test</h1><p>This one-time diagnostic tests Cuelinks conversion for this Amazon India product. It does not publish a link or show the tracking URL.</p><div class="url"><b>Product URL</b><br>https://www.amazon.in/dp/B07DD1HLHP</div><button id="run">Run link test</button><pre id="result" role="status"></pre><p class="note">The request is sent only after you tap the button. No API key entry is needed.</p></main>
+<script>
+const b=document.getElementById('run'),o=document.getElementById('result');
+b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Testing…';o.style.display='block';o.textContent='Contacting Cuelinks…';try{const r=await fetch('/api/cuelinks/link-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://www.amazon.in/dp/B07DD1HLHP'})});const d=await r.json();o.textContent=JSON.stringify(d,null,2)}catch(e){o.textContent='Request failed: '+(e.message||'Network error')}finally{b.disabled=false;b.textContent='Run test again'}});
+</script></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+}
+
 export async function onRequestPost({ request, env }) {
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
