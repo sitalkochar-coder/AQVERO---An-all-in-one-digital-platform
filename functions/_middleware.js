@@ -57,6 +57,11 @@ export async function onRequest(context) {
   const additions = [];
   if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?script\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/script.js?v=search-html-2" defer></script>');
   if (!/\bsrc\s*=\s*["'](?:\/|\.\/)?ads\.js(?:[?#][^"']*)?["']/i.test(html)) additions.push('<script src="/ads.js" defer></script>');
+  // Install the original Cuelinks publisher snippet on every successful HTML page.
+  // Keep the guard so a page that already includes it is never double-loaded.
+  if (!html.includes("cuelinksv2.js") && !html.includes("var cId = '342510'")) {
+    additions.push("<script type='text/javascript'>\\n      var cId = '342510';\\n      (function(d, t) {\\n        var s = document.createElement('script');\\n        s.type = 'text/javascript';\\n        s.async = true;\\n        s.src = (document.location.protocol == 'https:' ? 'https://cdn0.cuelinks.com/js/' : 'http://cdn0.cuelinks.com/js/') + 'cuelinksv2.js';\\n        document.getElementsByTagName('body')[0].appendChild(s);\\n      }());\\n    </script>");
+  }
   const updated = additions.length
     ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
     : html;
