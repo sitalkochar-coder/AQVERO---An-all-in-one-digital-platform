@@ -34,7 +34,7 @@ export async function onRequestGet({ env }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const upstream = await fetch("https://developers.cuelinks.com/pub_api/v3/campaigns", {
+    const upstream = await fetch("https://developers.cuelinks.com/pub_api/v3/campaigns.json", {
       method: "GET",
       headers: {
         "Authorization": "Token " + apiKey.trim(),
@@ -42,7 +42,6 @@ export async function onRequestGet({ env }) {
         "Content-Type": "application/json"
       },
       signal: controller.signal,
-      redirect: "error"
     });
 
     const raw = await upstream.text();
@@ -88,7 +87,9 @@ export async function onRequestGet({ env }) {
     return json({
       success: false,
       stage: error?.name === "AbortError" ? "timeout" : "network",
-      message: error?.name === "AbortError" ? "Cuelinks API request timed out." : "AQVERO could not reach the Cuelinks API host."
+      errorName: typeof error?.name === "string" ? error.name : "UnknownError",
+      causeCode: typeof error?.cause?.code === "string" ? error.cause.code.slice(0, 80) : null,
+      message: error?.name === "AbortError" ? "Cuelinks API request timed out." : "Cuelinks request failed before receiving an HTTP response."
     }, 502);
   } finally {
     clearTimeout(timeout);
