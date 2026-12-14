@@ -35,7 +35,7 @@ export async function onRequest(context) {
     }));
   }
 
-  if (requestUrl.hostname === LEGACY_HOST && (method === "GET" || method === "HEAD")) {
+  if (requestUrl.hostname === LEGACY_HOST && !requestUrl.pathname.startsWith("/api/") && (method === "GET" || method === "HEAD")) {
     const destination = new URL(requestUrl.pathname + requestUrl.search, CANONICAL_ORIGIN);
     return withSecurityHeaders(Response.redirect(destination.toString(), 301));
   }
