@@ -50,7 +50,7 @@ h1{font-size:22px;margin:4px 0 8px}p{color:#b9c5d8;line-height:1.5}button{border
  $('filter').addEventListener('input',render);
  $('csv').addEventListener('click',()=>{const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"',lines=[['Brand','Domain','Access status','Campaign ID'].map(esc).join(',')];
   for(const r of records)lines.push([r.brand,r.domain,r.accessStatus,r.id].map(esc).join(','));
-  const blob=new Blob(['\\ufeff'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='aqvero-cuelinks-affiliations.csv';a.click();URL.revokeObjectURL(url);
  });
  $('start').addEventListener('click',async()=>{if(finished)return;$('start').disabled=true;$('status').textContent='Connecting to Cuelinks…';
