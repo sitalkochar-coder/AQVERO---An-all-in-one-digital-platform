@@ -5,7 +5,9 @@ export async function onRequest({ request }) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "private, no-store",
-      "x-content-type-options": "nosniff"
+      "x-content-type-options": "nosniff",
+      // This endpoint is consumed by the AQVERO app, not intended as a search result.
+      "x-robots-tag": "noindex, nofollow, noarchive"
     }
   });
 }
