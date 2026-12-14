@@ -29,11 +29,16 @@ h1{font-size:22px;margin:4px 0 8px}p{color:#b9c5d8;line-height:1.5}button{border
  async function getPage(page){
   let last;
   for(let attempt=0;attempt<3;attempt++){
-   try{const response=await fetch(endpoint+'?page='+page,{cache:'no-store'});const data=await response.json();
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+   try{
+    const response=await fetch(endpoint+'?page='+page,{cache:'no-store',signal:controller.signal});
+    const raw=await response.text();let data;
+    try{data=JSON.parse(raw);}catch{throw new Error('API returned a non-JSON response (HTTP '+response.status+').');}
     if(!response.ok||!data.success)throw new Error(data.message||('HTTP '+response.status));
     if(Number(data.page)!==page)throw new Error('Provider returned unexpected page '+data.page);
     return data;
-   }catch(e){last=e;if(attempt<2)await sleep(700*(attempt+1));}
+   }catch(e){last=e?.name==='AbortError'?new Error('Request timed out after 20 seconds.'):e;if(attempt<2)await sleep(700*(attempt+1));}
+   finally{clearTimeout(timer);}
   }throw last||new Error('Page failed');
  }
  function classify(){const c={approved:0,open:0,pending:0,other:0};
