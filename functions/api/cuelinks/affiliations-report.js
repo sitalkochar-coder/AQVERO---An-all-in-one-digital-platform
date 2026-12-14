@@ -4,7 +4,7 @@
  * No credentials or tracking URLs are exposed.
  */
 export async function onRequestGet() {
-  const html = \`<!doctype html>
+  const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AQVERO · Cuelinks affiliation report</title>
 <style>
@@ -68,7 +68,7 @@ h1{font-size:22px;margin:4px 0 8px}p{color:#b9c5d8;line-height:1.5}button{border
   }catch(e){$('status').textContent='Could not start scan: '+String(e.message||e);$('start').disabled=false;}
  });
 })();
-</script></body></html>\`;
+</script></body></html>`;
   return new Response(html, { headers: {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store",
