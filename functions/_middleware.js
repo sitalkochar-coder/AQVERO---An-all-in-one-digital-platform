@@ -60,7 +60,17 @@ export async function onRequest(context) {
   // Install the original Cuelinks publisher snippet on every successful HTML page.
   // Keep the guard so a page that already includes it is never double-loaded.
   if (!html.includes("cuelinksv2.js") && !html.includes("var cId = '342510'")) {
-    additions.push("<script type='text/javascript'>var cId = '342510';(function(d,t){var s=document.createElement('script');s.type='text/javascript';s.async=true;s.src=(document.location.protocol=='https:'?'https://cdn0.cuelinks.com/js/':'http://cdn0.cuelinks.com/js/')+'cuelinksv2.js';document.getElementsByTagName('body')[0].appendChild(s);}());</script>");
+    additions.push(`<script type='text/javascript'>
+      var cId = '342510';
+
+      (function(d, t) {
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.async = true;
+        s.src = (document.location.protocol == 'https:' ? 'https://cdn0.cuelinks.com/js/' : 'http://cdn0.cuelinks.com/js/')  + 'cuelinksv2.js';
+        document.getElementsByTagName('body')[0].appendChild(s);
+      }());
+    </script>`);
   }
   const updated = additions.length
     ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
