@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AQVERO · Cuelinks Link Test</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8eef8;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}.panel{width:min(100%,520px);background:#121d30;border:1px solid #263751;border-radius:18px;padding:24px}h1{font-size:22px;margin:0 0 8px}p{color:#aebbd0;line-height:1.5}.product{padding:12px;border-radius:10px;background:#0b1526;overflow-wrap:anywhere;font-size:14px}.btn{width:100%;padding:14px;border:0;border-radius:10px;background:#16b8ad;color:#062321;font-weight:700;font-size:16px;margin-top:18px}.btn:disabled{opacity:.55}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;border:1px solid #263751;border-radius:10px;padding:14px;margin-top:16px;font:13px ui-monospace,monospace;display:none}.note{font-size:13px}
+</style>
+</head>
+<body>
+<main class="panel">
+<h1>Cuelinks link conversion test</h1>
+<p>This one-time diagnostic checks whether AQVERO can convert the selected Amazon India product URL through Cuelinks. It does not publish a link or display the tracking URL.</p>
+<div class="product"><strong>Test product URL</strong><br>https://www.amazon.in/dp/B07DD1HLHP</div>
+<button class="btn" id="run">Run link test</button>
+<div class="result" id="result" role="status"></div>
+<p class="note">The request is sent only when you tap the button. Do not enter or share your API key here.</p>
+</main>
+<script>
+const button=document.getElementById('run');
+const output=document.getElementById('result');
+button.addEventListener('click',async()=>{
+  button.disabled=true;button.textContent='Testing…';output.style.display='block';output.textContent='Contacting AQVERO…';
+  try{
+    const response=await fetch('/api/cuelinks/link-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://www.amazon.in/dp/B07DD1HLHP'})});
+    const data=await response.json();
+    output.textContent=JSON.stringify(data,null,2);
+  }catch(error){output.textContent='Request failed: '+(error&&error.message?error.message:'Network error');}
+  finally{button.disabled=false;button.textContent='Run test again';}
+});
+</script>
+</body>
+</html>
