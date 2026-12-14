@@ -41,6 +41,9 @@ export async function onRequest(context) {
   }
 
   const response = await context.next();
+  // API routes may intentionally serve standalone HTML tools/reports. Do not inject site-wide search or advertising scripts into them.
+  if (requestUrl.pathname.startsWith("/api/")) return withSecurityHeaders(response);
+
   const contentType = response.headers.get("content-type") || "";
   if (method !== "GET" || !contentType.toLowerCase().includes("text/html") || response.status !== 200) {
     return withSecurityHeaders(response);
