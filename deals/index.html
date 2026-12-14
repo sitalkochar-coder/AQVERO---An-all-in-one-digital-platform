@@ -113,7 +113,7 @@ async function generateAjioAffiliateLink(productUrl,productName){
  try{
   const response=await fetch('/api/ajio/deeplink',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({url:productUrl})});
   const result=await response.json();
-  if(!response.ok||result.success!==true||typeof result.deeplink!=='string'||!/^https?:\\/\\//i.test(result.deeplink))throw new Error('Purchase option unavailable');
+  if(!response.ok||result.success!==true||typeof result.deeplink!=='string'||!/^https?:\/\//i.test(result.deeplink))throw new Error('Purchase option unavailable');
   box.replaceChildren(title,meta);
   const buy=document.createElement('button');buy.type='button';buy.textContent='Buy on AJIO ↗';
   buy.addEventListener('click',()=>{window.open(result.deeplink,'_blank','noopener,noreferrer')});
