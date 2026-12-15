@@ -5,12 +5,12 @@
  if(!start||!status)return;
  let records=[],failed=[],finished=false;
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- async function getPage(page){
+ async function getPage(page,token){
   let last;
   for(let attempt=0;attempt<3;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
    try{
-    const response=await fetch(endpoint+'?page='+page,{cache:'no-store',signal:controller.signal});
+    const response=await fetch(endpoint+'?page='+page,{cache:'no-store',signal:controller.signal,headers:{'Authorization':'Bearer '+token}});
     const raw=await response.text();let data;
     try{data=JSON.parse(raw);}catch{throw new Error('API returned non-JSON (HTTP '+response.status+').');}
     if(!response.ok||!data.success)throw new Error(data.message||('HTTP '+response.status));
@@ -43,15 +43,17 @@
  });
  start.addEventListener('click',async()=>{
   if(start.disabled||finished)return;
-  start.disabled=true;status.textContent='Connecting to AQVERO…';
+  const token=$('token').value.trim();
+  if(token.length<24){status.textContent='Enter the AQVERO diagnostic token to continue.';return;}
+  start.disabled=true;status.textContent='Connecting securely to AQVERO…';
   try{
-   const first=await getPage(1),totalPages=Number(first.totalPages)||1;
+   const first=await getPage(1,token),totalPages=Number(first.totalPages)||1;
    $('total').textContent=Number(first.totalCampaigns)||'Unknown';
    $('progress').max=totalPages;$('progress').value=0;
    const seen=new Set(),add=data=>{for(const r of data.campaigns||[]){const key=String(r.id??(r.brand+'|'+r.domain));if(!seen.has(key)){seen.add(key);records.push(r);}}};
    add(first);let completed=1;$('done').textContent=completed;$('progress').value=completed;classify();render();
    let next=2;
-   const worker=async()=>{while(next<=totalPages){const page=next++;try{add(await getPage(page));completed++;}catch(e){failed.push({page,message:String(e.message||e)});}
+   const worker=async()=>{while(next<=totalPages){const page=next++;try{add(await getPage(page,token));completed++;}catch(e){failed.push({page,message:String(e.message||e)});}
     $('done').textContent=completed;$('progress').value=completed;
     $('detail').textContent='Scanned '+completed+' of '+totalPages+' pages · '+records.length+' unique campaigns · '+failed.length+' failed pages';
     classify();render();await sleep(180);
@@ -61,7 +63,9 @@
    status.textContent=finished?'Scan complete. All pages were retrieved.':'Scan incomplete. Some pages failed; do not treat this as complete.';
    $('errors').textContent=failed.length?'Failed pages: '+failed.map(x=>x.page+' ('+x.message+')').join('; '):'No failed pages.';
    $('csv').disabled=records.length===0;$('filter').disabled=false;
-   start.textContent=failed.length?'Scan finished with errors':'Scan complete';
+   start.textContent=failed.length?'Retry failed scan':'Scan complete';
+   if(!failed.length)$('token').value='';
+   else start.disabled=false;
   }catch(e){status.textContent='Could not start scan: '+String(e.message||e);start.disabled=false;}
  });
  start.disabled=false;
