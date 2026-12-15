@@ -127,3 +127,5 @@ jobs:
         run: node scripts/test-diagnostic-auth.mjs
       - name: Test Cuelinks conversion URL safety
         run: node scripts/test-cuelinks-convert.mjs
+      - name: Test AJIO deeplink URL safety
+        run: node scripts/test-ajio-deeplink-safety.mjs
