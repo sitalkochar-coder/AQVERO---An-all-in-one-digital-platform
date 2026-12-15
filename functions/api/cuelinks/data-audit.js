@@ -52,6 +52,26 @@ function inspect(records) {
     possibleProductField: item.possibleProductField
   }));
 }
+function safeSamples(records, type) {
+  const pick = (obj, keys) => {
+    const out = {};
+    for (const key of keys) {
+      const value = obj?.[key];
+      if (value === null || value === undefined) continue;
+      if (typeof value === "string") {
+        const clean = value.replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[link omitted]").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 260);
+        if (clean) out[key] = clean;
+      } else if (typeof value === "number" || typeof value === "boolean") out[key] = value;
+      else if (key === "categories" && Array.isArray(value)) out.categories = value.slice(0, 8).map(x => typeof x === "string" ? x.slice(0,80) : ({name: typeof x?.name === "string" ? x.name.slice(0,80) : undefined, id: Number.isFinite(x?.id) ? x.id : undefined}));
+      else if (key === "countries" && Array.isArray(value)) out.countries = value.slice(0, 12).map(x => ({name: typeof x?.name === "string" ? x.name.slice(0,80) : undefined, iso: typeof x?.iso === "string" ? x.iso.slice(0,8) : undefined}));
+    }
+    return out;
+  };
+  const keys = type === "offers"
+    ? ["id","title","description","offer_type","campaign_id","campaign_name","coupon_code","categories","start_date","end_date","status"]
+    : ["id","name","domain","campaign_type","access_status","categories","countries","deeplink_allowed","is_featured","payout","payout_currency","payout_type","cookie_duration"];
+  return (records || []).slice(0,5).map(record => pick(record, keys));
+}
 export async function onRequestGet({ request, env }) {
   const key = env.CUELINKS_API_KEY;
   if (typeof key !== "string" || !key.trim()) return json({success:false,stage:"configuration",message:"Cuelinks API key is not configured."},503);
@@ -73,7 +93,7 @@ export async function onRequestGet({ request, env }) {
     const records = Array.isArray(payload?.data)?payload.data:Array.isArray(payload?.[type])?payload[type]:Array.isArray(payload?.data?.[type])?payload.data[type]:null;
     if (!records) return json({success:false,stage:"response-shape",providerStatus:upstream.status,topLevelKeys:Object.keys(payload||{}).slice(0,20),message:"Could not identify the record array."},502);
     const meta = payload?.meta && typeof payload.meta==="object"?payload.meta:{};
-    return json({success:true,type,page:Number(meta.page)||page,perPage:Number(meta.per_page)||records.length,total:Number(meta.total)||null,totalPages:Number(meta.total_pages)||null,nextPage:meta.next_page==null?null:Number(meta.next_page),recordCount:records.length,fields:inspect(records),note:"Field structure and presence counts only. Field values and affiliate URLs are never returned."});
+    const includeSamples = url.searchParams.get("samples") === "1";\n    return json({success:true,type,page:Number(meta.page)||page,perPage:Number(meta.per_page)||records.length,total:Number(meta.total)||null,totalPages:Number(meta.total_pages)||null,nextPage:meta.next_page==null?null:Number(meta.next_page),recordCount:records.length,fields:inspect(records),...(includeSamples?{safeSamples:safeSamples(records,type)}:{}),note:includeSamples?"Only allowlisted descriptive fields are shown; links, URLs, credentials and raw records are omitted.":"Field structure and presence counts only. Field values and affiliate URLs are never returned."});
   } catch(error) {
     return json({success:false,stage:error?.name==="AbortError"?"timeout":"network",message:error?.name==="AbortError"?"Cuelinks request timed out.":"Cuelinks request failed."},502);
   } finally { clearTimeout(timeout); }
