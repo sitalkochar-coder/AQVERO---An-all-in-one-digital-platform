@@ -565,11 +565,13 @@
 
   function loadImmediateCorePlacements() {
     if (document.visibilityState !== 'visible') return;
-    // Fixed responsive bottom banner is retained on every eligible page,
-    // including active games and Cricket Auction. No other Adsterra units load.
+    // Keep the responsive bottom banner on every eligible page, including games.
     if (!document.querySelector('.aqvero-ad-bottom')) {
       createAdsterraSlot('bottom', 0, { persistent: true });
     }
+    // Add the existing NativeBanner at the end of eligible non-game content.
+    // Its own guard excludes active games, Cricket Auction and post-game screens.
+    loadNativeBannerPlacement();
   }
 
   // Generation/download opportunities are counted per browser tab session.
