@@ -2,7 +2,7 @@
  * AQVERO Cuelinks API v3 read-only offers diagnostic.
  * Requires Cloudflare Pages secret: CUELINKS_API_KEY.
  * Tests read:offers only. Does not create links or change account settings.
- * Never returns the API key or affiliate tracking URLs.
+ * Never returns the API key, raw offer records, or affiliate tracking URLs.
  */
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -28,6 +28,53 @@ function safeSample(record) {
     }
   }
   return sample;
+}
+
+// Return structure only: never return field values, URLs, or full provider records.
+function inspectShape(value, prefix = "", depth = 0, output = new Map()) {
+  if (depth > 3 || value === null) return output;
+  if (Array.isArray(value)) {
+    const path = prefix || "$";
+    output.set(path, "array");
+    if (value.length) {
+      const first = value.find(item => item !== null);
+      if (first !== undefined) inspectShape(first, path + "[]", depth + 1, output);
+    }
+    return output;
+  }
+  if (typeof value === "object") {
+    for (const [key, child] of Object.entries(value).slice(0, 100)) {
+      const path = prefix ? prefix + "." + key : key;
+      const type = child === null ? "null" : Array.isArray(child) ? "array" : typeof child;
+      output.set(path, type);
+      if (child && typeof child === "object") inspectShape(child, path, depth + 1, output);
+    }
+    return output;
+  }
+  if (prefix) output.set(prefix, typeof value);
+  return output;
+}
+
+function schemaSummary(records) {
+  const fields = new Map();
+  for (const record of (records || []).slice(0, 30)) {
+    for (const [path, type] of inspectShape(record)) {
+      const existing = fields.get(path) || new Set();
+      existing.add(type);
+      fields.set(path, existing);
+    }
+  }
+  const entries = [...fields.entries()].slice(0, 250).map(([path, types]) => ({
+    path,
+    types: [...types].sort(),
+    possibleProductField: /product|sku|gtin|ean|upc|brand|image|price|currency|merchant|retailer|url|link|catalog|availability|stock/i.test(path),
+    urlLikeField: /url|link|href|image/i.test(path)
+  }));
+  return {
+    recordsInspected: Math.min((records || []).length, 30),
+    fieldCount: entries.length,
+    fields: entries
+  };
 }
 
 export async function onRequestGet({ env }) {
@@ -92,8 +139,9 @@ export async function onRequestGet({ env }) {
       offerCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
       sampleOffer: records?.length ? safeSample(records[0]) : null,
+      offerSchema: records ? schemaSummary(records) : null,
       message: records
-        ? "Cuelinks offers endpoint responded successfully."
+        ? "Cuelinks offers endpoint responded successfully; schema inspection contains field names and types only."
         : "Authentication succeeded, but the offers response shape needs inspection."
     });
   } catch (error) {
