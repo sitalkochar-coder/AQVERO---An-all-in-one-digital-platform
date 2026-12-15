@@ -1,6 +1,9 @@
 name: AQVERO X Cloudflare Pages deployment
 
 on:
+  push:
+    branches:
+      - aqvero-x
   workflow_dispatch:
 
 permissions:
