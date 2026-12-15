@@ -1,4 +1,61 @@
-/* AQVERO advertising.
+  'use strict';
+
+  // Shared monetization policy for aqvero.in, www.aqvero.in and x.aqvero.in.
+  // This is a density profile, not a per-visitor frequency cap.
+  const hostname = String(window.location.hostname || '').toLowerCase();
+  const isAQVEROX = hostname === 'x.aqvero.in';
+  const monetizationProfile = Object.freeze({
+    version: 1,
+    hostname,
+    experience: isAQVEROX ? 'x' : 'standard',
+    networks: Object.freeze({
+      affiliate: 'primary',
+      adsense: 'when-approved-and-available',
+      adsterra: 'last-resort-backup',
+      monetag: 'excluded'
+    }),
+    campaignPolicy: Object.freeze({
+      approvedCampaignsOnly: true,
+      refreshHours: 12,
+      refreshFallbackHours: 24,
+      countryFirst: true,
+      neighbouringCountryFallback: 'confirmed-delivery-or-service-only',
+      internationalFallback: 'confirmed-eligibility-only',
+      replacement: ['same-or-related-category', 'best-approved-category', 'empty-slot'],
+      ranking: ['brand-trust', 'purchase-probability', 'expected-rpm', 'confirmed-cpc'],
+      requireVerifiedTracking: true
+    }),
+    density: Object.freeze(isAQVEROX ? {
+      desktop: Object.freeze({ topTarget: 6, layout: 'high' }),
+      mobile: Object.freeze({ topTarget: 2, layout: 'moderate' }),
+      tablet: Object.freeze({ topTarget: 3, layout: 'moderate' })
+    } : {
+      desktop: Object.freeze({ topTarget: 3, layout: 'standard' }),
+      mobile: Object.freeze({ topTarget: 1, layout: 'light' }),
+      tablet: Object.freeze({ topTarget: 2, layout: 'standard' })
+    }),
+    frequencyCap: null,
+    personalization: Object.freeze({
+      anonymousStorage: 'device-local',
+      authenticatedStorage: 'account-synced',
+      allowBehaviourSignals: true,
+      optOutStopsPersonalizationOnly: true,
+      clearHistoryAvailable: true
+    }),
+    disclosure: Object.freeze({
+      placementLabel: 'Sponsored / Affiliate',
+      fullText: 'AQVERO may earn a commission from qualifying purchases.',
+      fullDisclosureAtContentEnd: true
+    }),
+    analytics: Object.freeze({
+      enabled: true,
+      track: ['impressions', 'clicks', 'ctr', 'conversions', 'confirmed-commissions', 'cpc-revenue', 'country', 'device', 'campaign'],
+      distinguishEstimatedAndConfirmedRevenue: true,
+      optimization: 'performance-guided'
+    })
+  });
+  window.AQVERO_MONETIZATION = monetizationProfile;
+ising.
    Google AdSense is temporarily paused. Adsterra placements remain enabled.
    Active games/tools are excluded from timed ads, while Cricket Auction keeps its fixed banner. */
 (() => {
