@@ -39,7 +39,7 @@ export async function onRequestGet() {
    if(data.page!==page||data.recordCount<0)throw new Error(type+': unexpected page response; stopped safely.');
    totalRecords+=data.recordCount;done++;
    for(const f of data.fields||[]){let x=all.get(f.path);if(!x){x={path:f.path,types:new Set(),present:0,product:false};all.set(f.path,x)}(f.types||[]).forEach(t=>x.types.add(t));x.present+=f.recordsPresent||0;x.product=x.product||f.possibleProductField}
-   $('progress').value=base+span*(done/(totalPages*2));
+   $('progress').value=base+span*(done/totalPages);
    $('detail').textContent=type+': '+done+'/'+totalPages+' pages; '+totalRecords+' records inspected.';
    if(data.nextPage===null){if(done!==totalPages||totalRecords!==expectedTotal)throw new Error(type+': scan ended before expected totals. Not marked complete.');page=null}
    else {if(data.nextPage!==page+1||done>=totalPages)throw new Error(type+': invalid next-page sequence. Not marked complete.');page=data.nextPage}
