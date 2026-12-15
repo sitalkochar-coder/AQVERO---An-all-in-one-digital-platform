@@ -59,7 +59,7 @@ function safeSamples(records, type) {
       const value = obj?.[key];
       if (value === null || value === undefined) continue;
       if (typeof value === "string") {
-        const clean = value.replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[link omitted]").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, 260);
+        const clean = value.replace(/https?:\/\/[^\s"'<>]+/gi, "[link omitted]").replace(/[\r\n\t]+/g, " ").trim().slice(0, 260);
         if (clean) out[key] = clean;
       } else if (typeof value === "number" || typeof value === "boolean") out[key] = value;
       else if (key === "categories" && Array.isArray(value)) out.categories = value.slice(0, 8).map(x => typeof x === "string" ? x.slice(0,80) : ({name: typeof x?.name === "string" ? x.name.slice(0,80) : undefined, id: Number.isFinite(x?.id) ? x.id : undefined}));
