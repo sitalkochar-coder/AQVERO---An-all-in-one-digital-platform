@@ -1,3 +1,4 @@
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 /**
  * AQVERO Cuelinks campaign affiliation report.
  * Read-only. Uses CUELINKS_API_KEY and never returns credentials or tracking URLs.
@@ -28,6 +29,8 @@ function cleanRecord(record) {
 }
 
 export async function onRequestGet({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({ success: false, stage: "configuration", message: "CUELINKS_API_KEY is not available to this Pages Function." }, 503);
