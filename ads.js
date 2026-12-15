@@ -16,6 +16,8 @@
     }),
     campaignPolicy: Object.freeze({
       approvedCampaignsOnly: true,
+      approvedAccessStatus: 'approved',
+      neverInferGlobalEligibility: true,
       refreshHours: 12,
       refreshFallbackHours: 24,
       countryFirst: true,
