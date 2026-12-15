@@ -123,3 +123,5 @@ jobs:
           PY
       - name: Check Python statistics sync script
         run: python -m py_compile scripts/cricket_stats_sync.py
+      - name: Test diagnostic bearer authentication
+        run: node scripts/test-diagnostic-auth.mjs
