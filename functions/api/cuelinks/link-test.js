@@ -1,3 +1,4 @@
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 /**
  * AQVERO Cuelinks API v3 write:links diagnostic.
  * POST /api/cuelinks/link-test with any public HTTPS merchant or product URL.
@@ -44,6 +45,8 @@ b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Testing…';
 }
 
 export async function onRequestPost({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({ success: false, stage: "configuration", message: "CUELINKS_API_KEY is not available to this Pages Function." }, 503);
