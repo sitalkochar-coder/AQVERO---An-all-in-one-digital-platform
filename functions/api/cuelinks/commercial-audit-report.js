@@ -59,7 +59,7 @@ export async function onRequestGet() {
  }
  function render(o,c){
   const access=c.counts.access_status||{}, deeplink=c.counts.deeplink_allowed||{};
-  const eligible=Object.entries(access).filter(([k])=>/approved|eligible|active/i.test(k)).reduce((s,[,v])=>s+v,0);
+  const eligible=Object.entries(access).filter(([k])=>["approved","eligible","active"].includes(k.trim().toLowerCase())).reduce((s,[,v])=>s+v,0);
   const deep=deeplink.true||0;
   let linked=0,unlinked=0;for(const [id,n] of Object.entries(o.offerCampaignCounts)){if(c.campaignIds.has(id))linked+=n;else unlinked+=n}
   $('offerRecords').textContent=o.records.toLocaleString();$('campaignRecords').textContent=c.records.toLocaleString();
