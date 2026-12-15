@@ -1,3 +1,7 @@
+/* AQVERO advertising.
+   Google AdSense is temporarily paused. Adsterra placements remain enabled.
+   Active games/tools are excluded from timed ads, while Cricket Auction keeps its fixed banner. */
+(() => {
   'use strict';
 
   // Shared monetization policy for aqvero.in, www.aqvero.in and x.aqvero.in.
@@ -57,11 +61,6 @@
     })
   });
   window.AQVERO_MONETIZATION = monetizationProfile;
-ising.
-   Google AdSense is temporarily paused. Adsterra placements remain enabled.
-   Active games/tools are excluded from timed ads, while Cricket Auction keeps its fixed banner. */
-(() => {
-  'use strict';
 
   if (window.__AQVERO_AD_ROTATOR__) return;
   window.__AQVERO_AD_ROTATOR__ = true;
