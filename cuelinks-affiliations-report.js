@@ -45,7 +45,7 @@
   if(start.disabled||finished)return;
   const token=$('token').value.trim();
   if(token.length<24){status.textContent='Enter the AQVERO diagnostic token to continue.';return;}
-  start.disabled=true;status.textContent='Connecting securely to AQVERO…';
+  start.disabled=true;records=[];failed=[];$('rows').replaceChildren();$('errors').textContent='';$('done').textContent='0';$('progress').value=0;status.textContent='Connecting securely to AQVERO…';
   try{
    const first=await getPage(1,token),totalPages=Number(first.totalPages)||1;
    $('total').textContent=Number(first.totalCampaigns)||'Unknown';
