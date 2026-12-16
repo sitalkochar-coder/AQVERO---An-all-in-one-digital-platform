@@ -1,3 +1,4 @@
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 import { summarizeTrackierResponse } from "../../lib/trackier-schema.mjs";
 
 /**
@@ -7,6 +8,7 @@ import { summarizeTrackierResponse } from "../../lib/trackier-schema.mjs";
 const HEADERS={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"};
 function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
 export async function onRequestGet({request,env}){
+ const authResponse=await requireDiagnosticAuth(request,env);if(authResponse)return authResponse;
  const apiKey=env.AJIO_TRACKIER_API_KEY;if(!apiKey)return reply({error:"Trackier API is not configured."},503);
  const incoming=new URL(request.url),page=Math.max(1,Math.min(10000,Number.parseInt(incoming.searchParams.get("page")||"1",10)||1)),limit=Math.max(1,Math.min(1000,Number.parseInt(incoming.searchParams.get("limit")||"1000",10)||1000)),showApproved=incoming.searchParams.get("showApproved");
  const upstreamUrl=new URL("https://api.trackier.com/v2/publisher/campaigns");upstreamUrl.searchParams.set("apiKey",apiKey);upstreamUrl.searchParams.set("limit",String(limit));upstreamUrl.searchParams.set("page",String(page));if(showApproved==="0"||showApproved==="1")upstreamUrl.searchParams.set("showApproved",showApproved);
