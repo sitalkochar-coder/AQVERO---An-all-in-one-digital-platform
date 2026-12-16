@@ -15,6 +15,7 @@
 - Selection order is requested category, caller-supplied related categories, then the highest-priority remaining eligible approved campaign. If none qualify, return no campaign.
 - Eligibility requires a verification timestamp no older than 24 hours. Refresh becomes due after 12 hours.
 - This policy helper is not a provider adapter and does not claim current campaigns meet the schema. Existing Cuelinks/Trackier diagnostics must be mapped and verified before campaign delivery is enabled.
+- The Trackier campaign diagnostic now returns only response field paths, types, and an on-page count; campaign values and tracking URLs are withheld. This allows field mapping without exposing advertiser data or destination links. Cuelinks diagnostics already follow a similar schema-only approach.
 
 ## Advertising safety
 The profile marker does not increase advertising density. The legacy X middleware contains hard-coded third-party ad placements that have not been verified as approved campaigns. Do not migrate those placements. Keep the current main-site ad policy until an approved-campaign feed and country/device eligibility checks are available.
