@@ -79,12 +79,12 @@ export async function onRequest(context) {
       }());
     </script>`);
   }
-  const updated = additions.length
-    ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
-    : html;
   // Expose a deterministic, server-authored profile marker for host-specific UI.
   // This does not load extra ads; campaign eligibility must be verified separately.
   if (isAqveroX) html = html.replace(/<html\b/i, '<html data-aqvero-experience="x"');
+  const updated = additions.length
+    ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
+    : html;
   const headers = new Headers(response.headers);
   headers.set("x-aqvero-experience", isAqveroX ? "x" : "main");
   headers.delete("content-length");
