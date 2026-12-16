@@ -14,7 +14,7 @@ h1{font-size:22px;margin:4px 0 8px}p{color:#b9c5d8;line-height:1.5}button{border
 </style></head><body>
 <h1>Cuelinks · Full affiliation report</h1>
 <p>Scans every campaign page using your AQVERO server endpoint. Keep this tab open until the scan finishes. This is read-only; it does not apply to campaigns or create affiliate links.</p>
-<div class="panel"><button id="start">Scan all campaigns</button> <button id="csv" class="secondary" disabled>Download CSV</button>
+<div class="panel"><label for="diagnosticToken">Diagnostic access token</label><input id="diagnosticToken" type="password" autocomplete="off" placeholder="Enter diagnostic token" required><button id="start">Scan all campaigns</button> <button id="csv" class="secondary" disabled>Download CSV</button>
 <p id="status">Ready. Start the scan when convenient.</p><progress id="progress" value="0" max="1"></progress><small id="detail">No pages scanned yet.</small></div>
 <div class="panel grid">
 <div class="stat"><b id="total">—</b><small>Total campaigns</small></div><div class="stat"><b id="done">0</b><small>Pages completed</small></div>
