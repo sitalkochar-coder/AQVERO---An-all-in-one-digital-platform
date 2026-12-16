@@ -7,6 +7,7 @@ async function check(env,authorization){return requireDiagnosticAuth(new Request
 assert.equal((await check({}, "Bearer "+secret)).status,503);
 assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret})).status,401);
 assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Basic "+secret)).status,401);
+assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer token with spaces and sufficient length")).status,401);
 assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer wrong-token-with-more-than-24-chars")).status,401);
 assert.equal(await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer "+secret),null);
 for(const path of ["functions/api/cuelinks/test.js","functions/api/cuelinks/offers.js","functions/api/ajio/campaigns.js"]){
