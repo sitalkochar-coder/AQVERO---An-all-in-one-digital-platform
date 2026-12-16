@@ -14,22 +14,6 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
 }
 
-function safeSample(record) {
-  if (!record || typeof record !== "object" || Array.isArray(record)) return null;
-  const allowed = [
-    "id", "title", "name", "description", "offer_type", "discount",
-    "code", "campaign_id", "campaign_name", "starts_at", "ends_at"
-  ];
-  const sample = {};
-  for (const key of allowed) {
-    const value = record[key];
-    if (["string", "number", "boolean"].includes(typeof value)) {
-      sample[key] = typeof value === "string" ? value.slice(0, 240) : value;
-    }
-  }
-  return sample;
-}
-
 // Return structure only: never return field values, URLs, or full provider records.
 function inspectShape(value, prefix = "", depth = 0, output = new Map()) {
   if (depth > 3 || value === null) return output;
@@ -139,7 +123,7 @@ export async function onRequestGet({ env }) {
       topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 20) : [],
       offerCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
-      sampleOffer: records?.length ? safeSample(records[0]) : null,
+      
       offerSchema: records ? schemaSummary(records) : null,
       message: records
         ? "Cuelinks offers endpoint responded successfully; schema inspection contains field names and types only."
