@@ -29,6 +29,8 @@ jobs:
             node --check "$file"
           done
           node --input-type=module --check < functions/_middleware.js
+      - name: Test AQVERO X hostname isolation
+        run: node --test tests/x-host-routing.test.mjs
       - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
