@@ -63,7 +63,7 @@ export function detectCampaignDevice(userAgent, mobileHint) {
   }
   const ua = typeof userAgent === "string" ? userAgent : "";
   if (!ua) return null;
-  if (/iPad|Tablet|PlayBook|Silk(?=\//i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
   if (/Mobi|iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua)) return "mobile";
   if (/Windows NT|Macintosh|X11|Linux x86_64|CrOS/i.test(ua)) return "desktop";
   return null;
