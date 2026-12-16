@@ -4,7 +4,7 @@ function error(message,status,extra={}){return new Response(JSON.stringify({succ
 export async function requireDiagnosticAuth(request,env){
  const expected=env?.AQVERO_DIAGNOSTIC_TOKEN;
  if(typeof expected!=="string"||expected.length<24)return error("Diagnostic authentication is not configured.",503);
- const match=/^Bearer ([^\\s]{24,512})$/.exec(request?.headers?.get("authorization")||"");
+ const match=/^Bearer ([^\s]{24,512})$/.exec(request?.headers?.get("authorization")||"");
  if(!match)return error("A valid diagnostic bearer token is required.",401,{"www-authenticate":"Bearer"});
  const encoder=new TextEncoder();
  const [a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(expected)),crypto.subtle.digest("SHA-256",encoder.encode(match[1]))]);
