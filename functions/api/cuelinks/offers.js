@@ -68,6 +68,7 @@ function schemaSummary(records) {
     path,
     types: [...types].sort(),
     possibleProductField: /product|sku|gtin|ean|upc|brand|image|price|currency|merchant|retailer|url|link|catalog|availability|stock/i.test(path),
+    eligibilityRelevantField: /approv|access_status|status|active|start|end|date|country|geo|device|platform|os|target|category|vertical|campaign.?id/i.test(path),
     urlLikeField: /url|link|href|image/i.test(path)
   }));
   return {
