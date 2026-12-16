@@ -37,6 +37,8 @@ jobs:
         run: node --test tests/trackier-schema.test.mjs
       - name: Test safe Cuelinks schema inspection
         run: node --test tests/cuelinks-schema.test.mjs
+      - name: Test private provider diagnostic authentication
+        run: node --test tests/diagnostic-auth.test.mjs
       - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
