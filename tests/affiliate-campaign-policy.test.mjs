@@ -4,7 +4,7 @@ import {
   getCampaignRefreshState,
   isApprovedCampaignEligible,
   CAMPAIGN_POLICY_INTERVALS
-} from "../functions/lib/affiliate-campaign-policy.js";
+} from "../functions/lib/affiliate-campaign-policy.mjs";
 
 const now = Date.parse("2026-12-16T12:00:00.000Z");
 const validCampaign = {
