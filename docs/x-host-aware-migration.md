@@ -11,6 +11,8 @@
 - Campaign delivery must fail closed: only explicit `approved: true` and `active: true` records qualify.
 - A provider adapter must normalize a campaign and explicitly supply country/device allowlists, valid start/end dates, a verified HTTPS destination, provider identity, category, and verification timestamp.
 - Country eligibility is exact; no neighboring-country or international fallback is inferred.
+- Device classification is best-effort from browser hints/user agent; unknown devices fail closed.
+- Selection order is requested category, caller-supplied related categories, then the highest-priority remaining eligible approved campaign. If none qualify, return no campaign.
 - Eligibility requires a verification timestamp no older than 24 hours. Refresh becomes due after 12 hours.
 - This policy helper is not a provider adapter and does not claim current campaigns meet the schema. Existing Cuelinks/Trackier diagnostics must be mapped and verified before campaign delivery is enabled.
 
