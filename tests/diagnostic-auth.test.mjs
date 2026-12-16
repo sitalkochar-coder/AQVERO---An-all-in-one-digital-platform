@@ -10,7 +10,7 @@ assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Basic "+secret)).sta
 assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer token with spaces and sufficient length")).status,401);
 assert.equal((await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer wrong-token-with-more-than-24-chars")).status,401);
 assert.equal(await check({AQVERO_DIAGNOSTIC_TOKEN:secret},"Bearer "+secret),null);
-for(const path of ["functions/api/cuelinks/test.js","functions/api/cuelinks/offers.js","functions/api/ajio/campaigns.js"]){
+for(const path of ["functions/api/cuelinks/test.js","functions/api/cuelinks/offers.js","functions/api/cuelinks/affiliations.js","functions/api/cuelinks/link-test.js","functions/api/ajio/campaigns.js"]){
  const route=await readFile(new URL("../"+path,import.meta.url),"utf8");
  assert.match(route,/requireDiagnosticAuth/,path+" must require bearer authentication");
 }
