@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/affiliate-campaign-policy.test.mjs
       - name: Test safe Trackier campaign schema inspection
         run: node --test tests/trackier-schema.test.mjs
+      - name: Test safe Cuelinks schema inspection
+        run: node --test tests/cuelinks-schema.test.mjs
       - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
