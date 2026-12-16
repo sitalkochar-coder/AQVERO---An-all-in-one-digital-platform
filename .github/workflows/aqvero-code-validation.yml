@@ -33,7 +33,7 @@ jobs:
         run: node --test tests/x-host-routing.test.mjs
       - name: Test approved campaign eligibility policy
         run: node --test tests/affiliate-campaign-policy.test.mjs
-      - name: Check inline scripts in every HTML page
+      - name: Test safe Trackier campaign schema inspection\n        run: node --test tests/trackier-schema.test.mjs\n      - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
