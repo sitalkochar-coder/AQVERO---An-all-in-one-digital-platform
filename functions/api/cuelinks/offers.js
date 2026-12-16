@@ -4,6 +4,7 @@
  * Tests read:offers only. Does not create links or change account settings.
  * Never returns the API key, raw offer records, or affiliate tracking URLs.
  */
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 import { summarizeCuelinksRecords } from "../../lib/cuelinks-schema.mjs";
 
 const HEADERS = {
@@ -16,7 +17,9 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({
