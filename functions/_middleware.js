@@ -7,6 +7,12 @@ const LEGACY_HOST = "aqvero---an-all-in-one-digital-platform.pages.dev";
 const CANONICAL_ORIGIN = "https://aqvero.in";
 const DISALLOWED_METHODS = new Set(["TRACE", "TRACK", "CONNECT"]);
 
+// AQVERO X is served by the same Pages project, but only on this exact hostname.
+// Keep the legacy Pages hostname separate until the DNS/custom-domain cutover is verified.
+export function isAqveroXHost(hostname) {
+  return String(hostname || "").toLowerCase() === "x.aqvero.in";
+}
+
 function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
@@ -25,6 +31,7 @@ export async function onRequest(context) {
   const request = context.request;
   const requestUrl = new URL(request.url);
   const method = request.method.toUpperCase();
+  const isAqveroX = isAqveroXHost(requestUrl.hostname);
 
   // These methods are not used by AQVERO and are commonly abused for probing.
   // Do not restrict ordinary GET, HEAD, POST, PUT, PATCH, DELETE or OPTIONS.
@@ -75,7 +82,11 @@ export async function onRequest(context) {
   const updated = additions.length
     ? (/<\/body\s*>/i.test(html) ? html.replace(/<\/body\s*>/i, additions.join("") + "</body>") : html + additions.join(""))
     : html;
+  // Expose a deterministic, server-authored profile marker for host-specific UI.
+  // This does not load extra ads; campaign eligibility must be verified separately.
+  if (isAqveroX) html = html.replace(/<html\b/i, '<html data-aqvero-experience="x"');
   const headers = new Headers(response.headers);
+  headers.set("x-aqvero-experience", isAqveroX ? "x" : "main");
   headers.delete("content-length");
   headers.delete("content-encoding");
   headers.set("cache-control", "no-store");
