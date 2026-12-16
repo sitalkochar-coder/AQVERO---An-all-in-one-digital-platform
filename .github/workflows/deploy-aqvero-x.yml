@@ -1,3 +1,5 @@
+# AQVERO X is deployed by GitHub Actions after its Cloudflare Pages Git integration is disconnected.
+# This keeps the X production deploy path while preventing shared-repository PR previews in X.
 name: AQVERO X Cloudflare Pages deployment
 
 on:
