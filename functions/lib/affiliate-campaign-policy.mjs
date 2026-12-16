@@ -55,3 +55,41 @@ export const CAMPAIGN_POLICY_INTERVALS = Object.freeze({
   refreshAfterMs: REFRESH_INTERVAL_MS,
   maximumVerificationAgeMs: MAX_VERIFICATION_AGE_MS
 });
+
+export function detectCampaignDevice(userAgent, mobileHint) {
+  if (mobileHint === "?1" || mobileHint === "1") return "mobile";
+  if (mobileHint === "?0" || mobileHint === "0") {
+    // A desktop hint can include tablets, so inspect the user agent below.
+  }
+  const ua = typeof userAgent === "string" ? userAgent : "";
+  if (!ua) return null;
+  if (/iPad|Tablet|PlayBook|Silk(?=\//i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+  if (/Mobi|iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua)) return "mobile";
+  if (/Windows NT|Macintosh|X11|Linux x86_64|CrOS/i.test(ua)) return "desktop";
+  return null;
+}
+
+export function selectEligibleCampaign(campaigns, context, options = {}, now = Date.now()) {
+  if (!Array.isArray(campaigns)) return null;
+  const eligible = campaigns.filter(campaign => isApprovedCampaignEligible(campaign, context, now));
+  if (!eligible.length) return null;
+
+  const primary = typeof options.category === "string" ? options.category.toLowerCase() : "";
+  const related = Array.isArray(options.relatedCategories)
+    ? options.relatedCategories.filter(value => typeof value === "string").map(value => value.toLowerCase())
+    : [];
+  const categories = [primary, ...related].filter(Boolean);
+  for (const category of categories) {
+    const matches = eligible.filter(campaign => campaign.category.toLowerCase() === category);
+    if (matches.length) return rankCampaigns(matches)[0];
+  }
+  return rankCampaigns(eligible)[0];
+}
+
+function rankCampaigns(campaigns) {
+  return [...campaigns].sort((a, b) => {
+    const aRank = Number.isFinite(a.priority) ? a.priority : 0;
+    const bRank = Number.isFinite(b.priority) ? b.priority : 0;
+    return bRank - aRank || a.campaignId.localeCompare(b.campaignId);
+  });
+}
