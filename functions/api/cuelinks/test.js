@@ -4,6 +4,8 @@
  * Probes the documented-by-independent-implementations v3 campaigns route.
  * Does not create links, change account settings, or return the API key.
  */
+import { summarizeCuelinksRecords } from "../../lib/cuelinks-schema.mjs";
+
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -70,7 +72,7 @@ export async function onRequestGet({ env }) {
       campaignCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
       
-      campaignSchema: records ? schemaSummary(records) : null,
+      campaignSchema: records ? summarizeCuelinksRecords(records) : null,
       message: records ? "Cuelinks campaigns endpoint responded successfully." : "Authentication succeeded, but the campaigns response shape needs inspection."
     });
   } catch (error) {
