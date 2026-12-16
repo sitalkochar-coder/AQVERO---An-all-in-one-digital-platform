@@ -42,7 +42,7 @@ export function summarizeTrackierResponse(payload) {
   ];
   const records = candidates.find(Array.isArray) || null;
   return {
-    topLevelKeys: payload && typeof payload === "object"" ? Object.keys(payload).slice(0, 30) : [],
+    topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 30) : [],
     campaignCountOnPage: records ? records.length : null,
     fieldCount: fields.length,
     fields
