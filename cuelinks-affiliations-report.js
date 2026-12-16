@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id), endpoint='/api/cuelinks/affiliations';
+ const tokenInput=$('diagnosticToken');
  const start=$('start'),status=$('status');
  if(!start||!status)return;
  let records=[],failed=[],finished=false;
@@ -10,7 +11,7 @@
   for(let attempt=0;attempt<3;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
    try{
-    const response=await fetch(endpoint+'?page='+page,{cache:'no-store',signal:controller.signal});
+    const response=await fetch(endpoint+'?page='+page,{cache:'no-store',signal:controller.signal,headers:{'Authorization':'Bearer '+tokenInput.value}});
     const raw=await response.text();let data;
     try{data=JSON.parse(raw);}catch{throw new Error('API returned non-JSON (HTTP '+response.status+').');}
     if(!response.ok||!data.success)throw new Error(data.message||('HTTP '+response.status));
@@ -43,6 +44,7 @@
  });
  start.addEventListener('click',async()=>{
   if(start.disabled||finished)return;
+  if(!tokenInput?.value.trim()){status.textContent='Enter the diagnostic access token before starting the scan.';tokenInput?.focus();return;}
   start.disabled=true;status.textContent='Connecting to AQVERO…';
   try{
    const first=await getPage(1),totalPages=Number(first.totalPages)||1;
