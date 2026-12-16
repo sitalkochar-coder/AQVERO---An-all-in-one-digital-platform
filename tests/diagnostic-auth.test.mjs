@@ -14,4 +14,9 @@ for(const path of ["functions/api/cuelinks/test.js","functions/api/cuelinks/offe
  const route=await readFile(new URL("../"+path,import.meta.url),"utf8");
  assert.match(route,/requireDiagnosticAuth/,path+" must require bearer authentication");
 }
+const reportHtml=await readFile(new URL("../functions/api/cuelinks/affiliations-report.js",import.meta.url),"utf8");
+const reportClient=await readFile(new URL("../cuelinks-affiliations-report.js",import.meta.url),"utf8");
+assert.match(reportHtml,/<input id="diagnosticToken" type="password"/,"affiliation report must request token in a password field");
+assert.match(reportClient,/headers:\s*\{\s*['"]Authorization['"]\s*:\s*['"]Bearer ['"]\s*\+\s*tokenInput\.value/,"affiliation report must send bearer token");
+assert.doesNotMatch(reportClient,/localStorage|sessionStorage/,"affiliation report must not persist diagnostic token");
 console.log("Private provider diagnostic authentication tests passed.");
