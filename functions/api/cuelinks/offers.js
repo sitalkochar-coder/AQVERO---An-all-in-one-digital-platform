@@ -1,3 +1,4 @@
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 /**
  * AQVERO Cuelinks API v3 read-only offers diagnostic.
  * Requires Cloudflare Pages secret: CUELINKS_API_KEY.
@@ -77,7 +78,9 @@ function schemaSummary(records) {
   };
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({
