@@ -362,9 +362,10 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
  }
  async function loadNetworkOffers(reset){
   if(offerLoading)return;offerLoading=true;offerFailed=false;offerMore.disabled=true;offerMore.textContent='Load more offers';offerStatus.textContent='Fetching Cuelinks promotions…';
+  const controller=new AbortController(),requestTimeout=setTimeout(()=>controller.abort(),15000);
   if(reset){offerPage=1;offerPages=1;offerTotal=0;offerItems=[];offerGrid.replaceChildren()}
   try{
-   const response=await fetch('/api/cuelinks/market-offers?page='+offerPage,{headers:{'Accept':'application/json'}});
+   const response=await fetch('/api/cuelinks/market-offers?page='+offerPage,{headers:{'Accept':'application/json'},signal:controller.signal});
    const payload=await response.json();
    if(!response.ok||payload.success!==true||!Array.isArray(payload.offers))throw new Error('Offer feed unavailable');
    const knownOfferIds=new Set(offerItems.map(item=>String(item.offer.id)));payload.offers.forEach(offer=>{const id=String(offer?.id||'');if(id&&offer.title&& !knownOfferIds.has(id)){knownOfferIds.add(id);offerItems.push({offer,page:offerPage})}});renderNetworkOffers();
@@ -373,10 +374,10 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
    offerStatus.textContent='Loaded page '+offerPage+' of '+offerPages+'. Promotions are network-supplied; prices and delivery are not verified.';
    offerMore.hidden=!(offerPage<offerPages);offerMore.textContent='Load more offers';
   }catch(error){
-   offerCount.textContent='OFFERS UNAVAILABLE';offerStatus.textContent='The live offer feed is not available on this deployment yet. Product search and manual price tracking remain available.';
+   offerCount.textContent='OFFERS UNAVAILABLE';offerStatus.textContent=error?.name==='AbortError'?'The offer request took too long. Retry when your connection is stable.':'The live offer feed is unavailable on this deployment. Product search and manual price tracking remain available.';
    if(offerPage===1&&!offerItems.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';const message=document.createElement('p');message.textContent='Cuelinks promotions will appear here when the offer-feed endpoint is deployed and configured.';empty.append(message);offerGrid.append(empty)}
    offerFailed=true;offerMore.textContent='Retry loading offers';offerMore.hidden=false;
-  }finally{offerLoading=false;offerMore.disabled=false}
+  }finally{clearTimeout(requestTimeout);offerLoading=false;offerMore.disabled=false}
  }
  offerCategory.addEventListener('change',renderNetworkOffers);offerSearch.addEventListener('input',renderNetworkOffers);offerStatusFilter.addEventListener('change',renderNetworkOffers);offerSort.addEventListener('change',renderNetworkOffers);
  offerMore.addEventListener('click',()=>{if(offerFailed){loadNetworkOffers(false);return}if(offerPage<offerPages){offerPage++;loadNetworkOffers(false)}});
