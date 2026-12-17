@@ -234,7 +234,8 @@ async function searchAmazonCreators(q){
   payload.items.forEach(item=>{
    const card=document.createElement('article');card.className='store-card';
    if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;max-height:150px;object-fit:contain;margin-bottom:10px';card.append(img)}
-   const sponsored=document.createElement('small');sponsored.className='store-capability';sponsored.textContent='Affiliate product · Amazon Associates';card.append(sponsored);\n   const title=document.createElement('strong');title.textContent=item.title;card.append(title);
+   const sponsored=document.createElement('small');sponsored.className='store-capability';sponsored.textContent='Affiliate product · Amazon Associates';card.append(sponsored);
+   const title=document.createElement('strong');title.textContent=item.title;card.append(title);
    const meta=document.createElement('p');meta.className='tracker-muted';meta.textContent='ASIN: '+item.asin+(item.seller?' · Seller: '+item.seller:'');card.append(meta);
    const price=document.createElement('p');price.className='offer-count';price.textContent=item.displayPrice||'Price not returned by Amazon';card.append(price);
    const availability=document.createElement('p');availability.className='tracker-muted';availability.textContent=item.availabilityVerified?'Availability: '+item.availability.replaceAll('_',' ').toLowerCase():'Availability not returned by Amazon';card.append(availability);
