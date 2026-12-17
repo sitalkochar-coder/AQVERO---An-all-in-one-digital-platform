@@ -1,44 +1,44 @@
 /**
- * AQVERO Smart Shop — Amazon Creators API search proxy.
- * Required Cloudflare secrets:
- * AMAZON_CREATORS_CREDENTIAL_ID, AMAZON_CREATORS_CREDENTIAL_SECRET,
- * AMAZON_PARTNER_TAG. Never expose these values to the browser.
- *
- * India marketplace uses www.amazon.in; OAuth endpoint defaults to the
- * EU credential endpoint documented for India (api.amazon.co.uk).
+ * AQVERO Smart Shop — server-side Amazon Creators API SearchItems proxy.
+ * Secrets: AMAZON_CREATORS_CREDENTIAL_ID, AMAZON_CREATORS_CREDENTIAL_SECRET,
+ * AMAZON_PARTNER_TAG (India). Optional per-market tags: AMAZON_PARTNER_TAG_US, etc.
  */
-const JSON_HEADERS = {
+const HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
   "x-content-type-options": "nosniff"
 };
-const MARKETPLACES = {
-  IN: { domain: "www.amazon.in", currency: "INR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  US: { domain: "www.amazon.com", currency: "USD", token: "https://api.amazon.com/auth/o2/token" },
-  CA: { domain: "www.amazon.ca", currency: "CAD", token: "https://api.amazon.com/auth/o2/token" },
-  MX: { domain: "www.amazon.com.mx", currency: "MXN", token: "https://api.amazon.com/auth/o2/token" },
-  BR: { domain: "www.amazon.com.br", currency: "BRL", token: "https://api.amazon.com/auth/o2/token" },
-  GB: { domain: "www.amazon.co.uk", currency: "GBP", token: "https://api.amazon.co.uk/auth/o2/token" },
-  DE: { domain: "www.amazon.de", currency: "EUR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  FR: { domain: "www.amazon.fr", currency: "EUR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  IT: { domain: "www.amazon.it", currency: "EUR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  ES: { domain: "www.amazon.es", currency: "EUR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  NL: { domain: "www.amazon.nl", currency: "EUR", token: "https://api.amazon.co.uk/auth/o2/token" },
-  SG: { domain: "www.amazon.sg", currency: "SGD", token: "https://api.amazon.co.jp/auth/o2/token" },
-  AU: { domain: "www.amazon.com.au", currency: "AUD", token: "https://api.amazon.co.jp/auth/o2/token" },
-  AE: { domain: "www.amazon.ae", currency: "AED", token: "https://api.amazon.co.uk/auth/o2/token" }
+const MARKETS = {
+  IN: ["www.amazon.in", "INR", "https://api.amazon.co.uk/auth/o2/token"],
+  US: ["www.amazon.com", "USD", "https://api.amazon.com/auth/o2/token"],
+  CA: ["www.amazon.ca", "CAD", "https://api.amazon.com/auth/o2/token"],
+  GB: ["www.amazon.co.uk", "GBP", "https://api.amazon.co.uk/auth/o2/token"],
+  DE: ["www.amazon.de", "EUR", "https://api.amazon.co.uk/auth/o2/token"],
+  FR: ["www.amazon.fr", "EUR", "https://api.amazon.co.uk/auth/o2/token"],
+  IT: ["www.amazon.it", "EUR", "https://api.amazon.co.uk/auth/o2/token"],
+  ES: ["www.amazon.es", "EUR", "https://api.amazon.co.uk/auth/o2/token"],
+  NL: ["www.amazon.nl", "EUR", "https://api.amazon.co.uk/auth/o2/token"],
+  SG: ["www.amazon.sg", "SGD", "https://api.amazon.co.jp/auth/o2/token"],
+  AU: ["www.amazon.com.au", "AUD", "https://api.amazon.co.jp/auth/o2/token"],
+  AE: ["www.amazon.ae", "AED", "https://api.amazon.co.uk/auth/o2/token"]
 };
-let tokenCache = { value: "", expiresAt: 0, endpoint: "" };
-function reply(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+let cachedToken = null;
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: HEADERS });
 }
-function safeText(value, max = 120) {
+function str(value, max = 120) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
-async function getAccessToken(env, endpoint) {
-  const now = Date.now();
-  if (tokenCache.value && tokenCache.endpoint === endpoint && tokenCache.expiresAt > now + 60000) return tokenCache.value;
-  const response = await fetch(endpoint, {
+function partnerTagFor(env, market) {
+  const specific = env["AMAZON_PARTNER_TAG_" + market];
+  if (typeof specific === "string" && specific.trim()) return specific.trim();
+  return market === "IN" ? str(env.AMAZON_PARTNER_TAG, 100) : "";
+}
+async function accessToken(env, tokenUrl) {
+  if (cachedToken && cachedToken.url === tokenUrl && cachedToken.expires > Date.now() + 60000) {
+    return cachedToken.value;
+  }
+  const response = await fetch(tokenUrl, {
     method: "POST",
     headers: { "content-type": "application/json", "accept": "application/json" },
     body: JSON.stringify({
@@ -49,133 +49,152 @@ async function getAccessToken(env, endpoint) {
     }),
     signal: AbortSignal.timeout(12000)
   });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || typeof payload.access_token !== "string") {
-    const error = new Error("Amazon authentication failed");
-    error.providerStatus = response.status;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.access_token !== "string") {
+    const error = new Error("Amazon OAuth token request failed");
+    error.status = response.status;
     throw error;
   }
-  tokenCache = {
-    value: payload.access_token,
-    endpoint,
-    expiresAt: now + Math.max(60, Number(payload.expires_in) || 3600) * 1000
+  cachedToken = {
+    value: data.access_token,
+    url: tokenUrl,
+    expires: Date.now() + Math.max(60, Number(data.expires_in) || 3600) * 1000
   };
-  return tokenCache.value;
+  return cachedToken.value;
 }
-function marketTag(env, market) {
-  const specific = env["AMAZON_PARTNER_TAG_" + market];
-  return typeof specific === "string" && specific.trim() ? specific.trim() : market === "IN" ? (env.AMAZON_PARTNER_TAG || "").trim() : "";
-}
-function cleanItem(item, marketplace, partnerTag) {
-  const title = safeText(item?.itemInfo?.title?.displayValue, 500);
-  const asin = safeText(item?.asin, 20);
+function mapItem(item, domain, currency, tag) {
+  const asin = str(item?.asin, 20);
+  const title = str(item?.itemInfo?.title?.displayValue, 500);
   if (!asin || !title) return null;
   const listing = Array.isArray(item?.offersV2?.listings) ? item.offersV2.listings[0] : null;
   const money = listing?.price?.money;
-  const image = item?.images?.primary?.large?.url || item?.images?.primary?.medium?.url || item?.images?.primary?.small?.url || "";
-  const detail = typeof item?.detailPageURL === "string" ? item.detailPageURL : "";
-  let productUrl = "";
+  const rawImage = item?.images?.primary?.large?.url ||
+    item?.images?.primary?.medium?.url || item?.images?.primary?.small?.url || "";
+  let url = "";
   try {
-    const url = new URL(detail);
-    if (url.protocol === "https:" && url.hostname === marketplace.domain) productUrl = url.toString();
+    const candidate = new URL(item?.detailPageURL || "");
+    if (candidate.protocol === "https:" && candidate.hostname === domain) url = candidate.toString();
   } catch {}
-  if (!productUrl) productUrl = "https://" + marketplace.domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent(partnerTag);
+  if (!url) url = "https://" + domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent(tag);
+  const amount = Number(money?.amount);
+  const hasPrice = money?.amount !== undefined && Number.isFinite(amount);
   return {
-    asin, title,
-    imageUrl: typeof image === "string" && image.startsWith("https://") && image.includes("media-amazon.com/") ? image : null,
-    price: Number.isFinite(Number(money?.amount)) ? Number(money.amount) : null,
-    currency: safeText(money?.currency, 3) || marketplace.currency,
-    displayPrice: safeText(money?.displayAmount, 40) || null,
-    availability: safeText(listing?.availability?.type, 40) || "NOT_RETURNED",
-    seller: safeText(listing?.merchantInfo?.name, 100) || null,
-    url: productUrl,
-    priceVerified: Number.isFinite(Number(money?.amount)),
+    asin,
+    title,
+    imageUrl: typeof rawImage === "string" && rawImage.startsWith("https://") && rawImage.includes("media-amazon.com/") ? rawImage : null,
+    price: hasPrice ? amount : null,
+    currency: str(money?.currency, 3) || currency,
+    displayPrice: str(money?.displayAmount, 40) || null,
+    availability: str(listing?.availability?.type, 40) || null,
+    seller: str(listing?.merchantInfo?.name, 100) || null,
+    url,
+    priceVerified: hasPrice,
     availabilityVerified: Boolean(listing?.availability?.type)
   };
 }
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("origin");
   if (origin) {
-    try { if (new URL(origin).origin !== new URL(request.url).origin) return reply({ success: false, message: "Cross-site requests are not accepted." }, 403); }
-    catch { return reply({ success: false, message: "Invalid request origin." }, 403); }
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return json({ success: false, message: "Cross-site requests are not accepted." }, 403);
+      }
+    } catch {
+      return json({ success: false, message: "Invalid request origin." }, 403);
+    }
   }
-  if (request.headers.get("sec-fetch-site") === "cross-site") return reply({ success: false, message: "Cross-site requests are not accepted." }, 403);
-  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) return reply({ success: false, message: "Send a JSON request." }, 415);
-  const id = env.AMAZON_CREATORS_CREDENTIAL_ID;
-  const secret = env.AMAZON_CREATORS_CREDENTIAL_SECRET;
-  if (![id, secret].every(value => typeof value === "string" && value.trim())) {
-    return reply({ success: false, message: "Amazon product search is not configured." }, 503);
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return json({ success: false, message: "Cross-site requests are not accepted." }, 403);
+  }
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return json({ success: false, message: "Send a JSON request." }, 415);
+  }
+  const credentialId = env.AMAZON_CREATORS_CREDENTIAL_ID;
+  const credentialSecret = env.AMAZON_CREATORS_CREDENTIAL_SECRET;
+  if (![credentialId, credentialSecret].every(value => typeof value === "string" && value.trim())) {
+    return json({ success: false, message: "Amazon product search is not configured." }, 503);
   }
   let body;
   try {
     const raw = await request.text();
-    if (raw.length > 4096) return reply({ success: false, message: "Request is too large." }, 413);
+    if (raw.length > 4096) return json({ success: false, message: "Request is too large." }, 413);
     body = JSON.parse(raw);
-  } catch { return reply({ success: false, message: "Send a valid product search." }, 400); }
-  const keywords = safeText(body?.keywords, 120);
-  if (keywords.length < 2) return reply({ success: false, message: "Enter at least two characters to search Amazon." }, 400);
-  const marketKey = safeText(body?.market, 2).toUpperCase() || "IN";
-  const marketplace = MARKETPLACES[marketKey];
-  if (!marketplace) return reply({ success: false, message: "Amazon product search is not enabled for this marketplace yet." }, 400);
-  const partnerTag = marketTag(env, marketKey);
-  if (!partnerTag) return reply({ success: false, message: "A valid Amazon Associates Partner Tag must be configured for this marketplace before product links can be shown." }, 400);
+  } catch {
+    return json({ success: false, message: "Send a valid product search." }, 400);
+  }
+  const keywords = str(body?.keywords, 120);
+  if (keywords.length < 2) return json({ success: false, message: "Enter at least two characters." }, 400);
+  const market = str(body?.market, 2).toUpperCase() || "IN";
+  const config = MARKETS[market];
+  if (!config) return json({ success: false, message: "Amazon search is not enabled for this marketplace." }, 400);
+  const [domain, currency, tokenUrl] = config;
+  const partnerTag = partnerTagFor(env, market);
+  if (!partnerTag) {
+    return json({ success: false, message: "A marketplace-specific Amazon Associates Partner Tag is required." }, 400);
+  }
   const itemCount = Math.max(1, Math.min(10, Number.parseInt(body?.itemCount, 10) || 10));
   const resources = [
-    "images.primary.large", "images.primary.medium", "itemInfo.title",
-    "itemInfo.byLineInfo", "offersV2.listings.price",
-    "offersV2.listings.availability", "offersV2.listings.merchantInfo"
+    "images.primary.large",
+    "images.primary.medium",
+    "itemInfo.title",
+    "itemInfo.byLineInfo",
+    "offersV2.listings.price",
+    "offersV2.listings.availability",
+    "offersV2.listings.merchantInfo"
   ];
   try {
-    const token = await getAccessToken(env, marketplace.token);
-    const upstream = await fetch("https://creatorsapi.amazon/catalog/v1/searchItems", {
+    const token = await accessToken(env, tokenUrl);
+    const response = await fetch("https://creatorsapi.amazon/catalog/v1/searchItems", {
       method: "POST",
       headers: {
         "authorization": "Bearer " + token,
         "content-type": "application/json",
         "accept": "application/json",
-        "x-marketplace": marketplace.domain
+        "x-marketplace": domain
       },
       body: JSON.stringify({
         keywords,
         searchIndex: "All",
         itemCount,
         itemPage: 1,
-        marketplace: marketplace.domain,
-        partnerTag: partnerTag.trim(),
+        marketplace: domain,
+        partnerTag,
         resources
       }),
       signal: AbortSignal.timeout(18000)
     });
-    const payload = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      if (upstream.status === 401) tokenCache = { value: "", expiresAt: 0, endpoint: "" };
-      return reply({
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401) cachedToken = null;
+      return json({
         success: false,
-        message: upstream.status === 403
-          ? "Amazon denied Creators API access for this account or marketplace. Check API eligibility and regional access."
-          : upstream.status === 401
-            ? "Amazon authentication was rejected. Check the credential pair and credential region."
-            : "Amazon product search is temporarily unavailable.",
-        providerStatus: upstream.status
-      }, upstream.status === 429 ? 429 : 502);
+        message: response.status === 403
+          ? "Amazon denied Creators API access. Check your qualifying sales and India marketplace approval."
+          : response.status === 401
+            ? "Amazon rejected the credentials or credential-region token endpoint."
+            : response.status === 429
+              ? "Amazon rate limit reached. Please wait and retry."
+              : "Amazon product search is temporarily unavailable.",
+        providerStatus: response.status
+      }, response.status === 429 ? 429 : 502);
     }
-    const rawItems = Array.isArray(payload?.searchResult?.items) ? payload.searchResult.items : [];
-    const items = rawItems.map(item => cleanItem(item, marketplace, partnerTag)).filter(Boolean);
-    return reply({
+    const rawItems = Array.isArray(data?.searchResult?.items) ? data.searchResult.items : [];
+    const items = rawItems.map(item => mapItem(item, domain, currency, partnerTag)).filter(Boolean);
+    return json({
       success: true,
       source: "Amazon Creators API",
-      marketplace: marketKey,
-      totalResultCount: Number(payload?.searchResult?.totalResultCount) || items.length,
+      marketplace: market,
+      totalResultCount: Number(data?.searchResult?.totalResultCount) || items.length,
       items,
       disclosure: "Amazon-provided product information. Prices and availability can change; confirm on Amazon. As an Amazon Associate AQVERO earns from qualifying purchases."
     });
   } catch (error) {
-    return reply({
+    return json({
       success: false,
       message: error?.name === "TimeoutError" || error?.name === "AbortError"
         ? "Amazon product search timed out. Please try again."
-        : "Amazon product search could not connect. Check Creators API credentials and access.",
-      providerStatus: Number.isInteger(error?.providerStatus) ? error.providerStatus : undefined
+        : "Amazon Creators API could not be reached. Check credentials and account access.",
+      providerStatus: Number.isInteger(error?.status) ? error.status : undefined
     }, 502);
   }
 }
