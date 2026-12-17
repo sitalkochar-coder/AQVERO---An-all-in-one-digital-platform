@@ -1,7 +1,7 @@
 /**
  * AQVERO Smart Shop: read-only Cuelinks offer feed.
  * Uses the separately verified CUELINKS_FULL_ACCESS_API_KEY secret.
- * Exposes only promotional metadata; never returns tracking URLs or credentials.
+ * Exposes only promotional metadata; never returns tracking URLs or credentials.\n * Affiliate redirects require an explicit publisher-approved campaign allowlist.
  */
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
