@@ -128,7 +128,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 <script src="/script.js"></script>
 <script>
 (()=> {
-const $=id=>document.getElementById(id);let detected='IN',currentQuery='';
+const $=id=>document.getElementById(id);let detected='',currentQuery='';
 const markets={
 IN:{name:'India',currency:'INR',stores:[['Amazon India','General shopping','amazon.in','https://www.amazon.in/s?k='],['Flipkart','Mobiles, home & more','flipkart.com','https://www.flipkart.com/search?q='],['Croma','Electronics','croma.com','https://www.croma.com/searchB?q='],['Reliance Digital','Electronics & appliances','reliancedigital.in','https://www.reliancedigital.in/search?q='],['Myntra','Fashion & lifestyle','myntra.com','https://www.myntra.com/search?q='],['AJIO','Fashion & accessories','ajio.com','https://www.ajio.com/search/?text='],['Tata CLiQ','Fashion & electronics','tatacliq.com','https://www.tatacliq.com/search/?searchCategory=all&text='],['Meesho','Value shopping','meesho.com','https://www.meesho.com/search?q=']]},
 US:{name:'United States',currency:'USD',stores:[['Amazon','General shopping','amazon.com','https://www.amazon.com/s?k='],['Walmart','Everyday shopping','walmart.com','https://www.walmart.com/search?q='],['Target','Home & lifestyle','target.com','https://www.target.com/s?searchTerm='],['Best Buy','Electronics','bestbuy.com','https://www.bestbuy.com/site/searchpage.jsp?st='],['eBay','New & pre-owned','ebay.com','https://www.ebay.com/sch/i.html?_nkw=']]},
