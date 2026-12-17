@@ -311,7 +311,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   const title=document.createElement('h3');title.textContent=offer.title||'Partner promotion';
   const desc=document.createElement('p');desc.textContent=offer.description||'Check the retailer destination for full promotion details and eligibility.';
   card.append(meta,title,desc);
-  const eligible=offerIsEligible(offer),state=document.createElement('span');state.className='network-state '+(eligible?'is-eligible':'is-unavailable');state.textContent=eligible?'Network status: active · date-valid':'Partner link unavailable · verify retailer';card.append(state);
+  const activeAndValid=offerIsEligible(offer),eligible=activeAndValid&&offer.publisherApproved===true,state=document.createElement('span');state.className='network-state '+(eligible?'is-eligible':'is-unavailable');state.textContent=eligible?'Publisher-approved campaign · active · date-valid':(!activeAndValid?'Offer not currently active/date-valid':'Publisher approval not verified · partner link disabled');card.append(state);
   const details=[];if(offer.offerType)details.push(offer.offerType);
   if(Array.isArray(offer.categories)&&offer.categories.length)details.push(offer.categories.map(c=>c.name).filter(Boolean).join(' · '));
   if(details.length){const small=document.createElement('p');small.textContent=details.join(' — ');card.append(small)}
@@ -322,7 +322,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   if(eligible&&Number.isSafeInteger(Number(offer.id))&&Number(offer.id)>0){
    const buy=document.createElement('a');buy.href='/api/cuelinks/offer-redirect?id='+encodeURIComponent(offer.id)+'&page='+sourcePage;buy.rel='sponsored nofollow noopener noreferrer';buy.textContent='View partner offer ↗';card.append(buy);
   }else{
-   const pending=document.createElement('p');pending.textContent='Partner link unavailable: '+(String(offer.status||'').toLowerCase()!=='active'?'network status is not confirmed active.':'the stated offer dates are not currently valid.');card.append(pending);
+   const pending=document.createElement('p');pending.textContent='Partner link unavailable: '+(!activeAndValid?(String(offer.status||'').toLowerCase()!=='active'?'network status is not confirmed active.':'the stated offer dates are not currently valid.'):'AQVERO has not independently verified publisher approval for this campaign.');card.append(pending);
   }
   const search=document.createElement('a');search.href='https://www.google.com/search?q='+encodeURIComponent([offer.campaignName,offer.title].filter(Boolean).join(' '));search.target='_blank';search.rel='nofollow noopener noreferrer';search.textContent='Search offer details ↗';card.append(search);
   return card;
