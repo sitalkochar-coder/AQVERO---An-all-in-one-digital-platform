@@ -105,7 +105,7 @@ jobs:
                   continue
               source = html.read_text(encoding="utf-8")
               for raw in re.findall(r'''(?:href|src)=["'](/[^"'?#]*)''', source, re.I):
-                  if raw.startswith("//"):
+                  if raw.startswith("//") or raw.startswith("/api/"):
                       continue
                   target = raw.lstrip("/")
                   candidate = root / target
