@@ -1,0 +1,130 @@
+/**
+ * Read-only diagnostic for a separately configured Cuelinks full-access key.
+ * Configure CUELINKS_FULL_ACCESS_API_KEY as a Cloudflare Pages secret.
+ * Probes only the existing v3 campaigns/offers endpoints; never writes,
+ * returns raw provider records, or exposes tracking URLs or credentials.
+ */
+const HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff"
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: HEADERS });
+}
+
+function recordsFrom(payload, kind) {
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.[kind])) return payload[kind];
+  if (Array.isArray(payload?.data?.[kind])) return payload.data[kind];
+  return null;
+}
+
+function inspect(records) {
+  const fields = new Map();
+  for (const record of (records || []).slice(0, 30)) {
+    if (!record || typeof record !== "object" || Array.isArray(record)) continue;
+    const visit = (value, prefix = "", depth = 0) => {
+      if (depth > 3 || value === null || typeof value !== "object") return;
+      for (const [key, child] of Object.entries(value).slice(0, 100)) {
+        const path = prefix ? prefix + "." + key : key;
+        const type = child === null ? "null" : Array.isArray(child) ? "array" : typeof child;
+        const types = fields.get(path) || new Set();
+        types.add(type);
+        fields.set(path, types);
+        if (child && typeof child === "object") {
+          const sample = Array.isArray(child) ? child.slice(0, 1) : child;
+          if (Array.isArray(sample)) sample.forEach(item => visit(item, path + "[]", depth + 1));
+          else visit(sample, path, depth + 1);
+        }
+      }
+    };
+    visit(record);
+  }
+  return [...fields.entries()].slice(0, 300).map(([path, types]) => ({
+    path,
+    types: [...types].sort(),
+    productRelated: /product|sku|gtin|ean|upc|brand|image|price|currency|availability|stock|catalog|item|merchant|retailer/i.test(path)
+  }));
+}
+
+async function probe(apiKey, endpoint, kind) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch("https://developers.cuelinks.com/pub_api/v3/" + endpoint, {
+      method: "GET",
+      headers: {
+        "Authorization": "Token " + apiKey,
+        "Accept": "application/json"
+      },
+      signal: controller.signal
+    });
+    const raw = await response.text();
+    let payload;
+    try { payload = JSON.parse(raw); }
+    catch {
+      return {
+        success: false,
+        status: response.status,
+        contentType: response.headers.get("content-type") || null,
+        message: "Provider returned a non-JSON response."
+      };
+    }
+    if (!response.ok) {
+      return {
+        success: false,
+        status: response.status,
+        message: typeof payload?.message === "string" ? payload.message.slice(0, 240) :
+          typeof payload?.error === "string" ? payload.error.slice(0, 240) : "Provider rejected the read-only request."
+      };
+    }
+    const records = recordsFrom(payload, kind);
+    return {
+      success: true,
+      status: response.status,
+      topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 30) : [],
+      recordCount: records ? records.length : null,
+      pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
+      fields: records ? inspect(records) : [],
+      productRelatedFieldCount: records ? inspect(records).filter(field => field.productRelated).length : 0,
+      message: records ? "Authenticated read succeeded; only field names and data types are reported." : "Authenticated, but response record structure was not recognised."
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error?.name === "AbortError" ? "Provider request timed out." : "Provider request failed.",
+      errorName: typeof error?.name === "string" ? error.name : "UnknownError"
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function onRequestGet({ env }) {
+  const apiKey = env.CUELINKS_FULL_ACCESS_API_KEY;
+  if (typeof apiKey !== "string" || !apiKey.trim()) {
+    return json({
+      success: false,
+      stage: "configuration",
+      requiredSecret: "CUELINKS_FULL_ACCESS_API_KEY",
+      message: "Add the second Cuelinks API key as a Cloudflare Pages secret with this exact name, then redeploy."
+    }, 503);
+  }
+
+  const [offers, campaigns] = await Promise.all([
+    probe(apiKey.trim(), "offers.json", "offers"),
+    probe(apiKey.trim(), "campaigns.json", "campaigns")
+  ]);
+  return json({
+    success: offers.success || campaigns.success,
+    auditType: "read-only",
+    credential: "CUELINKS_FULL_ACCESS_API_KEY",
+    offers,
+    campaigns,
+    conclusion: offers.success || campaigns.success
+      ? "The second key authenticated against at least one existing read endpoint. Product-feed access is not established unless product-level fields appear in the returned schema or Cuelinks supplies a dedicated catalogue endpoint."
+      : "The second key did not authenticate successfully against the existing read endpoints. Check that the secret contains the intended key and that the key is active."
+  });
+}
