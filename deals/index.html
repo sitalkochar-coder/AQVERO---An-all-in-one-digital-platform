@@ -65,7 +65,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Live network promotions: clearly separate from product price comparisons */
-.network-offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.network-offer-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:16px;border:1px solid #543665;border-radius:15px;background:linear-gradient(145deg,#261738,#171123)}.network-offer-card h3{margin:0;color:#fff1fa;font-size:15px;line-height:1.4}.network-offer-card p{margin:0;color:#c7b6d7;font-size:12px;line-height:1.6}.network-offer-card .network-meta{color:#e8b4ff;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}.network-offer-card .network-coupon{display:inline-flex;align-self:flex-start;padding:6px 9px;border:1px dashed #d88ed0;border-radius:7px;color:#ffe1f3;font-size:12px;font-weight:800}.network-offer-card a{align-self:flex-start;margin-top:auto;padding:9px 12px;border-radius:8px;background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25;text-decoration:none;font-size:12px;font-weight:800}.network-offer-note{margin:0 0 14px;padding:12px 14px;border-left:3px solid #d88ed0;border-radius:8px;background:#1b1228;color:#d8c9e6;font-size:12px;line-height:1.6}.network-offer-controls{display:flex;align-items:center;gap:12px;margin-top:14px}.network-more{border:1px solid #76518f;border-radius:9px;padding:10px 14px;background:#21132e;color:#efc6ff;font-weight:750;cursor:pointer}.network-more:disabled{opacity:.6}.network-offer-empty{grid-column:1/-1}
+.network-offer-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.network-offer-filter label{color:#e8b4ff;font-size:12px;font-weight:800}.network-offer-filter select{max-width:240px;padding:9px 12px;border:1px solid #76518f;border-radius:9px;background:#21132e;color:#f7eaff;font:inherit;font-size:12px}.network-offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.network-offer-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:16px;border:1px solid #543665;border-radius:15px;background:linear-gradient(145deg,#261738,#171123)}.network-offer-card h3{margin:0;color:#fff1fa;font-size:15px;line-height:1.4}.network-offer-card p{margin:0;color:#c7b6d7;font-size:12px;line-height:1.6}.network-offer-card .network-meta{color:#e8b4ff;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}.network-offer-card .network-coupon{display:inline-flex;align-self:flex-start;padding:6px 9px;border:1px dashed #d88ed0;border-radius:7px;color:#ffe1f3;font-size:12px;font-weight:800}.network-offer-card a{align-self:flex-start;margin-top:auto;padding:9px 12px;border-radius:8px;background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25;text-decoration:none;font-size:12px;font-weight:800}.network-offer-note{margin:0 0 14px;padding:12px 14px;border-left:3px solid #d88ed0;border-radius:8px;background:#1b1228;color:#d8c9e6;font-size:12px;line-height:1.6}.network-offer-controls{display:flex;align-items:center;gap:12px;margin-top:14px}.network-more{border:1px solid #76518f;border-radius:9px;padding:10px 14px;background:#21132e;color:#efc6ff;font-weight:750;cursor:pointer}.network-more:disabled{opacity:.6}.network-offer-empty{grid-column:1/-1}
 @media(max-width:760px){.network-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.network-offer-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -104,6 +104,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 <section class="section network-offers" id="network-offers" aria-labelledby="networkOffersTitle">
  <div class="head"><div><span class="section-kicker">AFFILIATE NETWORK · PROMOTIONS</span><h2 id="networkOffersTitle">Live network offers</h2><p class="tracker-muted">Promotions supplied by Cuelinks. These are campaign offers, not verified product listings or guaranteed checkout discounts.</p></div><span class="results-market" id="networkOfferCount">LOADING OFFERS</span></div>
  <div class="network-offer-note">Offer details are provided by the affiliate network. Coupon eligibility, dates, participating products, stock, delivery and final prices must be checked with the retailer. AQVERO may earn a commission on qualifying purchases.</div>
+ <div class="network-offer-filter"><label for="networkOfferCategory">Filter promotions</label><select id="networkOfferCategory"><option value="all">All categories</option></select><span id="networkOfferLoaded" class="tracker-muted">Loading offers…</span></div>
  <div class="network-offer-grid" id="networkOfferGrid" aria-live="polite"><article class="network-offer-card"><p>Loading current network promotions…</p></article></div>
  <div class="network-offer-controls"><button class="network-more" id="networkOffersMore" type="button" hidden>Load more offers</button><p id="networkOfferStatus" class="tracker-muted" role="status"></p></div>
 </section>
@@ -284,9 +285,9 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
 
 
  // Cuelinks live promotional offers. This is not a product-price catalogue.
- const offerGrid=$('networkOfferGrid'),offerCount=$('networkOfferCount'),offerStatus=$('networkOfferStatus'),offerMore=$('networkOffersMore');
- let offerPage=1,offerPages=1,offerLoading=false,offerTotal=0;
- function addOfferCard(offer){
+ const offerGrid=$('networkOfferGrid'),offerCount=$('networkOfferCount'),offerStatus=$('networkOfferStatus'),offerMore=$('networkOffersMore'),offerCategory=$('networkOfferCategory'),offerLoaded=$('networkOfferLoaded');
+ let offerPage=1,offerPages=1,offerLoading=false,offerTotal=0,offerItems=[];
+ function addOfferCard(offer,sourcePage){
   const card=document.createElement('article');card.className='network-offer-card';
   const meta=document.createElement('span');meta.className='network-meta';meta.textContent=offer.campaignName||'Cuelinks partner offer';
   const title=document.createElement('h3');title.textContent=offer.title||'Partner promotion';
@@ -299,32 +300,43 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   if(Number.isFinite(offer.percentOff)&&offer.percentOff>0){const discount=document.createElement('p');discount.textContent='Network-reported discount: '+offer.percentOff+'% (verify at checkout)';card.append(discount)}
   if(offer.startDate||offer.endDate){const dates=document.createElement('p');dates.textContent='Offer dates: '+(offer.startDate||'not stated')+' – '+(offer.endDate||'not stated');card.append(dates)}
   if(String(offer.status||'').toLowerCase()==='active'&&Number.isSafeInteger(Number(offer.id))&&Number(offer.id)>0){
-   const buy=document.createElement('a');buy.href='/api/cuelinks/offer-redirect?id='+encodeURIComponent(offer.id)+'&page='+offerPage;buy.rel='sponsored nofollow noopener noreferrer';buy.textContent='View partner offer ↗';card.append(buy);
+   const buy=document.createElement('a');buy.href='/api/cuelinks/offer-redirect?id='+encodeURIComponent(offer.id)+'&page='+sourcePage;buy.rel='sponsored nofollow noopener noreferrer';buy.textContent='View partner offer ↗';card.append(buy);
   }else{
    const pending=document.createElement('p');pending.textContent='Partner link unavailable: this offer is not confirmed active.';card.append(pending);
   }
   const search=document.createElement('a');search.href='https://www.google.com/search?q='+encodeURIComponent([offer.campaignName,offer.title].filter(Boolean).join(' '));search.target='_blank';search.rel='nofollow noopener noreferrer';search.textContent='Search offer details ↗';card.append(search);
   return card;
  }
+ function renderNetworkOffers(){
+  const selected=offerCategory.value||'all',categories=[...new Set(offerItems.flatMap(item=>(item.offer.categories||[]).map(c=>c.name).filter(Boolean)))].sort((a,b)=>/fashion|apparel|clothing/i.test(a)?-1:/fashion|apparel|clothing/i.test(b)?1:a.localeCompare(b));
+  const previous=selected;offerCategory.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All categories';offerCategory.append(all);
+  categories.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;offerCategory.append(option)});
+  offerCategory.value=categories.includes(previous)?previous:'all';
+  const visible=offerItems.filter(item=>offerCategory.value==='all'||(item.offer.categories||[]).some(c=>c.name===offerCategory.value));
+  offerGrid.replaceChildren();const fragment=document.createDocumentFragment();
+  visible.forEach(item=>fragment.append(addOfferCard(item.offer,item.page)));offerGrid.append(fragment);
+  if(!visible.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';empty.textContent=offerItems.length?'No loaded promotions match this category. Load more offers or choose another category.':'No promotional offers are available right now.';offerGrid.append(empty)}
+  offerLoaded.textContent='Showing '+visible.length+' of '+offerItems.length+' loaded offers';
+ }
  async function loadNetworkOffers(reset){
   if(offerLoading)return;offerLoading=true;offerMore.disabled=true;offerStatus.textContent='Fetching Cuelinks promotions…';
-  if(reset){offerPage=1;offerPages=1;offerTotal=0;offerGrid.replaceChildren()}
+  if(reset){offerPage=1;offerPages=1;offerTotal=0;offerItems=[];offerGrid.replaceChildren()}
   try{
    const response=await fetch('/api/cuelinks/market-offers?page='+offerPage,{headers:{'Accept':'application/json'}});
    const payload=await response.json();
    if(!response.ok||payload.success!==true||!Array.isArray(payload.offers))throw new Error('Offer feed unavailable');
-   const fragment=document.createDocumentFragment();payload.offers.forEach(offer=>fragment.append(addOfferCard(offer)));offerGrid.append(fragment);
+   payload.offers.forEach(offer=>offerItems.push({offer,page:offerPage}));renderNetworkOffers();
    offerTotal=Number(payload.pagination?.total)||offerTotal;offerPages=Number(payload.pagination?.totalPages)||offerPages;
    offerCount.textContent=offerTotal?offerTotal.toLocaleString()+' NETWORK OFFERS':'NETWORK OFFERS';
-   offerStatus.textContent='Showing page '+offerPage+' of '+offerPages+'. Promotion details are network-supplied; prices and delivery are not verified.';
+   offerStatus.textContent='Loaded page '+offerPage+' of '+offerPages+'. Promotions are network-supplied; prices and delivery are not verified.';
    offerMore.hidden=!(offerPage<offerPages);
-   if(!payload.offers.length&&offerPage===1){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';empty.textContent='No promotional offers are available right now.';offerGrid.append(empty)}
   }catch(error){
    offerCount.textContent='OFFERS UNAVAILABLE';offerStatus.textContent='The live offer feed is not available on this deployment yet. Product search and manual price tracking remain available.';
-   if(offerPage===1){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';const message=document.createElement('p');message.textContent='Cuelinks promotions will appear here when the offer-feed endpoint is deployed and configured.';empty.append(message);offerGrid.append(empty)}
+   if(offerPage===1&&!offerItems.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';const message=document.createElement('p');message.textContent='Cuelinks promotions will appear here when the offer-feed endpoint is deployed and configured.';empty.append(message);offerGrid.append(empty)}
    offerMore.hidden=true;
   }finally{offerLoading=false;offerMore.disabled=false}
  }
+ offerCategory.addEventListener('change',renderNetworkOffers);
  offerMore.addEventListener('click',()=>{if(offerPage<offerPages){offerPage++;loadNetworkOffers(false)}});
  loadNetworkOffers(true);
 
