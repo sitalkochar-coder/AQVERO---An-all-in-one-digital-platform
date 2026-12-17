@@ -158,7 +158,23 @@ const countryNames={NZ:'New Zealand',FR:'France',ES:'Spain',IT:'Italy',BE:'Belgi
 function marketFor(code){if(code==='GLOBAL')return globalMarket;if(markets[code])return markets[code];return {name:countryNames[code]||'Your market ('+code+')',currency:countryCurrency[code]||'USD',stores:[]}}
 const cuelinksDomains=['flipkart.com','croma.com','reliancedigital.in','myntra.com','tatacliq.com','meesho.com','walmart.com','target.com','bestbuy.com','ebay.com','argos.co.uk','currys.co.uk','johnlewis.com','walmart.ca','bestbuy.ca','jbhifi.com.au','kmart.com.au','mediamarkt.de','otto.de','lazada.sg','shopee.sg','noon.com','sharafdg.com','bol.com','coolblue.nl'];
 function isCuelinksMerchant(domain){return cuelinksDomains.some(d=>domain===d||domain.endsWith('.'+d))}
-function storePriority(name,query){const q=String(query||'').toLowerCase(),fashion=/fashion|clothing|apparel|dress|shoes|sneaker|jeans|shirt|kurta|saree|handbag|watch|jewellery|jewelry|beauty|skincare|makeup|cosmetic/.test(q),electronics=/phone|mobile|laptop|computer|headphone|earbud|camera|tv|television|tablet|monitor|washing machine|refrigerator|fridge|appliance|gaming|console/.test(q);if(fashion){const order=['Myntra','AJIO','Tata CLiQ','Meesho','Amazon India','Amazon','Flipkart'];const i=order.indexOf(name);return i<0?20:i}if(electronics){const order=['Croma','Reliance Digital','Best Buy','Amazon India','Amazon','Flipkart','Walmart'];const i=order.indexOf(name);return i<0?20:i}return 0}
+function storePriority(name,query){
+ const q=String(query||'').toLowerCase();
+ const rank=order=>{const i=order.indexOf(name);return i<0?30:i};
+ const fashion=/fashion|clothing|apparel|dress|shoes|sneaker|jeans|shirt|kurta|saree|handbag|watch|jewellery|jewelry|outfit|hoodie|skirt/.test(q);
+ const beauty=/beauty|skincare|skin care|makeup|cosmetic|lipstick|serum|moisturizer|sunscreen|perfume|fragrance|shampoo/.test(q);
+ const electronics=/phone|mobile|laptop|computer|headphone|earbud|camera|tv|television|tablet|monitor|washing machine|refrigerator|fridge|appliance|gaming|console/.test(q);
+ const home=/home decor|furniture|sofa|mattress|bedsheet|curtain|kitchen|cookware|storage|vacuum|microwave|air fryer|lamp|chair|table/.test(q);
+ const books=/book|novel|textbook|paperback|hardcover|kindle|stationery|notebook/.test(q);
+ const sports=/sports|fitness|gym|yoga|running|cricket|football|badminton|cycling|dumbbell|treadmill/.test(q);
+ if(fashion)return rank(['Myntra','AJIO','Tata CLiQ','Meesho','John Lewis','OTTO','Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Amazon Singapore','Amazon UAE','Flipkart','eBay']);
+ if(beauty)return rank(['Myntra','AJIO','Tata CLiQ','Target','John Lewis','OTTO','Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Amazon Singapore','Amazon UAE','Flipkart','Meesho']);
+ if(electronics)return rank(['Croma','Reliance Digital','Best Buy','Best Buy Canada','JB Hi-Fi','MediaMarkt','Currys','Coolblue','Sharaf DG','Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Amazon Singapore','Amazon UAE','Flipkart','Walmart']);
+ if(home)return rank(['IKEA','Target','Walmart','Argos','John Lewis','Kmart','OTTO','bol','Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Flipkart','Meesho']);
+ if(books)return rank(['Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Amazon Singapore','Amazon UAE','bol','Flipkart','Walmart','Target','eBay']);
+ if(sports)return rank(['Decathlon','Target','Walmart','Kmart','Amazon India','Amazon','Amazon UK','Amazon Canada','Amazon Australia','Amazon Germany','Flipkart','Meesho']);
+ return 0;
+}
 function safeCuelinksUrl(value){try{const u=new URL(value),h=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&(h==='clnk.in'||h.endsWith('.clnk.in')||h==='linksredirect.com'||h.endsWith('.linksredirect.com'))?u.href:''}catch(_){return ''}}
 function setMarket(code){const m=marketFor(code);$('regionStatus').textContent='🌍 '+m.name+' · '+m.currency;$('resultsTitle').textContent='Stores available in '+m.name;render();if(currentQuery)showCompare(currentQuery)}
 function trackShopOutbound(store,market,affiliate,placement){
