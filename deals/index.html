@@ -104,7 +104,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 <section class="section network-offers" id="network-offers" aria-labelledby="networkOffersTitle">
  <div class="head"><div><span class="section-kicker">AFFILIATE NETWORK · PROMOTIONS</span><h2 id="networkOffersTitle">Live network offers</h2><p class="tracker-muted">Promotions supplied by Cuelinks. These are campaign offers, not verified product listings or guaranteed checkout discounts.</p></div><span class="results-market" id="networkOfferCount">LOADING OFFERS</span></div>
  <div class="network-offer-note">Offer details are provided by the affiliate network. Coupon eligibility, dates, participating products, stock, delivery and final prices must be checked with the retailer. AQVERO may earn a commission on qualifying purchases.</div>
- <div class="network-offer-filter"><label for="networkOfferSearch">Search offers</label><input id="networkOfferSearch" type="search" maxlength="100" placeholder="Search loaded promotions" autocomplete="off" aria-label="Search loaded promotions"><label for="networkOfferCategory">Category</label><select id="networkOfferCategory"><option value="all">All categories</option></select><label for="networkOfferStatusFilter">Status</label><select id="networkOfferStatusFilter"><option value="all">All network offers</option><option value="active">Active and in date</option></select><span id="networkOfferLoaded" class="tracker-muted">Loading offers…</span></div>
+ <div class="network-offer-filter"><label for="networkOfferSearch">Search offers</label><input id="networkOfferSearch" type="search" maxlength="100" placeholder="Search loaded promotions" autocomplete="off" aria-label="Search loaded promotions"><label for="networkOfferCategory">Category</label><select id="networkOfferCategory"><option value="all">All categories</option></select><label for="networkOfferStatusFilter">Status</label><select id="networkOfferStatusFilter"><option value="all">All network offers</option><option value="active">Active and in date</option></select><label for="networkOfferSort">Sort</label><select id="networkOfferSort"><option value="relevance">Recommended</option><option value="discount">Highest discount</option><option value="newest">Recently updated</option><option value="title">Name A–Z</option></select><span id="networkOfferLoaded" class="tracker-muted">Loading offers…</span></div>
  <div class="network-offer-grid" id="networkOfferGrid" aria-live="polite"><article class="network-offer-card"><p>Loading current network promotions…</p></article></div>
  <div class="network-offer-controls"><button class="network-more" id="networkOffersMore" type="button" hidden>Load more offers</button><p id="networkOfferStatus" class="tracker-muted" role="status"></p></div>
 </section>
@@ -303,7 +303,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
 
 
  // Cuelinks live promotional offers. This is not a product-price catalogue.
- const offerGrid=$('networkOfferGrid'),offerCount=$('networkOfferCount'),offerStatus=$('networkOfferStatus'),offerMore=$('networkOffersMore'),offerCategory=$('networkOfferCategory'),offerSearch=$('networkOfferSearch'),offerStatusFilter=$('networkOfferStatusFilter'),offerLoaded=$('networkOfferLoaded');
+ const offerGrid=$('networkOfferGrid'),offerCount=$('networkOfferCount'),offerStatus=$('networkOfferStatus'),offerMore=$('networkOffersMore'),offerCategory=$('networkOfferCategory'),offerSearch=$('networkOfferSearch'),offerStatusFilter=$('networkOfferStatusFilter'),offerSort=$('networkOfferSort'),offerLoaded=$('networkOfferLoaded');
  let offerPage=1,offerPages=1,offerLoading=false,offerFailed=false,offerTotal=0,offerItems=[];
  function addOfferCard(offer,sourcePage){
   const card=document.createElement('article');card.className='network-offer-card';
@@ -344,12 +344,15 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   const term=String(offerSearch.value||'').trim().toLowerCase(),activeOnly=offerStatusFilter.value==='active';
   const visible=offerItems.filter(item=>{const offer=item.offer,categoryMatch=offerCategory.value==='all'||(offer.categories||[]).some(c=>c.name===offerCategory.value),text=[offer.title,offer.description,offer.campaignName,offer.couponCode,offer.offerType].filter(Boolean).join(' ').toLowerCase(),textMatch=!term||text.includes(term),statusMatch=!activeOnly||offerIsEligible(offer);return categoryMatch&&textMatch&&statusMatch});
   visible.sort((a,b)=>{
+   const mode=offerSort.value||'relevance';
+   if(mode==='title')return String(a.offer.title||'').localeCompare(String(b.offer.title||''));
+   if(mode==='discount')return (Number(b.offer.percentOff)||0)-(Number(a.offer.percentOff)||0);
+   if(mode==='newest')return (Date.parse(b.offer.updatedAt||'')||0)-(Date.parse(a.offer.updatedAt||'')||0);
    const activeA=offerIsEligible(a.offer),activeB=offerIsEligible(b.offer);
    if(activeA!==activeB)return activeA?-1:1;
    const fashionA=offerIsFashion(a.offer),fashionB=offerIsFashion(b.offer);
    if(fashionA!==fashionB)return fashionA?-1:1;
-   const discountA=Number(a.offer.percentOff)||0,discountB=Number(b.offer.percentOff)||0;
-   return discountB-discountA;
+   return (Number(b.offer.percentOff)||0)-(Number(a.offer.percentOff)||0);
   });
   offerGrid.replaceChildren();const fragment=document.createDocumentFragment();
   visible.forEach(item=>fragment.append(addOfferCard(item.offer,item.page)));offerGrid.append(fragment);
@@ -364,7 +367,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
    const payload=await response.json();
    if(!response.ok||payload.success!==true||!Array.isArray(payload.offers))throw new Error('Offer feed unavailable');
    const knownOfferIds=new Set(offerItems.map(item=>String(item.offer.id)));payload.offers.forEach(offer=>{const id=String(offer?.id||'');if(id&&offer.title&& !knownOfferIds.has(id)){knownOfferIds.add(id);offerItems.push({offer,page:offerPage})}});renderNetworkOffers();
-   offerTotal=Number(payload.pagination?.total)||offerTotal;offerPages=Number(payload.pagination?.totalPages)||offerPages;
+   offerTotal=Number(payload.pagination?.total)||offerTotal;offerPages=Number(payload.pagination?.totalPages)||offerPages;renderNetworkOffers();
    offerCount.textContent=offerTotal?offerTotal.toLocaleString()+' NETWORK OFFERS':'NETWORK OFFERS';
    offerStatus.textContent='Loaded page '+offerPage+' of '+offerPages+'. Promotions are network-supplied; prices and delivery are not verified.';
    offerMore.hidden=!(offerPage<offerPages);offerMore.textContent='Load more offers';
@@ -374,7 +377,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
    offerFailed=true;offerMore.textContent='Retry loading offers';offerMore.hidden=false;
   }finally{offerLoading=false;offerMore.disabled=false}
  }
- offerCategory.addEventListener('change',renderNetworkOffers);offerSearch.addEventListener('input',renderNetworkOffers);offerStatusFilter.addEventListener('change',renderNetworkOffers);
+ offerCategory.addEventListener('change',renderNetworkOffers);offerSearch.addEventListener('input',renderNetworkOffers);offerStatusFilter.addEventListener('change',renderNetworkOffers);offerSort.addEventListener('change',renderNetworkOffers);
  offerMore.addEventListener('click',()=>{if(offerFailed){loadNetworkOffers(false);return}if(offerPage<offerPages){offerPage++;loadNetworkOffers(false)}});
  loadNetworkOffers(true);
 
