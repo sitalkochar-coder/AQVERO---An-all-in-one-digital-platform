@@ -40,8 +40,11 @@ export async function onRequestGet({ request, env }) {
   const key = env.CUELINKS_FULL_ACCESS_API_KEY;
   if (typeof key !== "string" || !key.trim()) return response("Offer link service is not configured.", 503);
   const params = new URL(request.url).searchParams;
-  const id = Number(params.get("id"));
-  const page = Number(params.get("page") || "1");
+  const rawId = params.get("id") || "";
+  const rawPage = params.get("page") || "1";
+  if (!/^\\d{1,16}$/.test(rawId) || !/^\\d{1,2}$/.test(rawPage)) return response("Invalid offer reference.", 400);
+  const id = Number(rawId);
+  const page = Number(rawPage);
   if (!Number.isSafeInteger(id) || id <= 0 || !Number.isInteger(page) || page < 1 || page > 34) {
     return response("Invalid offer reference.", 400);
   }
