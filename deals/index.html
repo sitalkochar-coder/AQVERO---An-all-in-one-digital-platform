@@ -299,20 +299,39 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   if(offer.couponCode){const coupon=document.createElement('span');coupon.className='network-coupon';coupon.textContent='Code: '+offer.couponCode;card.append(coupon)}
   if(Number.isFinite(offer.percentOff)&&offer.percentOff>0){const discount=document.createElement('p');discount.textContent='Network-reported discount: '+offer.percentOff+'% (verify at checkout)';card.append(discount)}
   if(offer.startDate||offer.endDate){const dates=document.createElement('p');dates.textContent='Offer dates: '+(offer.startDate||'not stated')+' – '+(offer.endDate||'not stated');card.append(dates)}
-  if(String(offer.status||'').toLowerCase()==='active'&&Number.isSafeInteger(Number(offer.id))&&Number(offer.id)>0){
+  const eligible=offerIsEligible(offer);
+  if(eligible&&Number.isSafeInteger(Number(offer.id))&&Number(offer.id)>0){
    const buy=document.createElement('a');buy.href='/api/cuelinks/offer-redirect?id='+encodeURIComponent(offer.id)+'&page='+sourcePage;buy.rel='sponsored nofollow noopener noreferrer';buy.textContent='View partner offer ↗';card.append(buy);
   }else{
-   const pending=document.createElement('p');pending.textContent='Partner link unavailable: this offer is not confirmed active.';card.append(pending);
+   const pending=document.createElement('p');pending.textContent='Partner link unavailable: '+(String(offer.status||'').toLowerCase()!=='active'?'network status is not confirmed active.':'the stated offer dates are not currently valid.');card.append(pending);
   }
   const search=document.createElement('a');search.href='https://www.google.com/search?q='+encodeURIComponent([offer.campaignName,offer.title].filter(Boolean).join(' '));search.target='_blank';search.rel='nofollow noopener noreferrer';search.textContent='Search offer details ↗';card.append(search);
   return card;
  }
+ function offerIsEligible(offer){
+  if(String(offer.status||'').trim().toLowerCase()!=='active')return false;
+  const now=Date.now();
+  if(offer.startDate){const start=Date.parse(offer.startDate);if(!Number.isFinite(start)||start>now)return false}
+  if(offer.endDate){const end=Date.parse(offer.endDate);if(!Number.isFinite(end)||end<now)return false}
+  return true;
+ }
+ function offerIsFashion(offer){
+  return (offer.categories||[]).some(category=>/fashion|apparel|clothing|footwear|accessor/i.test(category.name||''));
+ }
  function renderNetworkOffers(){
-  const selected=offerCategory.value||'all',categories=[...new Set(offerItems.flatMap(item=>(item.offer.categories||[]).map(c=>c.name).filter(Boolean)))].sort((a,b)=>{const af=/fashion|apparel|clothing/i.test(a),bf=/fashion|apparel|clothing/i.test(b);return af!==bf?(af?-1:1):a.localeCompare(b)});
+  const selected=offerCategory.value||'all',categories=[...new Set(offerItems.flatMap(item=>(item.offer.categories||[]).map(c=>c.name).filter(Boolean)))].sort((a,b)=>{const af=/fashion|apparel|clothing|footwear|accessor/i.test(a),bf=/fashion|apparel|clothing|footwear|accessor/i.test(b);return af!==bf?(af?-1:1):a.localeCompare(b)});
   const previous=selected;offerCategory.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All categories';offerCategory.append(all);
   categories.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;offerCategory.append(option)});
   offerCategory.value=categories.includes(previous)?previous:'all';
   const visible=offerItems.filter(item=>offerCategory.value==='all'||(item.offer.categories||[]).some(c=>c.name===offerCategory.value));
+  visible.sort((a,b)=>{
+   const activeA=offerIsEligible(a.offer),activeB=offerIsEligible(b.offer);
+   if(activeA!==activeB)return activeA?-1:1;
+   const fashionA=offerIsFashion(a.offer),fashionB=offerIsFashion(b.offer);
+   if(fashionA!==fashionB)return fashionA?-1:1;
+   const discountA=Number(a.offer.percentOff)||0,discountB=Number(b.offer.percentOff)||0;
+   return discountB-discountA;
+  });
   offerGrid.replaceChildren();const fragment=document.createDocumentFragment();
   visible.forEach(item=>fragment.append(addOfferCard(item.offer,item.page)));offerGrid.append(fragment);
   if(!visible.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';empty.textContent=offerItems.length?'No loaded promotions match this category. Load more offers or choose another category.':'No promotional offers are available right now.';offerGrid.append(empty)}
