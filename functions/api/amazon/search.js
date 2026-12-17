@@ -109,7 +109,7 @@ export async function onRequestPost({ request, env }) {
     if (raw.length > 4096) return reply({ success: false, message: "Request is too large." }, 413);
     body = JSON.parse(raw);
   } catch { return reply({ success: false, message: "Send a valid product search." }, 400); }
-  const keywords = safeText(body?.keywords, 120);
+  const marketKey = safeText(body?.market, 2).toUpperCase() || "IN";\n  const partnerTag = marketTag(env, marketKey);\n  const keywords = safeText(body?.keywords, 120);
   if (keywords.length < 2) return reply({ success: false, message: "Enter at least two characters to search Amazon." }, 400);
   const marketKey = safeText(body?.market, 2).toUpperCase() || "IN";
   const marketplace = MARKETPLACES[marketKey];
