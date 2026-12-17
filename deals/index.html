@@ -362,7 +362,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
    const response=await fetch('/api/cuelinks/market-offers?page='+offerPage,{headers:{'Accept':'application/json'}});
    const payload=await response.json();
    if(!response.ok||payload.success!==true||!Array.isArray(payload.offers))throw new Error('Offer feed unavailable');
-   payload.offers.forEach(offer=>offerItems.push({offer,page:offerPage}));renderNetworkOffers();
+   const knownOfferIds=new Set(offerItems.map(item=>String(item.offer.id)));payload.offers.forEach(offer=>{const id=String(offer?.id||'');if(id&&offer.title&& !knownOfferIds.has(id)){knownOfferIds.add(id);offerItems.push({offer,page:offerPage})}});renderNetworkOffers();
    offerTotal=Number(payload.pagination?.total)||offerTotal;offerPages=Number(payload.pagination?.totalPages)||offerPages;
    offerCount.textContent=offerTotal?offerTotal.toLocaleString()+' NETWORK OFFERS':'NETWORK OFFERS';
    offerStatus.textContent='Loaded page '+offerPage+' of '+offerPages+'. Promotions are network-supplied; prices and delivery are not verified.';
