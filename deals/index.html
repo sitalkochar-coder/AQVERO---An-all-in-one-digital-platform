@@ -230,15 +230,15 @@ async function searchAmazonCreators(q){
   const payload=await response.json();
   if(!response.ok||payload.success!==true)throw new Error(payload.message||'Amazon search unavailable');
   if(!payload.items.length){status.textContent='Amazon returned no matching products for this search.';return}
-  status.textContent=payload.items.length+' Amazon catalogue matches · '+(payload.totalResultCount||payload.items.length)+' total results. Prices and availability are shown only when Amazon returns them.';
+  status.textContent=payload.items.length+' Amazon catalogue matches · '+(payload.totalResultCount||payload.items.length)+' total results. '+(payload.checkedAt?'Amazon data checked '+new Date(payload.checkedAt).toLocaleString()+'. ':'')+'Prices and availability are shown only when Amazon returns them.';
   payload.items.forEach(item=>{
    const card=document.createElement('article');card.className='store-card';
    if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;max-height:150px;object-fit:contain;margin-bottom:10px';card.append(img)}
-   const title=document.createElement('strong');title.textContent=item.title;card.append(title);
+   const sponsored=document.createElement('small');sponsored.className='store-capability';sponsored.textContent='Affiliate product · Amazon Associates';card.append(sponsored);\n   const title=document.createElement('strong');title.textContent=item.title;card.append(title);
    const meta=document.createElement('p');meta.className='tracker-muted';meta.textContent='ASIN: '+item.asin+(item.seller?' · Seller: '+item.seller:'');card.append(meta);
    const price=document.createElement('p');price.className='offer-count';price.textContent=item.displayPrice||'Price not returned by Amazon';card.append(price);
    const availability=document.createElement('p');availability.className='tracker-muted';availability.textContent=item.availabilityVerified?'Availability: '+item.availability.replaceAll('_',' ').toLowerCase():'Availability not returned by Amazon';card.append(availability);
-   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';link.className='primary';link.textContent='View on Amazon ↗';card.append(link);
+   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';link.className='primary';link.textContent='View on Amazon ↗';link.addEventListener('click',()=>trackShopOutbound('Amazon '+market,$('market').value==='auto'?detected:$('market').value,true,'amazon_product_ad'));card.append(link);
    grid.append(card);
   });
  }catch(error){status.textContent=error.message||'Amazon Creators API is unavailable. Check account eligibility and try again.'}
