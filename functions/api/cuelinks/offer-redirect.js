@@ -1,6 +1,6 @@
 /**
  * Server-side Cuelinks offer redirect.
- * Re-reads the requested offer from the authenticated feed, checks active
+ * Re-reads the requested offer, requires publisher approval, checks active
  * status and date bounds, validates the network tracking host, then redirects.
  * The raw tracking URL is never returned in JSON or exposed in page markup.
  */
