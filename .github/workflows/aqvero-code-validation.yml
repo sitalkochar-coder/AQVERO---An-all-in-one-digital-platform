@@ -29,6 +29,10 @@ jobs:
             node --check "$file"
           done
           node --input-type=module --check < functions/_middleware.js
+      - name: Test Cuelinks schema-only inspection
+        run: node --test tests/cuelinks-schema.test.mjs
+      - name: Test Trackier schema-only inspection
+        run: node --test tests/trackier-schema.test.mjs
       - name: Check inline scripts in every HTML page
         run: |
           python - <<'PY'
