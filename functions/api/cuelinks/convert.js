@@ -1,7 +1,8 @@
 /**
- * AQVERO production Cuelinks conversion endpoint.
- * Tata CLiQ only for the initial rollout. API credentials remain server-side.
- * Returns a tracking URL only after Cuelinks confirms affiliation.
+ * AQVERO Smart Shop Cuelinks conversion endpoint.
+ * Converts only supported, public HTTPS retailer destinations.
+ * A purchase link is returned only when Cuelinks confirms affiliated === true
+ * and supplies a trusted Cuelinks tracking host.
  */
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -9,8 +10,28 @@ const HEADERS = {
   "x-content-type-options": "nosniff"
 };
 
+const CUELINKS_MERCHANTS = [
+  "flipkart.com", "croma.com", "reliancedigital.in", "myntra.com",
+  "tatacliq.com", "meesho.com", "walmart.com", "target.com",
+  "bestbuy.com", "ebay.com", "argos.co.uk", "currys.co.uk",
+  "johnlewis.com", "walmart.ca", "bestbuy.ca", "jbhifi.com.au",
+  "kmart.com.au", "mediamarkt.de", "otto.de", "lazada.sg",
+  "shopee.sg", "noon.com", "sharafdg.com", "bol.com", "coolblue.nl"
+];
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
+}
+
+function isPublicHost(host) {
+  return Boolean(host) && host.includes(".") &&
+    !/^\\[?[0-9a-f:.]+\\]?$/i.test(host) &&
+    host !== "localhost" &&
+    ![".localhost", ".local", ".internal", ".test", ".invalid", ".example"].some(suffix => host.endsWith(suffix));
+}
+
+function isSupportedMerchant(host) {
+  return CUELINKS_MERCHANTS.some(domain => host === domain || host.endsWith("." + domain));
 }
 
 function approvedTrackingUrl(value) {
@@ -31,7 +52,7 @@ function approvedTrackingUrl(value) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (request.headers.get("content-type")?.toLowerCase().includes("application/json") !== true) {
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return json({ success: false, message: "Send a JSON request." }, 415);
   }
   const apiKey = env.CUELINKS_API_KEY;
@@ -44,14 +65,21 @@ export async function onRequestPost({ request, env }) {
   catch { return json({ success: false, message: "Send a valid product URL." }, 400); }
 
   let destination;
-  try { destination = new URL(String(body?.url || "")); }
-  catch { return json({ success: false, message: "Enter a valid product URL." }, 400); }
+  try {
+    const raw = typeof body?.url === "string" ? body.url.trim() : "";
+    if (!raw || raw.length > 2048) throw new Error("invalid");
+    destination = new URL(raw);
+  } catch {
+    return json({ success: false, message: "Enter a valid product or retailer URL." }, 400);
+  }
 
   const host = destination.hostname.toLowerCase();
   if (destination.protocol !== "https:" || destination.username || destination.password ||
-      (destination.port && destination.port !== "443") ||
-      !(host === "tatacliq.com" || host.endsWith(".tatacliq.com"))) {
-    return json({ success: false, message: "Only Tata CLiQ HTTPS product pages are supported." }, 400);
+      (destination.port && destination.port !== "443") || !isPublicHost(host)) {
+    return json({ success: false, message: "Only public HTTPS retailer URLs are supported." }, 400);
+  }
+  if (!isSupportedMerchant(host)) {
+    return json({ success: false, message: "This retailer is not enabled for Cuelinks conversion." }, 400);
   }
   destination.hash = "";
 
@@ -71,8 +99,13 @@ export async function onRequestPost({ request, env }) {
     let payload;
     try { payload = await upstream.json(); }
     catch { return json({ success: false, message: "Cuelinks returned an unreadable response." }, 502); }
+
     if (!upstream.ok) {
-      return json({ success: false, message: "Cuelinks could not prepare a purchase link right now." }, 502);
+      return json({
+        success: false,
+        message: "Cuelinks could not prepare a purchase link right now.",
+        providerStatus: upstream.status
+      }, 502);
     }
     const result = payload?.data && typeof payload.data === "object" ? payload.data : payload;
     const trackingUrl = approvedTrackingUrl(result?.tracking_url || result?.short_url || result?.url);
@@ -80,7 +113,7 @@ export async function onRequestPost({ request, env }) {
       return json({
         success: false,
         affiliated: false,
-        message: "Cuelinks did not confirm an eligible Tata CLiQ purchase link."
+        message: "Cuelinks did not confirm an eligible affiliate campaign for this retailer link."
       }, 200);
     }
     return json({ success: true, affiliated: true, trackingUrl });
