@@ -12,7 +12,10 @@ const HEADERS = {
 function response(message, status = 404) {
   return new Response(message, { status, headers: { ...HEADERS, "content-type": "text/plain; charset=utf-8" } });
 }
-function approvedCampaignIds(env) {\n  return new Set(String(env.CUELINKS_APPROVED_CAMPAIGN_IDS || "").split(",").map(value => value.trim()).filter(value => /^\\d{1,16}$/.test(value)));\n}\nfunction safeTrackingUrl(value) {
+function approvedCampaignIds(env) {
+  return new Set(String(env.CUELINKS_APPROVED_CAMPAIGN_IDS || "").split(",").map(value => value.trim()).filter(value => /^\d{1,16}$/.test(value)));
+}
+function safeTrackingUrl(value) {
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
@@ -62,7 +65,9 @@ export async function onRequestGet({ request, env }) {
       Array.isArray(payload?.data?.offers) ? payload.data.offers : [];
     const offer = records.find(item => Number(item?.id) === id);
     if (!offer) return response("This offer could not be found. Please refresh Smart Shop.", 404);
-    const approvedIds = approvedCampaignIds(env);\n    if (!approvedIds.has(String(offer.campaign_id || ""))) return response("This campaign is not on AQVERO’s verified publisher-approval list.", 403);\n    const status = String(offer.status || "").trim().toLowerCase();
+    const approvedIds = approvedCampaignIds(env);
+    if (!approvedIds.has(String(offer.campaign_id || ""))) return response("This campaign is not on AQVERO’s verified publisher-approval list.", 403);
+    const status = String(offer.status || "").trim().toLowerCase();
     if (status !== "active") return response("This offer is not confirmed active by the affiliate network.", 410);
     const now = Date.now();
     if (!dateIsValid(offer.start_date, now) || !dateNotExpired(offer.end_date, now)) {
