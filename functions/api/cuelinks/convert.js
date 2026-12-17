@@ -58,6 +58,19 @@ function approvedTrackingUrl(value) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return json({ success: false, message: "Cross-site purchase-link requests are not accepted." }, 403);
+      }
+    } catch {
+      return json({ success: false, message: "Invalid request origin." }, 403);
+    }
+  }
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return json({ success: false, message: "Cross-site purchase-link requests are not accepted." }, 403);
+  }
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return json({ success: false, message: "Send a JSON request." }, 415);
   }
