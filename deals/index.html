@@ -298,7 +298,12 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   if(offer.couponCode){const coupon=document.createElement('span');coupon.className='network-coupon';coupon.textContent='Code: '+offer.couponCode;card.append(coupon)}
   if(Number.isFinite(offer.percentOff)&&offer.percentOff>0){const discount=document.createElement('p');discount.textContent='Network-reported discount: '+offer.percentOff+'% (verify at checkout)';card.append(discount)}
   if(offer.startDate||offer.endDate){const dates=document.createElement('p');dates.textContent='Offer dates: '+(offer.startDate||'not stated')+' – '+(offer.endDate||'not stated');card.append(dates)}
-  const search=document.createElement('a');search.href='https://www.google.com/search?tbm=shop&q='+encodeURIComponent([offer.campaignName,offer.title].filter(Boolean).join(' '));search.target='_blank';search.rel='nofollow noopener noreferrer';search.textContent='Search this promotion ↗';card.append(search);
+  if(String(offer.status||'').toLowerCase()==='active'&&Number.isSafeInteger(Number(offer.id))&&Number(offer.id)>0){
+   const buy=document.createElement('a');buy.href='/api/cuelinks/offer-redirect?id='+encodeURIComponent(offer.id)+'&page='+offerPage;buy.rel='sponsored nofollow noopener noreferrer';buy.textContent='View partner offer ↗';card.append(buy);
+  }else{
+   const pending=document.createElement('p');pending.textContent='Partner link unavailable: this offer is not confirmed active.';card.append(pending);
+  }
+  const search=document.createElement('a');search.href='https://www.google.com/search?q='+encodeURIComponent([offer.campaignName,offer.title].filter(Boolean).join(' '));search.target='_blank';search.rel='nofollow noopener noreferrer';search.textContent='Search offer details ↗';card.append(search);
   return card;
  }
  async function loadNetworkOffers(reset){
