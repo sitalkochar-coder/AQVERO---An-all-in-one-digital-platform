@@ -69,6 +69,13 @@ AQVERO brings useful browser-based utilities together in one place. Many tools w
 
 - [Price Tracker](https://aqvero.in/tools/price-tracker/): Retailer search shortcuts and a local watchlist for manually recorded prices. It does not automatically aggregate live retailer prices.
 
+### Smart Shop and shopping transparency
+
+- [Smart Shop](https://aqvero.in/deals/): Search retailer listings by market, prepare eligible affiliate purchase links where supported, and keep a local watchlist of manually recorded prices.
+- Retailer search links are not verified product matches. Do not describe them as confirmed offers or live product results.
+- Smart Shop does not currently provide universal live prices, stock, delivery, seller ratings or automatic price-drop monitoring. Users must verify exact model, seller, delivery, warranty, returns and checkout total with the retailer.
+- Some links may be affiliate links; AQVERO may earn a commission from qualifying purchases at no extra cost to the user. See the [Affiliate Disclosure](https://aqvero.in/affiliate-disclosure.html).
+
 ## Privacy and data handling
 
 Some tools process files or text locally in the browser, as described on their pages. Other features may send data to a third-party service; the Translator is one example. Third-party libraries may be loaded from content delivery networks. Users should review the relevant tool's privacy notice and avoid entering sensitive information unless they understand how it is handled.
