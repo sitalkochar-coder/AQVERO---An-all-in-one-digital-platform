@@ -312,7 +312,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   if(String(offer.status||'').trim().toLowerCase()!=='active')return false;
   const now=Date.now();
   if(offer.startDate){const start=Date.parse(offer.startDate);if(!Number.isFinite(start)||start>now)return false}
-  if(offer.endDate){const end=Date.parse(offer.endDate);if(!Number.isFinite(end)||end<now)return false}
+  if(offer.endDate){const raw=offer.endDate,normalized=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?raw+'T23:59:59.999Z':raw,end=Date.parse(normalized);if(!Number.isFinite(end)||end<now)return false}
   return true;
  }
  function offerIsFashion(offer){
