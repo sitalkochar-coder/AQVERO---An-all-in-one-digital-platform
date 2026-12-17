@@ -148,6 +148,9 @@ function setMarket(code){const m=marketFor(code);$('regionStatus').textContent='
 function trackShopOutbound(store,market,affiliate,placement){
  if(typeof gtag==='function')gtag('event','shop_outbound_click',{retailer:store,market:market,affiliate_link:affiliate?'yes':'no',placement:placement||'retailer_card'});
 }
+function trackShopAffiliateStatus(store,market,status,placement){
+ if(typeof gtag==='function')gtag('event','shop_affiliate_link_status',{retailer:store,market:market,status:status,placement:placement||'pasted_product'});
+}
 function savedUrlIsAffiliate(raw){try{const u=new URL(raw,window.location.href),host=u.hostname.toLowerCase();return ((host==='amazon.in'||host.endsWith('.amazon.in'))&&u.searchParams.get('tag')==='aqveroglobal2-21')||host==='clnk.in'||host.endsWith('.clnk.in')||host==='linksredirect.com'||host.endsWith('.linksredirect.com')}catch(_){return false}}
 // Attribute fixed featured Amazon service links without collecting product or visitor data.
 const featuredOffers=$('featured-amazon-offers');
@@ -176,6 +179,7 @@ async function generateAjioAffiliateLink(productUrl,productName){
   buy.addEventListener('click',()=>{window.open(result.deeplink,'_blank','noopener,noreferrer');trackShopOutbound('AJIO',$('market').value==='auto'?detected:$('market').value,true,'pasted_product')});
   box.append(buy);
   $('linkStatus').textContent='AJIO returned an affiliate purchase link. Product identity, price, stock and delivery are not independently verified.';
+  trackShopAffiliateStatus('AJIO',$('market').value==='auto'?detected:$('market').value,'confirmed','pasted_product');
  }catch(error){
   box.replaceChildren(title,meta);
   const msg=document.createElement('p');msg.className='tracker-muted';msg.textContent='The AJIO purchase option could not be prepared right now.';
@@ -183,6 +187,7 @@ async function generateAjioAffiliateLink(productUrl,productName){
   retry.addEventListener('click',()=>generateAjioAffiliateLink(productUrl,productName));
   box.append(msg,retry);
   $('linkStatus').textContent='AJIO recognized the retailer URL, but an affiliate purchase link is temporarily unavailable.';
+  trackShopAffiliateStatus('AJIO',$('market').value==='auto'?detected:$('market').value,'unavailable','pasted_product');
  }
 }
 async function generateCuelinksAffiliateLink(productUrl,productName,storeName){
@@ -198,10 +203,12 @@ async function generateCuelinksAffiliateLink(productUrl,productName,storeName){
   const buy=document.createElement('button');buy.type='button';buy.textContent='Buy on '+storeName+' ↗';
   buy.addEventListener('click',()=>{window.open(result.trackingUrl,'_blank','noopener,noreferrer');trackShopOutbound(storeName,$('market').value==='auto'?detected:$('market').value,true,'pasted_product')});
   box.append(buy);$('linkStatus').textContent='Cuelinks returned an affiliate purchase link for '+storeName+'. Product identity, price, stock and delivery are not independently verified.';
+  trackShopAffiliateStatus(storeName,$('market').value==='auto'?detected:$('market').value,'confirmed','pasted_product');
  }catch(error){
   box.replaceChildren(title,meta);const msg=document.createElement('p');msg.className='tracker-muted';msg.textContent='Cuelinks has not confirmed an eligible purchase link for this product yet. You can still open the retailer product page.';
   const direct=document.createElement('a');direct.href=productUrl;direct.target='_blank';direct.rel='noopener noreferrer';direct.textContent='Open '+storeName+' product ↗';direct.addEventListener('click',()=>trackShopOutbound(storeName,$('market').value==='auto'?detected:$('market').value,false,'pasted_product'));box.append(msg,direct);
   $('linkStatus').textContent=storeName+' product identified, but an affiliated purchase link is not currently available.';
+  trackShopAffiliateStatus(storeName,$('market').value==='auto'?detected:$('market').value,'unavailable','pasted_product');
  }
 }
 $('pasteProductForm').addEventListener('submit',e=>{e.preventDefault();let u;try{u=new URL($('productUrlInput').value.trim())}catch(e){$('linkStatus').textContent='Please paste a valid public product URL.';return}if(u.protocol!=='https:'||u.username||u.password){$('linkStatus').textContent='Only secure HTTPS product links without embedded login details are supported.';return}const host=u.hostname.toLowerCase().replace(/^www\./,'');const match=supportedHosts.find(x=>host===x[0]||host.endsWith('.'+x[0]));if(!match){$('linkStatus').textContent='This retailer is not yet supported. Search its product name below and add the link manually.';return}const store=match[1],currency=match[2],name=guessProductName(u)||store+' product';$('productQuery').value=name;search(name);$('tracker-name').value=name.slice(0,160);$('tracker-store').value=store.slice(0,80);if(['INR','USD','GBP','EUR','CAD','AUD','SGD','AED'].includes(currency))$('tracker-currency').value=currency;$('tracker-url').value=u.href;$('linkStatus').textContent='Retailer domain recognized: '+store+'. The product title is a URL-derived suggestion, not a verified product match. Confirm it and enter only a price you have checked on the retailer page.';$('purchaseOptionResult').hidden=true;if(store==='AJIO')generateAjioAffiliateLink(u.href,name);else if(store==='Tata CLiQ')generateCuelinksAffiliateLink(u.href,name,store);});
