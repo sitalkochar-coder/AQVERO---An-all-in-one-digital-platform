@@ -21,7 +21,18 @@ function recordsFrom(payload, kind) {
   return null;
 }
 
-function summarizeValues(records, field) {\n  const counts = new Map();\n  for (const record of (records || []).slice(0, 30)) {\n    const value = record && record[field];\n    if (typeof value !== "string" && typeof value !== "number") continue;\n    const label = String(value).trim().slice(0, 80);\n    if (label) counts.set(label, (counts.get(label) || 0) + 1);\n  }\n  return [...counts.entries()].map(([value, count]) => ({ value, sampleCount: count }));\n}\n\nfunction inspect(records) {
+function summarizeValues(records, field) {
+  const counts = new Map();
+  for (const record of (records || []).slice(0, 30)) {
+    const value = record && record[field];
+    if (typeof value !== "string" && typeof value !== "number") continue;
+    const label = String(value).trim().slice(0, 80);
+    if (label) counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts.entries()].map(([value, count]) => ({ value, sampleCount: count }));
+}
+
+function inspect(records) {
   const fields = new Map();
   for (const record of (records || []).slice(0, 30)) {
     if (!record || typeof record !== "object" || Array.isArray(record)) continue;
@@ -87,7 +98,11 @@ async function probe(apiKey, endpoint, kind) {
       topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 30) : [],
       recordCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
-      fields: records ? inspect(records) : [],\n      statusValueSamples: records ? {\n        status: summarizeValues(records, "status"),\n        access_status: summarizeValues(records, "access_status")\n      } : {},
+      fields: records ? inspect(records) : [],
+      statusValueSamples: records ? {
+        status: summarizeValues(records, "status"),
+        access_status: summarizeValues(records, "access_status")
+      } : {},
       productRelatedFieldCount: records ? inspect(records).filter(field => field.productRelated).length : 0,
       message: records ? "Authenticated read succeeded; only field names and data types are reported." : "Authenticated, but response record structure was not recognised."
     };
