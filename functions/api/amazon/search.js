@@ -62,7 +62,7 @@ async function getAccessToken(env, endpoint) {
   };
   return tokenCache.value;
 }
-function cleanItem(item, marketplace) {
+function marketTag(env, market) {\n  const specific = env["AMAZON_PARTNER_TAG_" + market];\n  return typeof specific === "string" && specific.trim() ? specific.trim() : market === "IN" ? (env.AMAZON_PARTNER_TAG || "").trim() : "";\n}\nfunction cleanItem(item, marketplace, partnerTag) {
   const title = safeText(item?.itemInfo?.title?.displayValue, 500);
   const asin = safeText(item?.asin, 20);
   if (!asin || !title) return null;
@@ -75,7 +75,7 @@ function cleanItem(item, marketplace) {
     const url = new URL(detail);
     if (url.protocol === "https:" && url.hostname === marketplace.domain) productUrl = url.toString();
   } catch {}
-  if (!productUrl) productUrl = "https://" + marketplace.domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent("");
+  if (!productUrl) productUrl = "https://" + marketplace.domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent(partnerTag);
   return {
     asin, title,
     imageUrl: typeof image === "string" && image.startsWith("https://") && image.includes("media-amazon.com/") ? image : null,
@@ -99,8 +99,8 @@ export async function onRequestPost({ request, env }) {
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) return reply({ success: false, message: "Send a JSON request." }, 415);
   const id = env.AMAZON_CREATORS_CREDENTIAL_ID;
   const secret = env.AMAZON_CREATORS_CREDENTIAL_SECRET;
-  const partnerTag = env.AMAZON_PARTNER_TAG;
-  if (![id, secret, partnerTag].every(value => typeof value === "string" && value.trim())) {
+  const partnerTag = marketTag(env, safeText(body?.market, 2).toUpperCase() || "IN");
+  if (![id, secret].every(value => typeof value === "string" && value.trim())) {
     return reply({ success: false, message: "Amazon product search is not configured." }, 503);
   }
   let body;
@@ -113,7 +113,7 @@ export async function onRequestPost({ request, env }) {
   if (keywords.length < 2) return reply({ success: false, message: "Enter at least two characters to search Amazon." }, 400);
   const marketKey = safeText(body?.market, 2).toUpperCase() || "IN";
   const marketplace = MARKETPLACES[marketKey];
-  if (!marketplace) return reply({ success: false, message: "Amazon product search is not enabled for this marketplace yet." }, 400);
+  if (!marketplace) return reply({ success: false, message: "Amazon product search is not enabled for this marketplace yet." }, 400);\n  const partnerTag = marketTag(env, marketKey);\n  if (!partnerTag) return reply({ success: false, message: "A valid Amazon Associates Partner Tag must be configured for this marketplace before product links can be shown." }, 400);
   const itemCount = Math.max(1, Math.min(10, Number.parseInt(body?.itemCount, 10) || 10));
   const resources = [
     "images.primary.large", "images.primary.medium", "itemInfo.title",
@@ -155,7 +155,7 @@ export async function onRequestPost({ request, env }) {
       }, upstream.status === 429 ? 429 : 502);
     }
     const rawItems = Array.isArray(payload?.searchResult?.items) ? payload.searchResult.items : [];
-    const items = rawItems.map(item => cleanItem(item, marketplace)).filter(Boolean);
+    const items = rawItems.map(item => cleanItem(item, marketplace, partnerTag)).filter(Boolean);
     return reply({
       success: true,
       source: "Amazon Creators API",
