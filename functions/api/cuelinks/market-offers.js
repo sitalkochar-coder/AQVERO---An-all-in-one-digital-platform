@@ -31,14 +31,19 @@ function cleanCategories(value) {
   })).filter(item => item.name);
 }
 
-function approvedCampaignIds(env) {\n  return new Set(String(env.CUELINKS_APPROVED_CAMPAIGN_IDS || "").split(",").map(value => value.trim()).filter(value => /^\\d{1,16}$/.test(value)));\n}\n\nfunction cleanOffer(record, approvedIds) {
+function approvedCampaignIds(env) {
+  return new Set(String(env.CUELINKS_APPROVED_CAMPAIGN_IDS || "").split(",").map(value => value.trim()).filter(value => /^\d{1,16}$/.test(value)));
+}
+
+function cleanOffer(record, approvedIds) {
   if (!record || typeof record !== "object" || Array.isArray(record)) return null;
   return {
     id: cleanNumber(record.id, { min: 1 }),
     title: cleanText(record.title, 180),
     description: cleanText(record.description, 500),
     offerType: cleanText(record.offer_type, 60),
-    campaignId: cleanNumber(record.campaign_id, { min: 1 }),\n    publisherApproved: approvedIds.has(String(record.campaign_id || "")),
+    campaignId: cleanNumber(record.campaign_id, { min: 1 }),
+    publisherApproved: approvedIds.has(String(record.campaign_id || "")),
     campaignName: cleanText(record.campaign_name, 140),
     categories: cleanCategories(record.categories),
     couponCode: cleanText(record.coupon_code, 80),
@@ -78,6 +83,7 @@ export async function onRequestGet({ request, env }) {
     if (!upstream.ok) {
       return reply({ success: false, providerStatus: upstream.status, message: "Cuelinks did not return promotional offers." }, 502);
     }
+    const approvedIds = approvedCampaignIds(env);
     const records = Array.isArray(payload?.data) ? payload.data :
       Array.isArray(payload?.offers) ? payload.offers :
       Array.isArray(payload?.data?.offers) ? payload.data.offers : null;
@@ -86,7 +92,7 @@ export async function onRequestGet({ request, env }) {
       success: true,
       source: "Cuelinks",
       dataType: "promotional-offers-not-product-catalogue",
-      offers: records.map(record => cleanOffer(record, approvedCampaignIds(env))).filter(offer => offer && offer.id && offer.title),
+      offers: records.map(record => cleanOffer(record, approvedIds)).filter(offer => offer && offer.id && offer.title),
       pagination: payload?.meta && typeof payload.meta === "object" ? {
         page: Number(payload.meta.page) || page,
         perPage: Number(payload.meta.per_page) || records.length,
