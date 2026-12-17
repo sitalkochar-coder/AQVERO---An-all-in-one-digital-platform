@@ -178,7 +178,7 @@ function storePriority(name,query){
  return 0;
 }
 function safeCuelinksUrl(value){try{const u=new URL(value),h=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&(h==='clnk.in'||h.endsWith('.clnk.in')||h==='linksredirect.com'||h.endsWith('.linksredirect.com'))?u.href:''}catch(_){return ''}}
-function setMarket(code){const m=marketFor(code);$('regionStatus').textContent='🌍 '+m.name+' · '+m.currency;$('resultsTitle').textContent='Stores available in '+m.name;render();if(currentQuery)showCompare(currentQuery)}
+function setMarket(code){const m=marketFor(code);$('regionStatus').textContent='🌍 '+m.name+' · '+m.currency;$('resultsTitle').textContent='Stores available in '+m.name;const currencyPicker=$('tracker-currency');if(currencyPicker&&!currencyPicker.dataset.userChanged&&m.currency){if(![...currencyPicker.options].some(option=>option.value===m.currency)){const option=document.createElement('option');option.value=m.currency;option.textContent=m.currency;currencyPicker.add(option)}currencyPicker.value=m.currency;const summary=currencyPicker.closest('details')?.querySelector('summary');if(summary)summary.textContent=m.currency+' · '+new Intl.NumberFormat(undefined,{style:'currency',currency:m.currency}).format(1)+' (market default)'}render();if(currentQuery)showCompare(currentQuery)}
 function trackShopOutbound(store,market,affiliate,placement){
  if(typeof gtag==='function')gtag('event','shop_outbound_click',{retailer:store,market:market,affiliate_link:affiliate?'yes':'no',placement:placement||'retailer_card'});
 }
