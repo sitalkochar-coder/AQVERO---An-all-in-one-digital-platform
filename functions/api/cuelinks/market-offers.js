@@ -14,7 +14,7 @@ function reply(data, status = 200) {
 }
 
 function cleanText(value, max = 240) {
-  return typeof value === "string" ? value.replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, max) : null;
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max) : null;
 }
 
 function cleanCategories(value) {
