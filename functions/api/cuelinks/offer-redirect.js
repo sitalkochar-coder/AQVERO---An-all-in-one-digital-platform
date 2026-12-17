@@ -31,7 +31,9 @@ function dateIsValid(value, now) {
 }
 function dateNotExpired(value, now) {
   if (!value) return true;
-  const timestamp = Date.parse(value);
+  // Provider date-only end dates remain valid through that calendar day.
+  const normalized = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + "T23:59:59.999Z" : value;
+  const timestamp = Date.parse(normalized);
   return Number.isFinite(timestamp) && timestamp >= now;
 }
 export async function onRequestGet({ request, env }) {
