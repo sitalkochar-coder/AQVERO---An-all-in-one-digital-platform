@@ -73,7 +73,10 @@ function mapItem(item, domain, currency, tag) {
   let url = "";
   try {
     const candidate = new URL(item?.detailPageURL || "");
-    if (candidate.protocol === "https:" && candidate.hostname === domain) {\n      candidate.searchParams.set("tag", tag);\n      url = candidate.toString();\n    }
+    if (candidate.protocol === "https:" && candidate.hostname === domain) {
+      candidate.searchParams.set("tag", tag);
+      url = candidate.toString();
+    }
   } catch {}
   if (!url) url = "https://" + domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent(tag);
   const amount = Number(money?.amount);
