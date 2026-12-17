@@ -24,8 +24,14 @@ function json(data, status = 200) {
 }
 
 function isPublicHost(host) {
+  const parts = host.split(".");
+  const isIpv4 = parts.length === 4 && parts.every(part =>
+    part.length > 0 && part.length <= 3 &&
+    [...part].every(char => char >= "0" && char <= "9") &&
+    Number(part) <= 255
+  );
   return Boolean(host) && host.includes(".") &&
-    !host.startsWith('[') && !host.includes(':') && !/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host) &&
+    !host.startsWith("[") && !host.includes(":") && !isIpv4 &&
     host !== "localhost" &&
     ![".localhost", ".local", ".internal", ".test", ".invalid", ".example"].some(suffix => host.endsWith(suffix));
 }
