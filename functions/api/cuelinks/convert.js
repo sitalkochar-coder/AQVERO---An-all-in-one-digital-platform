@@ -80,8 +80,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   let body;
-  try { body = await request.json(); }
-  catch { return json({ success: false, message: "Send a valid product URL." }, 400); }
+  try {
+    const rawBody = await request.text();
+    if (rawBody.length > 4096) return json({ success: false, message: "Request is too large." }, 413);
+    body = JSON.parse(rawBody);
+  } catch {
+    return json({ success: false, message: "Send a valid product URL." }, 400);
+  }
 
   let destination;
   try {
