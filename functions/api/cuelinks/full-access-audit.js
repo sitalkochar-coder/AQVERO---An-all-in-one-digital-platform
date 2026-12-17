@@ -99,6 +99,7 @@ async function probe(apiKey, endpoint, kind) {
       recordCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
       fields: records ? inspect(records) : [],
+      sampleRecords: records ? records.slice(0, 30).map(record => kind === "campaigns" ? ({ id: record?.id ?? null, name: typeof record?.name === "string" ? record.name.slice(0, 140) : null, domain: typeof record?.domain === "string" ? record.domain.slice(0, 120) : null, access_status: typeof record?.access_status === "string" ? record.access_status.slice(0, 60) : null, deeplink_allowed: typeof record?.deeplink_allowed === "boolean" ? record.deeplink_allowed : null }) : ({ id: record?.id ?? null, campaign_id: record?.campaign_id ?? null, campaign_name: typeof record?.campaign_name === "string" ? record.campaign_name.slice(0, 140) : null, status: typeof record?.status === "string" ? record.status.slice(0, 60) : null })) : [],
       statusValueSamples: records ? {
         status: summarizeValues(records, "status"),
         access_status: summarizeValues(records, "access_status")
