@@ -60,7 +60,10 @@ export async function onRequestGet({ request, env }) {
   }
 
   const url = new URL(request.url);
-  const page = Math.max(1, Math.min(34, Number.parseInt(url.searchParams.get("page") || "1", 10) || 1));
+  const rawPage = url.searchParams.get("page") || "1";
+  if (!/^\\d{1,2}$/.test(rawPage)) return reply({ success: false, message: "Invalid offer page." }, 400);
+  const page = Number(rawPage);
+  if (!Number.isInteger(page) || page < 1 || page > 34) return reply({ success: false, message: "Invalid offer page." }, 400);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
@@ -83,7 +86,7 @@ export async function onRequestGet({ request, env }) {
       success: true,
       source: "Cuelinks",
       dataType: "promotional-offers-not-product-catalogue",
-      offers: records.map(cleanOffer).filter(Boolean),
+      offers: records.map(cleanOffer).filter(offer => offer && offer.id && offer.title),
       pagination: payload?.meta && typeof payload.meta === "object" ? {
         page: Number(payload.meta.page) || page,
         perPage: Number(payload.meta.per_page) || records.length,
