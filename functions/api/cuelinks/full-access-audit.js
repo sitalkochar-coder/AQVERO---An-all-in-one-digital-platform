@@ -33,6 +33,19 @@ function summarizeValues(records, field) {
   return [...counts.entries()].map(([value, count]) => ({ value, sampleCount: count }));
 }
 
+function cleanPagination(meta, fallbackPage) {
+  if (!meta || typeof meta !== "object") return null;
+  const result = {};
+  for (const key of ["page", "per_page", "total", "total_pages", "next_page", "prev_page"]) {
+    const value = meta[key];
+    if (value === null || value === undefined || value === "") { result[key] = null; continue; }
+    const number = Number(value);
+    if (Number.isSafeInteger(number) && number >= 0) result[key] = number;
+  }
+  if (result.page === undefined) result.page = fallbackPage;
+  return result;
+}
+
 function inspect(records) {
   const fields = new Map();
   for (const record of (records || []).slice(0, 30)) {
@@ -98,7 +111,7 @@ async function probe(apiKey, endpoint, kind, page) {
       status: response.status,
       topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 30) : [],
       recordCount: records ? records.length : null,
-      pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
+      pagination: cleanPagination(payload?.meta, page),
       fields: records ? inspect(records) : [],
       sampleRecords: records ? records.slice(0, 30).map(record => kind === "campaigns" ? ({ id: record?.id ?? null, name: typeof record?.name === "string" ? record.name.slice(0, 140) : null, domain: typeof record?.domain === "string" ? record.domain.slice(0, 120) : null, access_status: typeof record?.access_status === "string" ? record.access_status.slice(0, 60) : null, deeplink_allowed: typeof record?.deeplink_allowed === "boolean" ? record.deeplink_allowed : null }) : ({ id: record?.id ?? null, campaign_id: record?.campaign_id ?? null, campaign_name: typeof record?.campaign_name === "string" ? record.campaign_name.slice(0, 140) : null, status: typeof record?.status === "string" ? record.status.slice(0, 60) : null })) : [],
       statusValueSamples: records ? {
