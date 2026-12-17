@@ -341,7 +341,8 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   const previous=selected;offerCategory.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All categories';offerCategory.append(all);
   categories.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;offerCategory.append(option)});
   offerCategory.value=categories.includes(previous)?previous:'all';
-  const term=String(offerSearch.value||'').trim().toLowerCase(),activeOnly=offerStatusFilter.value==='active';\n  const visible=offerItems.filter(item=>{const offer=item.offer,categoryMatch=offerCategory.value==='all'||(offer.categories||[]).some(c=>c.name===offerCategory.value),text=[offer.title,offer.description,offer.campaignName,offer.couponCode,offer.offerType].filter(Boolean).join(' ').toLowerCase(),textMatch=!term||text.includes(term),statusMatch=!activeOnly||offerIsEligible(offer);return categoryMatch&&textMatch&&statusMatch});
+  const term=String(offerSearch.value||'').trim().toLowerCase(),activeOnly=offerStatusFilter.value==='active';
+  const visible=offerItems.filter(item=>{const offer=item.offer,categoryMatch=offerCategory.value==='all'||(offer.categories||[]).some(c=>c.name===offerCategory.value),text=[offer.title,offer.description,offer.campaignName,offer.couponCode,offer.offerType].filter(Boolean).join(' ').toLowerCase(),textMatch=!term||text.includes(term),statusMatch=!activeOnly||offerIsEligible(offer);return categoryMatch&&textMatch&&statusMatch});
   visible.sort((a,b)=>{
    const activeA=offerIsEligible(a.offer),activeB=offerIsEligible(b.offer);
    if(activeA!==activeB)return activeA?-1:1;
