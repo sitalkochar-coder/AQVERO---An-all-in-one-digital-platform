@@ -3,6 +3,7 @@
  * Configure CUELINKS_FULL_ACCESS_API_KEY as a Cloudflare Pages secret.
  * Probes only the existing v3 campaigns/offers endpoints; never writes,
  * returns raw provider records, or exposes tracking URLs or credentials.
+ * Requires the private CUELINKS_AUDIT_ACCESS_TOKEN header.
  */
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -60,11 +61,11 @@ function inspect(records) {
   }));
 }
 
-async function probe(apiKey, endpoint, kind) {
+async function probe(apiKey, endpoint, kind, page) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch("https://developers.cuelinks.com/pub_api/v3/" + endpoint, {
+    const response = await fetch("https://developers.cuelinks.com/pub_api/v3/" + endpoint + "?page=" + page + "&per_page=30", {
       method: "GET",
       headers: {
         "Authorization": "Token " + apiKey,
@@ -105,7 +106,7 @@ async function probe(apiKey, endpoint, kind) {
         access_status: summarizeValues(records, "access_status")
       } : {},
       productRelatedFieldCount: records ? inspect(records).filter(field => field.productRelated).length : 0,
-      message: records ? "Authenticated read succeeded; only field names and data types are reported." : "Authenticated, but response record structure was not recognised."
+      message: records ? "Authenticated read succeeded; bounded field metadata and sanitized sample values are reported." : "Authenticated, but response record structure was not recognised."
     };
   } catch (error) {
     return {
@@ -118,7 +119,32 @@ async function probe(apiKey, endpoint, kind) {
   }
 }
 
-export async function onRequestGet({ env }) {
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b || a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+
+export async function onRequestGet({ request, env }) {
+  const auditToken = env.CUELINKS_AUDIT_ACCESS_TOKEN;
+  const suppliedToken = request.headers.get("x-aqvero-audit-token") || "";
+  if (typeof auditToken !== "string" || !auditToken.trim()) {
+    return json({ success: false, message: "Private audit is not configured." }, 503);
+  }
+  if (!constantTimeEqual(suppliedToken, auditToken.trim())) {
+    return json({ success: false, message: "Not found." }, 404);
+  }
+  const params = new URL(request.url).searchParams;
+  const rawCampaignPage = params.get("campaign_page") || "1";
+  const rawOfferPage = params.get("offer_page") || "1";
+  if (!/^\d{1,4}$/.test(rawCampaignPage) || !/^\d{1,4}$/.test(rawOfferPage)) {
+    return json({ success: false, message: "Invalid audit page." }, 400);
+  }
+  const campaignPage = Number(rawCampaignPage), offerPage = Number(rawOfferPage);
+  if (campaignPage < 1 || campaignPage > 1000 || offerPage < 1 || offerPage > 1000) {
+    return json({ success: false, message: "Invalid audit page." }, 400);
+  }
   const apiKey = env.CUELINKS_FULL_ACCESS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({
@@ -130,12 +156,13 @@ export async function onRequestGet({ env }) {
   }
 
   const [offers, campaigns] = await Promise.all([
-    probe(apiKey.trim(), "offers.json", "offers"),
-    probe(apiKey.trim(), "campaigns.json", "campaigns")
+    probe(apiKey.trim(), "offers.json", "offers", offerPage),
+    probe(apiKey.trim(), "campaigns.json", "campaigns", campaignPage)
   ]);
   return json({
     success: offers.success || campaigns.success,
-    auditType: "read-only",
+    auditType: "read-only-private",
+    inspectedPages: { offers: offerPage, campaigns: campaignPage },
     credential: "CUELINKS_FULL_ACCESS_API_KEY",
     offers,
     campaigns,
