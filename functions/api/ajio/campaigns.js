@@ -1,4 +1,6 @@
 import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
+import { summarizeTrackierResponse } from "../../lib/trackier-schema.mjs";
+
 /**
  * Secure Trackier publisher-campaign lookup for AQVERO.
  * Cloudflare Pages secret required: AJIO_TRACKIER_API_KEY
@@ -13,7 +15,7 @@ export async function onRequestGet({request,env}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{const upstream=await fetch(upstreamUrl.toString(),{method:"GET",headers:{"Accept":"application/json","X-Api-Key":apiKey},signal:controller.signal});const raw=await upstream.text();let data;try{data=JSON.parse(raw);}catch{data={message:raw.slice(0,500)};}
   if(!upstream.ok)return reply({error:"Trackier rejected the campaign-list request.",providerStatus:upstream.status,details:typeof data?.message==="string"?data.message.slice(0,400):undefined},502);
-  return reply({success:true,data});
+  return reply({success:true,providerStatus:upstream.status,schema:summarizeTrackierResponse(data),message:"Trackier responded successfully. Only field names and data types are returned; campaign values and tracking URLs are withheld."});
  }catch(error){return reply({error:error?.name==="AbortError"?"Trackier campaign lookup timed out.":"AQVERO could not reach Trackier."},502);}
  finally{clearTimeout(timeout);}
 }
