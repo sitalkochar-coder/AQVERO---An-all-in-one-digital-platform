@@ -1,3 +1,4 @@
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
 /**
  * AQVERO Cuelinks API v3 write:links diagnostic.
  * POST /api/cuelinks/link-test with any public HTTPS merchant or product URL.
@@ -35,15 +36,17 @@ export async function onRequestGet() {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AQVERO Cuelinks Test</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0b1220;color:#e8eef8;font:16px system-ui,sans-serif}.panel{width:min(100%,520px);padding:24px;border:1px solid #263751;border-radius:18px;background:#121d30}h1{font-size:22px;margin:0 0 8px}p{color:#aebbd0;line-height:1.5}.url{padding:12px;border-radius:10px;background:#0b1526;overflow-wrap:anywhere;font-size:14px}button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:10px;background:#16b8ad;color:#062321;font-weight:700;font-size:16px}button:disabled{opacity:.55}pre{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#08111f;border:1px solid #263751;border-radius:10px;padding:14px;margin-top:16px;font:13px ui-monospace,monospace}.note{font-size:13px}
-</style></head><body><main class="panel"><h1>Cuelinks link conversion test</h1><p>Test any public merchant or product URL with Cuelinks. It does not publish a link or show the tracking URL.</p><div class="url"><b>Product URL</b><br>https://www.tatacliq.com/wrogn-mens-beige-slim-fit-solid-sweater/p-mp000000031736654</div><button id="run">Run link test</button><pre id="result" role="status"></pre><p class="note">The request is sent only after you tap the button. No API key entry is needed.</p></main>
+</style></head><body><main class="panel"><h1>Cuelinks link conversion test</h1><p>Test any public merchant or product URL with Cuelinks. It does not publish a link or show the tracking URL.</p><div class="url"><b>Product URL</b><br>https://www.tatacliq.com/wrogn-mens-beige-slim-fit-solid-sweater/p-mp000000031736654</div><label for="token">Admin diagnostic token</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Enter AQVERO diagnostic token" style="width:100%;padding:12px;margin-top:8px;border-radius:9px;border:1px solid #40516e;background:#0b1526;color:#fff"><button id="run">Run link test</button><pre id="result" role="status"></pre><p class="note">The request is sent only after you tap the button. Your diagnostic token is used in this tab only and is not saved. No affiliate API key is needed.</p></main>
 <script>
-const b=document.getElementById('run'),o=document.getElementById('result');
-b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Testing…';o.style.display='block';o.textContent='Contacting Cuelinks…';try{const r=await fetch('/api/cuelinks/link-test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://www.tatacliq.com/wrogn-mens-beige-slim-fit-solid-sweater/p-mp000000031736654'})});const d=await r.json();o.textContent=JSON.stringify(d,null,2)}catch(e){o.textContent='Request failed: '+(e.message||'Network error')}finally{b.disabled=false;b.textContent='Run test again'}});
+const b=document.getElementById('run'),o=document.getElementById('result'),t=document.getElementById('token');
+b.addEventListener('click',async()=>{const token=t.value.trim();if(token.length<24){o.style.display='block';o.textContent='Enter the AQVERO diagnostic token first.';return;}b.disabled=true;b.textContent='Testing…';o.style.display='block';o.textContent='Contacting Cuelinks…';try{const r=await fetch('/api/cuelinks/link-test',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({url:'https://www.tatacliq.com/wrogn-mens-beige-slim-fit-solid-sweater/p-mp000000031736654'})});const d=await r.json();o.textContent=JSON.stringify(d,null,2)}catch(e){o.textContent='Request failed: '+(e.message||'Network error')}finally{b.disabled=false;b.textContent='Run test again'}});
 </script></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
 export async function onRequestPost({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({ success: false, stage: "configuration", message: "CUELINKS_API_KEY is not available to this Pages Function." }, 503);

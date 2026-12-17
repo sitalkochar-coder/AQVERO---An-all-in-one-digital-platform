@@ -4,6 +4,9 @@
  * Probes the documented-by-independent-implementations v3 campaigns route.
  * Does not create links, change account settings, or return the API key.
  */
+import { requireDiagnosticAuth } from "../_lib/diagnostic-auth.js";
+import { summarizeCuelinksRecords } from "../../lib/cuelinks-schema.mjs";
+
 const HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -14,18 +17,9 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
 }
 
-function safeSample(record) {
-  if (!record || typeof record !== "object" || Array.isArray(record)) return null;
-  const allowed = ["id", "name", "domain", "access_status", "payout_type", "payout_currency"];
-  const sample = {};
-  for (const key of allowed) {
-    const value = record[key];
-    if (["string", "number", "boolean"].includes(typeof value)) sample[key] = value;
-  }
-  return sample;
-}
-
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const authResponse = await requireDiagnosticAuth(request, env);
+  if (authResponse) return authResponse;
   const apiKey = env.CUELINKS_API_KEY;
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     return json({ success: false, stage: "configuration", message: "CUELINKS_API_KEY is not available to this Pages Function." }, 503);
@@ -80,7 +74,8 @@ export async function onRequestGet({ env }) {
       topLevelKeys: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 20) : [],
       campaignCount: records ? records.length : null,
       pagination: payload?.meta && typeof payload.meta === "object" ? payload.meta : null,
-      sampleCampaign: records?.length ? safeSample(records[0]) : null,
+      
+      campaignSchema: records ? summarizeCuelinksRecords(records) : null,
       message: records ? "Cuelinks campaigns endpoint responded successfully." : "Authentication succeeded, but the campaigns response shape needs inspection."
     });
   } catch (error) {
