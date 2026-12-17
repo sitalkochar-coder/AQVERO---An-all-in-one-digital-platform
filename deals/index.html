@@ -343,7 +343,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   categories.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;offerCategory.append(option)});
   offerCategory.value=categories.includes(previous)?previous:'all';
   const term=String(offerSearch.value||'').trim().toLowerCase(),activeOnly=offerStatusFilter.value==='active';
-  const visible=offerItems.filter(item=>{const offer=item.offer,categoryMatch=offerCategory.value==='all'||(offer.categories||[]).some(c=>c.name===offerCategory.value),text=[offer.title,offer.description,offer.campaignName,offer.couponCode,offer.offerType].filter(Boolean).join(' ').toLowerCase(),textMatch=!term||text.includes(term),statusMatch=!activeOnly||offerIsEligible(offer);return categoryMatch&&textMatch&&statusMatch});
+  const visible=offerItems.filter(item=>{const offer=item.offer,categoryMatch=offerCategory.value==='all'||(offer.categories||[]).some(c=>c.name===offerCategory.value),text=[offer.title,offer.description,offer.campaignName,offer.couponCode,offer.offerType,offer.status,...(offer.categories||[]).map(c=>c.name)].filter(Boolean).join(' ').toLowerCase(),textMatch=!term||text.includes(term),statusMatch=!activeOnly||offerIsEligible(offer);return categoryMatch&&textMatch&&statusMatch});
   visible.sort((a,b)=>{
    const mode=offerSort.value||'relevance';
    if(mode==='title')return String(a.offer.title||'').localeCompare(String(b.offer.title||''));
@@ -357,7 +357,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   });
   offerGrid.replaceChildren();const fragment=document.createDocumentFragment();
   visible.forEach(item=>fragment.append(addOfferCard(item.offer,item.page)));offerGrid.append(fragment);
-  if(!visible.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';empty.textContent=offerItems.length?'No loaded promotions match this category. Load more offers or choose another category.':'No promotional offers are available right now.';offerGrid.append(empty)}
+  if(!visible.length){const empty=document.createElement('article');empty.className='network-offer-card network-offer-empty';empty.textContent=offerItems.length?'No loaded promotions match these filters. Search covers pages already loaded; load more offers or change filters.':'No promotional offers are available right now.';offerGrid.append(empty)}
   offerLoaded.textContent='Showing '+visible.length+' of '+offerItems.length+' loaded offers'+(offerTotal?' · '+offerTotal.toLocaleString()+' network total':'');
  }
  async function loadNetworkOffers(reset){
