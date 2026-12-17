@@ -308,7 +308,7 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   return card;
  }
  function renderNetworkOffers(){
-  const selected=offerCategory.value||'all',categories=[...new Set(offerItems.flatMap(item=>(item.offer.categories||[]).map(c=>c.name).filter(Boolean)))].sort((a,b)=>/fashion|apparel|clothing/i.test(a)?-1:/fashion|apparel|clothing/i.test(b)?1:a.localeCompare(b));
+  const selected=offerCategory.value||'all',categories=[...new Set(offerItems.flatMap(item=>(item.offer.categories||[]).map(c=>c.name).filter(Boolean)))].sort((a,b)=>{const af=/fashion|apparel|clothing/i.test(a),bf=/fashion|apparel|clothing/i.test(b);return af!==bf?(af?-1:1):a.localeCompare(b)});
   const previous=selected;offerCategory.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent='All categories';offerCategory.append(all);
   categories.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;offerCategory.append(option)});
   offerCategory.value=categories.includes(previous)?previous:'all';
