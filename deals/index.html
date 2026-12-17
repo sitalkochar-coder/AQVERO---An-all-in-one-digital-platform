@@ -411,7 +411,8 @@ window.addEventListener('aqvero:watchlist-updated',renderPriceTracker);renderPri
   }finally{clearTimeout(requestTimeout);offerLoading=false;offerMore.disabled=false}
  }
  offerCategory.addEventListener('change',renderNetworkOffers);offerSearch.addEventListener('input',renderNetworkOffers);offerStatusFilter.addEventListener('change',renderNetworkOffers);offerSort.addEventListener('change',renderNetworkOffers);
- offerMore.addEventListener('click',()=>{if(offerFailed){loadNetworkOffers(false);return}if(offerPage<offerPages){offerPage++;loadNetworkOffers(false)}});\n offerBatch.addEventListener('click',async()=>{if(offerLoading||offerFailed)return;offerBatch.disabled=true;const target=Math.min(offerPages,offerPage+5);offerStatus.textContent='Loading additional promotion pages…';try{while(offerPage<target&&!offerFailed){offerPage++;await loadNetworkOffers(false)}}finally{offerBatch.disabled=false;offerBatch.hidden=!(offerPage<offerPages);offerBatch.textContent='Load next '+Math.min(5,offerPages-offerPage)+' pages'}});
+ offerMore.addEventListener('click',()=>{if(offerFailed){loadNetworkOffers(false);return}if(offerPage<offerPages){offerPage++;loadNetworkOffers(false)}});
+ offerBatch.addEventListener('click',async()=>{if(offerLoading||offerFailed)return;offerBatch.disabled=true;const target=Math.min(offerPages,offerPage+5);offerStatus.textContent='Loading additional promotion pages…';try{while(offerPage<target&&!offerFailed){offerPage++;await loadNetworkOffers(false)}}finally{offerBatch.disabled=false;offerBatch.hidden=!(offerPage<offerPages);offerBatch.textContent='Load next '+Math.min(5,offerPages-offerPage)+' pages'}});
  loadNetworkOffers(true);
 
 })();
