@@ -17,10 +17,16 @@ function cleanText(value, max = 240) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max) : null;
 }
 
+function cleanNumber(value, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+  if (typeof value !== "number" && !(typeof value === "string" && value.trim() !== "")) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= min && number <= max ? number : null;
+}
+
 function cleanCategories(value) {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 12).map(item => ({
-    id: Number.isFinite(Number(item?.id)) ? Number(item.id) : null,
+    id: cleanNumber(item?.id, { min: 1 }),
     name: cleanText(item?.name, 100)
   })).filter(item => item.name);
 }
@@ -28,18 +34,18 @@ function cleanCategories(value) {
 function cleanOffer(record) {
   if (!record || typeof record !== "object" || Array.isArray(record)) return null;
   return {
-    id: Number.isFinite(Number(record.id)) ? Number(record.id) : null,
+    id: cleanNumber(record.id, { min: 1 }),
     title: cleanText(record.title, 180),
     description: cleanText(record.description, 500),
     offerType: cleanText(record.offer_type, 60),
-    campaignId: Number.isFinite(Number(record.campaign_id)) ? Number(record.campaign_id) : null,
+    campaignId: cleanNumber(record.campaign_id, { min: 1 }),
     campaignName: cleanText(record.campaign_name, 140),
     categories: cleanCategories(record.categories),
     couponCode: cleanText(record.coupon_code, 80),
-    originalPrice: Number.isFinite(Number(record.original_price)) && record.original_price !== null ? Number(record.original_price) : null,
-    discountPrice: Number.isFinite(Number(record.discount_price)) && record.discount_price !== null ? Number(record.discount_price) : null,
-    percentOff: Number.isFinite(Number(record.percent_off)) && record.percent_off !== null ? Number(record.percent_off) : null,
-    shippingCharge: Number.isFinite(Number(record.shipping_charge)) && record.shipping_charge !== null ? Number(record.shipping_charge) : null,
+    originalPrice: cleanNumber(record.original_price),
+    discountPrice: cleanNumber(record.discount_price),
+    percentOff: cleanNumber(record.percent_off, { max: 100 }),
+    shippingCharge: cleanNumber(record.shipping_charge),
     status: cleanText(record.status, 40),
     startDate: cleanText(record.start_date, 40),
     endDate: cleanText(record.end_date, 40),
