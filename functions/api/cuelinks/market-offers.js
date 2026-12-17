@@ -61,7 +61,7 @@ export async function onRequestGet({ request, env }) {
 
   const url = new URL(request.url);
   const rawPage = url.searchParams.get("page") || "1";
-  if (!/^\\d{1,2}$/.test(rawPage)) return reply({ success: false, message: "Invalid offer page." }, 400);
+  if (!/^\d{1,2}$/.test(rawPage)) return reply({ success: false, message: "Invalid offer page." }, 400);
   const page = Number(rawPage);
   if (!Number.isInteger(page) || page < 1 || page > 34) return reply({ success: false, message: "Invalid offer page." }, 400);
   const controller = new AbortController();
