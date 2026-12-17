@@ -49,7 +49,7 @@ export async function onRequestPost({request,env}){
  const rawUrl=typeof body?.url==="string"?body.url.trim():"";if(!rawUrl||rawUrl.length>2048)return json({error:"A valid AJIO product URL is required."},400);
  let productUrl;try{productUrl=new URL(rawUrl);}catch{return json({error:"The product URL is invalid."},400);}
  const host=productUrl.hostname.toLowerCase();
- if(!["http:","https:"].includes(productUrl.protocol)||!(host==="ajio.com"||host.endsWith(".ajio.com"))||productUrl.username||productUrl.password)return json({error:"Only public URLs hosted on ajio.com are accepted."},400);
+ if(productUrl.protocol!=="https:"||!(host==="ajio.com"||host.endsWith(".ajio.com"))||productUrl.username||productUrl.password)return json({error:"Only public URLs hosted on ajio.com are accepted."},400);
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const campaign=await resolveCampaign(apiKey,controller.signal);const campaignId=campaign.id;
