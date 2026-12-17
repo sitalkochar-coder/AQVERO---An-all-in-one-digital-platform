@@ -25,7 +25,7 @@ function json(data, status = 200) {
 
 function isPublicHost(host) {
   return Boolean(host) && host.includes(".") &&
-    !/^\\[?[0-9a-f:.]+\\]?$/i.test(host) &&
+    !host.startsWith('[') && !host.includes(':') && !/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host) &&
     host !== "localhost" &&
     ![".localhost", ".local", ".internal", ".test", ".invalid", ".example"].some(suffix => host.endsWith(suffix));
 }
