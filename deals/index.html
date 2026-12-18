@@ -222,7 +222,7 @@ async function searchAmazonCreators(q){
  try{
   const response=await fetch('/api/amazon/search',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({keywords:q,market,itemCount:10})});
   const payload=await response.json();
-  if(!response.ok||payload.success!==true)throw new Error(payload.message||'Amazon search unavailable');
+  if(!response.ok||payload.success!==true){const provider=Number.isInteger(payload.providerStatus)?' (Amazon HTTP '+payload.providerStatus+')':'';throw new Error((payload.message||'Amazon search unavailable')+provider)}
   if(!payload.items.length){status.textContent='Amazon returned no matching products for this search.';return}
   status.textContent=payload.items.length+' Amazon catalogue matches · '+(payload.totalResultCount||payload.items.length)+' total results. '+(payload.checkedAt?'Amazon data checked '+new Date(payload.checkedAt).toLocaleString()+'. ':'')+'Prices and availability are shown only when Amazon returns them.';
   payload.items.forEach(item=>{
