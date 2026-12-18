@@ -18,7 +18,7 @@ export async function proxyCuelinksV3({request,env,path,queryAllowlist=[]}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const upstream=await fetch(endpoint,{headers:{Authorization:"Token "+key,Accept:"application/json"},signal:controller.signal});
-  const raw=await upstream.text();let payload;try{payload=JSON.parse(raw)}catch{return json({success:false,stage:"provider-response",providerStatus:upstream.status,message:"Cuelinks returned a non-JSON response."},502)}
+  const declaredSize=Number(upstream.headers.get("content-length")||0);if(declaredSize>2_000_000)return json({success:false,stage:"provider-response",providerStatus:upstream.status,message:"Cuelinks response exceeded the 2 MB safety limit. Narrow the date range or request a smaller page."},502);const raw=await upstream.text();if(raw.length>2_000_000)return json({success:false,stage:"provider-response",providerStatus:upstream.status,message:"Cuelinks response exceeded the 2 MB safety limit. Narrow the date range or request a smaller page."},502);let payload;try{payload=JSON.parse(raw)}catch{return json({success:false,stage:"provider-response",providerStatus:upstream.status,message:"Cuelinks returned a non-JSON response."},502)}
   if(!upstream.ok)return json({success:false,stage:"provider-error",providerStatus:upstream.status,message:typeof payload?.message==="string"?payload.message.slice(0,240):"Cuelinks rejected the request."},502);
   return json({success:true,source:"Cuelinks V3",endpoint:path,data:payload,providerStatus:upstream.status});
  }catch(error){return json({success:false,stage:error?.name==="AbortError"?"timeout":"network",message:error?.name==="AbortError"?"Cuelinks request timed out.":"Cuelinks request failed."},502)}
