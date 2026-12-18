@@ -109,8 +109,8 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/tools/">Tools</a><a href="/deals/" aria-current="page">Smart Shop</a><a href="/games/">Games</a><a href="/about.html">About</a></nav></header>
 <main id="main-content" class="shop">
-<nav class="shop-segments" aria-label="Smart Shop sections"><button type="button" class="shop-segment is-active" id="tab-shopping" aria-selected="true" aria-controls="segment-shopping"> <span>01</span><strong>Smart Shopping</strong><small>Discover &amp; compare products</small></button><button type="button" class="shop-segment" id="tab-prices" aria-selected="false" aria-controls="segment-prices"><span>02</span><strong>Price Intelligence</strong><small>Track &amp; compare prices</small></button></nav>
-<div class="shop-segment-panel" id="segment-shopping">
+<nav class="shop-segments" role="tablist" aria-label="Smart Shop sections"><button type="button" role="tab" class="shop-segment is-active" id="tab-shopping" aria-selected="true" aria-controls="segment-shopping" tabindex="0"> <span>01</span><strong>Smart Shopping</strong><small>Discover &amp; compare products</small></button><button type="button" role="tab" class="shop-segment" id="tab-prices" aria-selected="false" aria-controls="segment-prices" tabindex="-1"><span>02</span><strong>Price Intelligence</strong><small>Track &amp; compare prices</small></button></nav>
+<div class="shop-segment-panel" role="tabpanel" aria-labelledby="tab-shopping" tabindex="0" id="segment-shopping">
 <section class="hero shop-hero">
  <div class="hero-copy"><div class="kicker"><span class="kicker-dot"></span> AQVERO SMART SHOP</div>
  <p class="hero-eyebrow">A clearer way to shop</p><h1>Find it. <span>Compare it.</span><br>Choose smarter.</h1>
@@ -155,7 +155,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
   <details class="faq-item"><summary>Can I shop from another country?</summary><p class="muted">Choose a market to see relevant retailer search destinations. Always confirm that the retailer delivers to your address and check local currency, duties and return terms.</p></details>
  </div></section></div></details>
 </div>
-<div class="shop-segment-panel" id="segment-prices" hidden>
+<div class="shop-segment-panel" role="tabpanel" aria-labelledby="tab-prices" tabindex="0" id="segment-prices" hidden>
 <details class="shop-extra" open><summary>Price history &amp; watchlist</summary><div class="shop-extra-content"><section class="section" id="price-tracker"><div class="head"><div><h2>Price history & watchlist</h2><p class="tracker-muted">Record prices you observe on retailer pages, compare your own entries, view a price graph and set a target. AQVERO does not present manual entries as live prices.</p></div></div><div class="tracker-wrap">
 <section class="tracker-hero"><div class="eyebrow">AQVERO · PERSONAL SHOPPING</div><h1>Price history & watchlist</h1><p>Keep product prices and seller options together. Record what you see, compare observations in the same currency and set a target price. Your watchlist stays in this browser on this device.</p><div class="tracker-row"><span class="tracker-pill">Multi-currency</span><span class="tracker-pill">Personal watchlist</span><span class="tracker-pill">Exportable data</span></div></section>
 <section class="tracker-panel"><h2 style="margin:0 0 5px">Add a product to your watchlist</h2><p class="tracker-muted">Enter a price you have actually observed on the retailer's page. You can add the same product from another seller as a separate entry.</p>
@@ -180,8 +180,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 (()=> {
 const $=id=>document.getElementById(id);
 const shopTabs=[['tab-shopping','segment-shopping'],['tab-prices','segment-prices']];
-function activateShopSegment(which){shopTabs.forEach(([tabId,panelId])=>{const active=tabId===which;const tab=$(tabId),panel=$(panelId);if(tab){tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));}if(panel)panel.hidden=!active;});try{sessionStorage.setItem('aqvero_shop_segment',which)}catch(_){}}
-shopTabs.forEach(([tabId])=>{const tab=$(tabId);if(tab)tab.addEventListener('click',()=>activateShopSegment(tabId));});
+function activateShopSegment(which){shopTabs.forEach(([tabId,panelId])=>{const active=tabId===which;const tab=$(tabId),panel=$(panelId);if(tab){tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;}if(panel)panel.hidden=!active;});try{sessionStorage.setItem('aqvero_shop_segment',which)}catch(_){}}
+shopTabs.forEach(([tabId])=>{const tab=$(tabId);if(tab){tab.addEventListener('click',()=>activateShopSegment(tabId));tab.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const next=tabId==='tab-shopping'?'tab-prices':'tab-shopping';activateShopSegment(next);$(next)?.focus();}});}});
+try{const saved= sessionStorage.getItem('aqvero_shop_segment');if(shopTabs.some(([tabId])=>tabId===saved))activateShopSegment(saved);}catch(_){}
 let detected='',currentQuery='';
 const marketPreferenceKey='aqvero_smart_shop_market_v1';
 try{const savedMarket=localStorage.getItem(marketPreferenceKey);if(savedMarket&&$('market')&&[...$('market').options].some(option=>option.value===savedMarket))$('market').value=savedMarket}catch(_){}
