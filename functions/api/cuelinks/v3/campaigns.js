@@ -6,6 +6,7 @@ const HEADERS={"content-type":"application/json; charset=utf-8","cache-control":
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
 const clean=(v,n=180)=>typeof v==="string"?v.replace(/[\u0000-\u001f\u007f]/g,"").slice(0,n):null;
 const num=v=>{if(v===null||v===undefined||v==="")return null;const n=Number(v);return Number.isFinite(n)?n:null};
+const list=(v,max=12)=>{const a=Array.isArray(v)?v:(typeof v==="string"?v.split(/[,|]/):[]);return a.map(x=>typeof x==="string"?clean(x,80):clean(x?.name||x?.title||x?.code,80)).filter(Boolean).slice(0,max)};
 export async function onRequestGet({request,env}){
  const key=typeof env.CUELINKS_FULL_ACCESS_API_KEY==="string"&&env.CUELINKS_FULL_ACCESS_API_KEY.trim()?env.CUELINKS_FULL_ACCESS_API_KEY.trim():typeof env.CUELINKS_API_KEY==="string"?env.CUELINKS_API_KEY.trim():"";
  if(!key)return reply({success:false,message:"Cuelinks API is not configured."},503);
@@ -26,9 +27,14 @@ export async function onRequestGet({request,env}){
   if(!records)return reply({success:false,stage:"response-shape",message:"Campaign records were not found. The provider response schema needs review.",providerFields:Object.keys(payload||{}).slice(0,30)},502);
   const campaigns=records.slice(0,500).map(r=>({
    id:num(r.id),name:clean(r.name||r.campaign_name||r.title),domain:clean(r.domain||r.url||r.website,220),
-   category:clean(r.category||r.category_name,100),country:clean(r.country||r.country_code,40),
+   category:clean(r.category||r.category_name,100),categories:list(r.categories),country:clean(r.country||r.country_code,40),countries:list(r.countries),
    accessStatus:clean(r.access_status||r.status||r.application_status,60),
-   payoutType:clean(r.payout_type,60),payoutCurrency:clean(r.payout_currency,12),
+   payoutType:clean(r.payout_type,60),payout:num(r.payout),payoutCurrency:clean(r.payout_currency,12),
+   campaignType:clean(r.campaign_type,60),deeplinkAllowed:typeof r.deeplink_allowed==="boolean"?r.deeplink_allowed:null,
+   subIdsAllowed:typeof r.sub_ids_allowed==="boolean"?r.sub_ids_allowed:null,
+   missingTransactionsAccepted:typeof r.missing_transactions_accepted==="boolean"?r.missing_transactions_accepted:null,
+   cookieDuration:clean(r.cookie_duration,60),isFeatured:typeof r.is_featured==="boolean"?r.is_featured:null,
+   updatedAt:clean(r.updated_at,60),
    epc7d:num(r.epc_7d??r.epc7d),epc90d:num(r.epc_90d??r.epc90d),
    trackingUrlAvailable:Boolean(r.tracking_url||r.url)
   })).filter(r=>r.id!==null&&r.name);
