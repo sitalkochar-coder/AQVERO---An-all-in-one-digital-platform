@@ -15,7 +15,9 @@
 - The tracker uses the visitor's local calendar date for observations.
 
 ## Important limitations
-- Watchlists are stored only in the current browser on the current device. They are not synced to a user account or server.
+- Watchlists are always stored locally on the current device. An optional authenticated Supabase sync client is now implemented in the tracker; it becomes active only after the owner runs `database/aqvero-price-watchlist.sql` in the configured Supabase project and the user signs in. Until that schema is installed, the local watchlist remains the source of truth and cloud-sync errors do not erase local data.
+- Cloud sync stores one private JSON watchlist per authenticated user, is protected by row-level security (`auth.uid() = user_id`), and enforces a maximum of 500 products and a 1 MB payload. The browser never receives or uses a service-role key.
+- The cloud-sync migration is committed as `database/aqvero-price-watchlist.sql`; it is not automatically applied by a static Cloudflare Pages deployment. The SQL must be run in Supabase before cross-device sync can be considered active.
 - Amazon refresh is user-triggered while the page is open. There is no scheduled server-side retailer check.
 - Browser target notifications are triggered by an observation or refresh while the page is open. There are no background checks or notifications after the browser is closed.
 - Other retailers are not live product feeds unless a trusted catalogue integration is implemented and verified. Search links and affiliate campaign listings must not be represented as verified product prices.
