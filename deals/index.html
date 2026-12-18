@@ -78,6 +78,19 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 .shop-extra-content>.section:first-child{margin-top:4px}
 .results-section[hidden]{display:none!important}
 @media(max-width:560px){.shop-extra>summary{padding:15px 42px 15px 14px}.shop-extra-content{padding:0 11px 12px}}
+
+/* Compact Smart Shop hero: keep search prominent without a tall marketing block. */
+.shop-hero{padding:clamp(18px,2.8vw,30px)!important;gap:clamp(16px,2.4vw,28px)!important}
+.shop-hero .hero-eyebrow{margin:10px 0 0!important;font-size:11px!important}
+.shop-hero h1{margin:6px 0 9px!important;font-size:clamp(32px,4.2vw,48px)!important;line-height:1.02!important;letter-spacing:-1.8px!important}
+.shop-hero .hero-description{margin:0!important;font-size:13px!important;line-height:1.5!important;max-width:470px!important}
+.shop-hero .hero-trust{margin-top:12px!important;gap:6px 12px!important;font-size:10px!important}
+.shop-hero .search-panel{padding:16px!important}
+.shop-hero .search-panel h2{font-size:17px!important;margin:4px 0 10px!important}
+.shop-hero .search-divider{margin:9px 0!important}
+.shop-hero .market-line{margin-top:10px!important}
+@media(max-width:850px){.shop-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}}
+@media(max-width:650px){.shop-hero{grid-template-columns:1fr!important;padding:17px 14px!important;gap:13px!important;border-radius:17px!important}.shop-hero .hero-eyebrow{margin-top:6px!important}.shop-hero h1{font-size:34px!important;letter-spacing:-1.3px!important;margin:5px 0 7px!important}.shop-hero .hero-description{font-size:12px!important;line-height:1.45!important;max-width:none!important}.shop-hero .hero-trust{margin-top:8px!important;gap:5px 10px!important;font-size:9px!important}.shop-hero .search-panel{padding:13px!important;border-radius:14px!important}.shop-hero .search-panel-top{gap:8px!important}.shop-hero .search-panel h2{font-size:16px!important}.shop-hero .search-spark{width:30px!important;height:30px!important}.shop-hero .search input{padding:11px!important}.shop-hero .search button{padding:11px 12px!important}.shop-hero .link-status{font-size:10px!important}}
 </style>
 </head>
 <body>
