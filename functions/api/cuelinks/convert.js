@@ -12,6 +12,7 @@ const HEADERS = {
 
 const CUELINKS_MERCHANTS = [
   "flipkart.com", "croma.com", "reliancedigital.in", "myntra.com",
+  "ajio.com", "nykaa.com", "firstcry.com", "pepperfry.com",
   "tatacliq.com", "meesho.com", "walmart.com", "target.com",
   "bestbuy.com", "ebay.com", "argos.co.uk", "currys.co.uk",
   "johnlewis.com", "walmart.ca", "bestbuy.ca", "jbhifi.com.au",
