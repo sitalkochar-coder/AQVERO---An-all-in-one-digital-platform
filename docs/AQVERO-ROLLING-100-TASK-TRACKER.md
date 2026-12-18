@@ -1,0 +1,162 @@
+# AQVERO rolling 100-task delivery tracker
+
+Last updated: 2026-12-18
+
+## Rolling checklist rules
+
+- Keep exactly 100 active, not-yet-completed tasks on the checklist.
+- When a task is genuinely complete, move it to the permanent Completed register, increment the cumulative completed count by one, and add the next uncompleted task from the backlog so the active checklist returns to 100.
+- Never delete completed history or reuse a completed task number.
+- Count a task as complete only after implementation, relevant validation, successful Cloudflare production deployment, and production behaviour verification. If a task requires an external setup (for example Supabase SQL, API approval, credentials, or user configuration), mark it "Awaiting external setup" rather than complete.
+- Distinguish "Implemented", "Validated", "Deployed", and "Production verified". A successful GitHub commit alone is not completion.
+- Break large tasks into independently verifiable tasks only when necessary; don't inflate the completed count with partial work.
+- Record each change here in the same commit as, or immediately after, the implementation.
+
+## Progress counters
+
+| Metric | Count |
+|---|---:|
+| Active checklist size | 100 |
+| Cumulative completed tasks | 0 |
+| Active tasks fully production-verified | 0 |
+| Active tasks awaiting external setup | 1 |
+
+**Baseline note:** The previous chat checklist was an interactive session checklist, not a durable project record. Its checked state was not persisted. The cumulative counter therefore starts at zero for this auditable ledger; earlier implementation is not retroactively counted until each matching checklist item is verified against production.
+
+## Current 100 active tasks
+
+### Price Intelligence — tasks 1–25
+
+1. Audit and document current product-name and product-URL search behaviour. — In progress
+2. Improve product identity extraction from retailer URLs and product names. — In progress
+3. Separate exact product matches from similar alternatives in results.
+4. Display the retailer, seller and source for every returned price.
+5. Display the source timestamp and freshness state for every price.
+6. Integrate Amazon product lookup where API access and terms permit.
+7. Verify Amazon marketplace/country handling and currency display.
+8. Integrate AJIO product data only through an authorised, verified source.
+9. Research and verify authorised Flipkart product-data access.
+10. Research and verify authorised Myntra product-data access.
+11. Research and verify authorised Tata CLiQ product-data access.
+12. Add further retailer integrations only after source and terms verification.
+13. Normalize product titles, variants, sizes and colours for comparisons.
+14. Detect and display variant mismatches instead of silently comparing them.
+15. Show seller identity and seller trust evidence when available.
+16. Show stock/availability only when confirmed by a live trusted source.
+17. Show shipping cost and delivery eligibility only when confirmed.
+18. Show return-policy details with source attribution when available.
+19. Clearly label live verified prices, cached prices and manual observations.
+20. Never present search-engine snippets or affiliate campaign offers as verified prices.
+21. Add a robust empty-results and unsupported-retailer experience.
+22. Add retry, timeout and provider-error handling for product lookups.
+23. Add safe URL validation and retailer-domain allowlisting.
+24. Add price comparison sorting and useful result filters.
+25. Test product lookup on Android and desktop across supported retailers.
+
+### Price History and Alerts — tasks 26–40
+
+26. Preserve price observations with source, currency and timestamp.
+27. Show price movement between the latest observations.
+28. Show recorded minimum and maximum prices.
+29. Show observation count and history coverage clearly.
+30. Improve price-history chart and table readability.
+31. Add watchlist search.
+32. Add watchlist filters for target, history and retailer-linked products.
+33. Add watchlist sorting by date, name, price and observation count.
+34. Create and test the private Supabase watchlist schema.
+35. Configure AQVERO Supabase authentication for Price Intelligence.
+36. Verify row-level security with two separate test accounts.
+37. Merge local and cloud watchlists without losing observations.
+38. Verify cross-device sync on two devices.
+39. Implement scheduled price checks with a persistent queue and approved sources.
+40. Implement opt-in alerts, deduplication and delivery when the page is closed.
+
+### Smart Shopping — tasks 41–55
+
+41. Keep Price Intelligence and Smart Shopping as two clearly separate experiences.
+42. Build the Smart Shopping landing page and category navigation.
+43. Build fashion listings with verified product/source data.
+44. Build electronics listings with verified product/source data.
+45. Build beauty listings with verified product/source data.
+46. Build home and lifestyle listings with verified product/source data.
+47. Build sports listings with verified product/source data.
+48. Add multi-retailer product discovery.
+49. Add exact-match and similar-product comparison views.
+50. Add filters for price, brand, category and availability where verified.
+51. Show seller, delivery, returns and offer qualifications clearly.
+52. Implement automatic country detection with manual override.
+53. Prioritise retailers that deliver to the visitor's country.
+54. Keep international alternatives hidden until delivery eligibility is confirmed.
+55. Finish and test the purple/pink mobile-first shopping interface.
+
+### Cuelinks and affiliate reliability — tasks 56–65
+
+56. Maintain a documented Cuelinks V3 authentication and scope check.
+57. Refresh and audit campaign eligibility using the provider's approved status.
+58. Separate campaign promotions from product catalogue listings.
+59. Test affiliate-link conversion for each supported merchant.
+60. Verify redirect destination and preserve user-facing retailer identity.
+61. Record clicks, transactions and commission by campaign.
+62. Reconcile transactions and reporting windows.
+63. Investigate missing transactions using provider-supported endpoints.
+64. Show EPC and conversion metrics only when supported by report data.
+65. Add clear affiliate disclosures at relevant placements.
+
+### Monetisation — tasks 66–75
+
+66. Review AdSense status and policy compliance.
+67. Optimise approved Adsterra placements without obstructing the interface.
+68. Keep Monetag removed from aqvero.in.
+69. Keep AQVERO X monetisation changes isolated from the main experience unless explicitly approved.
+70. Audit ad density and placement on mobile.
+71. Add clearly labelled sponsored placements where eligible.
+72. Improve contextual affiliate recommendations without forced redirects.
+73. Improve Amazon product recommendation placements.
+74. Track revenue, clicks and conversion by placement.
+75. Measure revenue per visitor and protect user experience.
+
+### SEO and growth — tasks 76–85
+
+76. Audit technical SEO and crawlability.
+77. Verify Google indexing and sitemap coverage.
+78. Verify Bing indexing and sitemap coverage.
+79. Maintain AI discovery files and structured application metadata.
+80. Improve page titles and meta descriptions.
+81. Improve internal linking between tools, games and shopping pages.
+82. Create useful search landing pages without thin or duplicate pages.
+83. Improve India search visibility.
+84. Improve US search visibility.
+85. Measure organic traffic and landing-page conversion.
+
+### Product quality, games and infrastructure — tasks 86–100
+
+86. Improve homepage clarity and route visitors to useful features.
+87. Improve navigation and site-wide search.
+88. Audit mobile responsiveness and accessibility.
+89. Audit calculators and repair broken or placeholder tools.
+90. Review Movie Finder and Instagram downloader; fix or remove non-working experiences.
+91. Build and test the astrology/entertainment area.
+92. Audit Cricket Auction public and private rooms.
+93. Test mobile bidding and host-controlled chat.
+94. Verify master player directory and independent format catalogues.
+95. Verify IPL 2026 player coverage and player classifications.
+96. Audit Cricket Auction results, statistics and engagement.
+97. Verify Cloudflare Pages production deployment and custom domains.
+98. Audit API security, rate limits, secrets and production logs.
+99. Measure Core Web Vitals and test Android plus desktop.
+100. Establish a recurring analytics, retention and global growth review.
+
+## Current implementation notes (not counted as completed tasks yet)
+
+- Recent Price Tracker commits: `38843c8e` (latest-observation movement), `1c73cb70` (watchlist search), `89d7c91e` (watchlist filters and sorting), `68ce617f` (recorded high/low).
+- Cloud-sync client implementation: `55ca8408`.
+- Private Supabase watchlist migration: `6312af93`, file `database/aqvero-price-watchlist.sql`.
+- Documentation update: `5110bbcf`.
+- Validation for `68ce617f`: GitHub Actions run `50334050525` passed.
+- Cloudflare deployment for `68ce617f`: run `50334050547`; at the time of this ledger update it was still running. Do not mark related tasks deployed until it succeeds and production behaviour is checked.
+- Supabase SQL has not yet been applied in the project. Cross-device sync must remain marked awaiting external setup until schema, authentication and two-account RLS tests pass.
+- Scheduled checks and closed-page notifications are not implemented yet.
+
+## Permanent completed-task register
+
+No tasks have yet been entered into this auditable register. Add a dated entry here for every task only after all completion criteria above are met. Keep the cumulative counter in sync.
