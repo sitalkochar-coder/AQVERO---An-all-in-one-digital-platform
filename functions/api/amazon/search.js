@@ -83,7 +83,7 @@ function mapItem(item, domain, currency, tag) {
   const amount = Number(money?.amount);
   const providerCurrency = str(money?.currency, 3).toUpperCase();
   const hasPrice = money?.amount !== undefined && Number.isFinite(amount) && amount > 0 &&
-    (!providerCurrency || providerCurrency === currency);
+    providerCurrency === currency;
   let imageUrl = null;
   try {
     const image = new URL(rawImage);
