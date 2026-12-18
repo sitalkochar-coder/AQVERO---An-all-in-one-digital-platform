@@ -91,12 +91,26 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 .shop-hero .market-line{margin-top:10px!important}
 @media(max-width:850px){.shop-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}}
 @media(max-width:650px){.shop-hero{grid-template-columns:1fr!important;padding:17px 14px!important;gap:13px!important;border-radius:17px!important}.shop-hero .hero-eyebrow{margin-top:6px!important}.shop-hero h1{font-size:34px!important;letter-spacing:-1.3px!important;margin:5px 0 7px!important}.shop-hero .hero-description{font-size:12px!important;line-height:1.45!important;max-width:none!important}.shop-hero .hero-trust{margin-top:8px!important;gap:5px 10px!important;font-size:9px!important}.shop-hero .search-panel{padding:13px!important;border-radius:14px!important}.shop-hero .search-panel-top{gap:8px!important}.shop-hero .search-panel h2{font-size:16px!important}.shop-hero .search-spark{width:30px!important;height:30px!important}.shop-hero .search input{padding:11px!important}.shop-hero .search button{padding:11px 12px!important}.shop-hero .link-status{font-size:10px!important}}
+
+.shop-segments{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.shop-segment{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:13px 16px;border:1px solid #49345d;border-radius:14px;background:#171020;color:#d8c9e6;cursor:pointer}
+.shop-segment>span{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#2b1b3d;color:#d8b4ff;font-size:11px;font-weight:850}
+.shop-segment strong{font-size:14px;color:#f8edff}.shop-segment small{margin-top:3px;color:#bba9cc;font-size:10px}
+.shop-segment.is-active{border-color:#c18bff;background:linear-gradient(110deg,rgba(169,130,243,.2),rgba(241,139,197,.12));box-shadow:0 8px 24px rgba(139,87,185,.12)}
+.shop-segment.is-active>span{background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25}
+.shop-segment:focus-visible{outline:2px solid #ff8fcf;outline-offset:2px}
+.shop-segment-panel[hidden]{display:none!important}
+.shop-segment-panel>.shop-extra{margin-top:0}
+#segment-prices .shop-extra[open]>summary{border-bottom:1px solid #49345d}
+@media(max-width:560px){.shop-segments{gap:7px}.shop-segment{padding:11px 9px;column-gap:7px}.shop-segment>span{width:25px;height:25px}.shop-segment strong{font-size:12px}.shop-segment small{font-size:9px}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>AQVERO</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="/tools/">Tools</a><a href="/deals/" aria-current="page">Smart Shop</a><a href="/games/">Games</a><a href="/about.html">About</a></nav></header>
 <main id="main-content" class="shop">
+<nav class="shop-segments" aria-label="Smart Shop sections"><button type="button" class="shop-segment is-active" id="tab-shopping" aria-selected="true" aria-controls="segment-shopping"> <span>01</span><strong>Smart Shopping</strong><small>Discover &amp; compare products</small></button><button type="button" class="shop-segment" id="tab-prices" aria-selected="false" aria-controls="segment-prices"><span>02</span><strong>Price Intelligence</strong><small>Track &amp; compare prices</small></button></nav>
+<div class="shop-segment-panel" id="segment-shopping">
 <section class="hero shop-hero">
  <div class="hero-copy"><div class="kicker"><span class="kicker-dot"></span> AQVERO SMART SHOP</div>
  <p class="hero-eyebrow">A clearer way to shop</p><h1>Find it. <span>Compare it.</span><br>Choose smarter.</h1>
@@ -128,7 +142,9 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 </section>
 <!-- Cuelinks promotions paused: Amazon and AJIO product integrations take priority. -->
 <details class="shop-extra"><summary>Compare beyond one store</summary><div class="shop-extra-content"><section class="section"><div class="compare"><h2 style="margin:0 0 6px;font-size:20px">Compare beyond one store</h2><p class="tracker-muted">Use a broader shopping search alongside retailer searches. These are external results; AQVERO does not control their listings or prices.</p><div class="compare-actions" id="compareActions"><span class="tracker-muted">Search for a product to create comparison links.</span></div></div></section></div></details>
-<details class="shop-extra"><summary>Price history &amp; watchlist</summary><div class="shop-extra-content"><section class="section" id="price-tracker"><div class="head"><div><h2>Price history & watchlist</h2><p class="tracker-muted">Record prices you observe on retailer pages, compare your own entries, view a price graph and set a target. AQVERO does not present manual entries as live prices.</p></div></div><div class="tracker-wrap">
+</div>
+<div class="shop-segment-panel" id="segment-prices" hidden>
+<details class="shop-extra" open><summary>Price history &amp; watchlist</summary><div class="shop-extra-content"><section class="section" id="price-tracker"><div class="head"><div><h2>Price history & watchlist</h2><p class="tracker-muted">Record prices you observe on retailer pages, compare your own entries, view a price graph and set a target. AQVERO does not present manual entries as live prices.</p></div></div><div class="tracker-wrap">
 <section class="tracker-hero"><div class="eyebrow">AQVERO · PERSONAL SHOPPING</div><h1>Price history & watchlist</h1><p>Keep product prices and seller options together. Record what you see, compare observations in the same currency and set a target price. Your watchlist stays in this browser on this device.</p><div class="tracker-row"><span class="tracker-pill">Multi-currency</span><span class="tracker-pill">Personal watchlist</span><span class="tracker-pill">Exportable data</span></div></section>
 <section class="tracker-panel"><h2 style="margin:0 0 5px">Add a product to your watchlist</h2><p class="tracker-muted">Enter a price you have actually observed on the retailer's page. You can add the same product from another seller as a separate entry.</p>
 <form id="tracker-addForm"><div class="tracker-formgrid">
@@ -141,8 +157,8 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 </div><div class="tracker-row" style="justify-content:flex-start;margin-top:14px"><button class="tracker-action" type="submit">＋ Add to watchlist</button><button class="tracker-small" type="reset">Clear</button></div></form><div class="tracker-notice">Important: prices are entered by you. AQVERO does not silently scrape stores or claim a price is live. Update a product when you revisit the retailer.</div></section>
 <section class="tracker-panel"><div class="tracker-row"><div><h2 style="margin:0">Your watchlist</h2><p class="tracker-muted" id="tracker-count">0 products</p></div><div class="tracker-row"><button class="tracker-small" id="tracker-compareBtn" type="button" disabled>Compare selected (0)</button><button class="tracker-small" id="tracker-exportBtn" type="button">Export CSV</button><button class="tracker-small" id="tracker-importBtn" type="button">Import CSV</button><button class="tracker-small" id="tracker-backupExportBtn" type="button">Export full backup</button><button class="tracker-small" id="tracker-backupImportBtn" type="button">Restore backup</button><input id="tracker-importFile" type="file" accept=".csv,text/csv" hidden><input id="tracker-backupFile" type="file" accept=".json,application/json" hidden><button class="tracker-small" id="tracker-clearBtn" type="button">Clear all</button></div></div><input id="tracker-filter" class="tracker-input" type="search" autocomplete="off" placeholder="Search saved products or stores…" aria-label="Search your watchlist" style="margin-top:14px"><div id="tracker-compare-panel" class="tracker-compare" hidden aria-live="polite"></div><div id="tracker-alert-status" class="tracker-notice" role="status" aria-live="polite" hidden></div><div class="tracker-grid" id="tracker-products" style="margin-top:14px"></div><p class="tracker-empty" id="tracker-empty">Your watchlist is empty. Add a product above to start.</p></section>
 <p class="tracker-disclaimer">Data is stored in local browser storage on this device, not synced to an AQVERO account. Clearing browser data may erase it. Targets are checked when you record a price. Optional browser alerts can notify you while this page is open; AQVERO does not run background store checks. Check the final checkout price, shipping, seller, warranty and return policy before buying. Affiliate links, if used, may earn AQVERO a commission at no extra cost to you; see the <a href="/affiliate-disclosure.html">Affiliate Disclosure</a>.</p>
-</div></section>
-</div></details>
+</div>
+</div>
 
 <details class="shop-extra"><summary>Shopping services &amp; featured offers</summary><div class="shop-extra-content"><section class="section" id="featured-amazon-offers"><div class="head"><div><h2>Shopping services &amp; featured offers</h2><p class="tracker-muted">Useful Amazon services, separate from product search and price comparisons.</p></div></div><div class="featured-grid"><article class="featured-card"><span class="offer-tag">Amazon · Audio & entertainment</span><h3>Audible Premium</h3><p>Explore the Audible Premium offer through this Amazon short link. Check current plan benefits, trial eligibility and renewal pricing on the destination page.</p><a href="https://amzn.to/3XFjAIr" target="_blank" rel="sponsored nofollow noopener noreferrer">Explore Audible Premium ↗</a></article><article class="featured-card"><span class="offer-tag">Amazon · Business shopping</span><h3>Amazon Business</h3><p>Explore Amazon Business for business purchasing. Check account eligibility, available business pricing and terms on Amazon's destination page.</p><a href="https://amzn.to/4tQTRso" target="_blank" rel="sponsored nofollow noopener noreferrer">Explore Amazon Business ↗</a></article></div><p class="tracker-muted" style="margin-top:10px">These are selected affiliate offers. Check destination details, current offers, eligibility and terms before purchasing.</p></section>
 </div></details>
@@ -161,7 +177,11 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 <script src="/script.js"></script>
 <script>
 (()=> {
-const $=id=>document.getElementById(id);let detected='',currentQuery='';
+const $=id=>document.getElementById(id);
+const shopTabs=[['tab-shopping','segment-shopping'],['tab-prices','segment-prices']];
+function activateShopSegment(which){shopTabs.forEach(([tabId,panelId])=>{const active=tabId===which;const tab=$(tabId),panel=$(panelId);if(tab){tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));}if(panel)panel.hidden=!active;});try{sessionStorage.setItem('aqvero_shop_segment',which)}catch(_){}}
+shopTabs.forEach(([tabId])=>{const tab=$(tabId);if(tab)tab.addEventListener('click',()=>activateShopSegment(tabId));});
+let detected='',currentQuery='';
 const marketPreferenceKey='aqvero_smart_shop_market_v1';
 try{const savedMarket=localStorage.getItem(marketPreferenceKey);if(savedMarket&&$('market')&&[...$('market').options].some(option=>option.value===savedMarket))$('market').value=savedMarket}catch(_){}
 const markets={
