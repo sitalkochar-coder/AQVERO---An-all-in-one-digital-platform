@@ -10,7 +10,7 @@ function findTrackingLink(value,originalUrl){
  const preferred=new Set(["deeplink","deep_link","deeplinkurl","deep_link_url","tracking_url","trackingurl","tracking_link","trackinglink","click_url","clickurl","short_url","shorturl","generated_url","generatedurl","affiliate_url","affiliateurl","redirect_url","redirecturl","link","generatedlink","trackinglinkurl","url"]),seen=new Set();
  function visit(node,depth=0){if(!node||depth>8||typeof node!=="object"||seen.has(node))return null;seen.add(node);
   if(Array.isArray(node)){for(const item of node){const found=visit(item,depth+1);if(found)return found;}return null;}
-  for(const [key,item] of Object.entries(node)){if(preferred.has(key.toLowerCase())&&typeof item==="string"){try{const u=new URL(item);if(["http:","https:"].includes(u.protocol)&&u.href!==originalUrl)return u.href;}catch{}}}
+  for(const [key,item] of Object.entries(node)){if(preferred.has(key.toLowerCase())&&typeof item==="string"){try{const u=new URL(item);if(u.protocol==="https:"&&!u.username&&!u.password&&u.href!==originalUrl)return u.href;}catch{}}}
   for(const item of Object.values(node)){const found=visit(item,depth+1);if(found)return found;}return null;
  }return visit(value);
 }
@@ -47,13 +47,18 @@ async function resolveCampaign(apiKey,signal){
  return campaign;
 }
 export async function onRequestPost({request,env}){
+ const origin=request.headers.get("origin");
+ if(origin){try{if(new URL(origin).origin!==new URL(request.url).origin)return json({error:"Cross-site requests are not accepted."},403);}catch{return json({error:"Invalid request origin."},403);}}
+ if(request.headers.get("sec-fetch-site")==="cross-site")return json({error:"Cross-site requests are not accepted."},403);
+ if(!request.headers.get("content-type")?.toLowerCase().includes("application/json"))return json({error:"Send a JSON request."},415);
  const apiKey=env.AJIO_TRACKIER_API_KEY;
- if(!apiKey)return json({error:"Trackier API key is not configured in Cloudflare Pages."},503);
- let body;try{body=await request.json();}catch{return json({error:"Send valid JSON."},400);}
+ if(typeof apiKey!=="string"||!apiKey.trim())return json({error:"Trackier API key is not configured in Cloudflare Pages."},503);
+ let rawBody;try{rawBody=await request.text();if(rawBody.length>4096)return json({error:"Request is too large."},413);}catch{return json({error:"Send valid JSON."},400);}
+ let body;try{body=JSON.parse(rawBody);}catch{return json({error:"Send valid JSON."},400);}
  const rawUrl=typeof body?.url==="string"?body.url.trim():"";if(!rawUrl||rawUrl.length>2048)return json({error:"A valid AJIO product URL is required."},400);
  let productUrl;try{productUrl=new URL(rawUrl);}catch{return json({error:"The product URL is invalid."},400);}
  const host=productUrl.hostname.toLowerCase();
- if(!["http:","https:"].includes(productUrl.protocol)||!(host==="ajio.com"||host.endsWith(".ajio.com"))||productUrl.username||productUrl.password)return json({error:"Only public URLs hosted on ajio.com are accepted."},400);
+ if(productUrl.protocol!=="https:"||!(host==="ajio.com"||host==="www.ajio.com"||host==="m.ajio.com")||productUrl.port||productUrl.username||productUrl.password)return json({error:"Only public HTTPS product URLs on ajio.com are accepted."},400);
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
   const campaign=await resolveCampaign(apiKey,controller.signal);const campaignId=campaign.id;
