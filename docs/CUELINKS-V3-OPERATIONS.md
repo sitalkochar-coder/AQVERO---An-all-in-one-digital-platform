@@ -48,3 +48,10 @@ The following fields were observed in successful HTTP 200 responses from this pu
 - Observed report currency: `INR`. Preserve the provider currency; do not assume all future rows or invoices use INR.
 - Transactions endpoint returned an empty `data[]` with pagination metadata in the test. No transaction identifier or status field has yet been observed; do not build status reconciliation until actual transaction records or current provider documentation confirms the schema.
 - Campaign report totals are attribution aggregates, not a substitute for transaction-level approved/paid commission or invoice settlement.
+
+
+## Additional live account observations (operator test, 2026-12-18)
+- Invoices endpoint returned HTTP 200 with an empty `data[]` and pagination metadata (`page`, `per_page`, `total`, `total_pages`, `next_page`, `prev_page`). No invoice IDs, amounts, currencies, issue dates, due dates, or settlement statuses were observed. Do not infer that no commission has ever been earned; this response only establishes that this request returned no invoice rows.
+- Channels endpoint returned one record: ID `342510`, name `Free Online Tools, Calculators & Games | AQVERO`, source URL `https://aqvero.in`, category `Website / Blog`, status `approved`, `is_default: true`, and `created_at: 2026-12-14T15:14:02Z`.
+- The observed channel creation timestamp is ISO 8601 UTC. Preserve the timezone when displaying or storing it.
+- Channel approval confirms the publisher channel record is approved; it does not prove individual campaigns are approved, clicks are valid, transactions are attributed, or commissions are payable.
