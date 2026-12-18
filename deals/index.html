@@ -103,6 +103,33 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(42,157,147,.16),transpa
 .shop-segment-panel>.shop-extra{margin-top:0}
 #segment-prices .shop-extra[open]>summary{border-bottom:1px solid #49345d}
 @media(max-width:560px){.shop-segments{gap:7px}.shop-segment{padding:11px 9px;column-gap:7px}.shop-segment>span{width:25px;height:25px}.shop-segment strong{font-size:12px}.shop-segment small{font-size:9px}}
+
+/* Final Smart Shop-only signature palette: plum, violet and rose */
+body{background:radial-gradient(ellipse at 82% -10%,rgba(169,130,243,.16),transparent 43%),#0d0917!important;color:#f7efff}
+.shop-segments .shop-segment{border-color:#49345d;background:#171020;color:#d8c9e6}
+.shop-segments .shop-segment strong{color:#f8edff}
+.shop-segments .shop-segment small{color:#bba9cc}
+.shop-segments .shop-segment.is-active{border-color:#c18bff;background:linear-gradient(110deg,rgba(169,130,243,.2),rgba(241,139,197,.12))}
+.shop-segments .shop-segment>span{background:#2b1b3d;color:#d8b4ff}
+.shop-segments .shop-segment.is-active>span{background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25}
+.shop-hero{border-color:#56366d;background:radial-gradient(circle at 8% 95%,rgba(169,130,243,.15),transparent 35%),radial-gradient(circle at 88% 8%,rgba(255,143,207,.16),transparent 36%),linear-gradient(135deg,#1b102b,#171026 60%,#26122c)}
+.shop-hero .kicker,.shop-hero .panel-eyebrow,.shop-hero .section-kicker{color:#e2b8ff}
+.shop-hero .hero-eyebrow,.shop-hero .hero-description{color:#d4c6e3}
+.shop-hero h1 span{background:linear-gradient(100deg,#c6a0ff 0%,#ff9acb 58%,#ffd1e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shop-hero .search-panel,.shop-hero .search input,.shop-hero .search select,.shop-hero .market-picker select{border-color:#634779;background:#100b1d;color:#fff}
+.shop-hero .search button,.shop-hero .btn,.shop .primary,.shop .featured-card a{background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25}
+.shop .section-kicker,.shop .store a,.shop .tracker-actions a{color:#e8b4ff}
+.shop .store,.shop .compare,.shop .watch-item,.shop .featured-card,.shop .tracker-panel,.shop .tracker-item{border-color:#49345d;background:linear-gradient(145deg,#1b1429,#151020)}
+.shop .note,.shop .tracker-notice{border-left-color:#d88ed0;background:#1b1228;color:#d8c9e6}
+.shop .chip{border-color:#49345d;background:#1b1229;color:#f4eafa}
+.shop .chip[aria-pressed=true]{border-color:#e59bd4;background:linear-gradient(110deg,rgba(169,130,243,.2),rgba(241,139,197,.16));color:#ffe5f5}
+.shop .region,.shop .tracker-pill{border-color:#65467e;background:#1a1028;color:#f4dcff}
+.shop .tracker-input{border-color:#634779;background:#100b1d;color:#fff}
+.shop .tracker-action{background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25}
+.shop .tracker-chart polyline,.shop .tracker-chart circle{stroke:#e5a0e8;fill:#e5a0e8}
+.shop .purchase-result{border-color:#76518f;background:linear-gradient(145deg,#261738,#171123);color:#f4eafa}
+.shop .purchase-result button{background:linear-gradient(110deg,#a982f3,#f18bc5);color:#1a0d25}
+
 </style>
 </head>
 <body>
@@ -279,7 +306,7 @@ async function searchAmazonCreators(q){
    const sponsored=document.createElement('small');sponsored.className='store-capability';sponsored.textContent='Affiliate product · Amazon Associates';card.append(sponsored);
    const title=document.createElement('strong');title.textContent=item.title;card.append(title);
    const meta=document.createElement('p');meta.className='tracker-muted';meta.textContent='ASIN: '+item.asin+(item.seller?' · Seller: '+item.seller:'');card.append(meta);
-   const price=document.createElement('p');price.className='offer-count';price.textContent=item.displayPrice||'Price not returned by Amazon';card.append(price);
+   const price=document.createElement('p');price.className='offer-count';price.textContent=item.priceVerified&&item.displayPrice?item.displayPrice:'Price not returned by Amazon';card.append(price);
    const availability=document.createElement('p');availability.className='tracker-muted';availability.textContent=item.availabilityVerified?'Availability: '+item.availability.replaceAll('_',' ').toLowerCase():'Availability not returned by Amazon';card.append(availability);
    const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';link.className='primary';link.textContent='View on Amazon ↗';link.addEventListener('click',()=>trackShopOutbound('Amazon '+market,$('market').value==='auto'?detected:$('market').value,true,'amazon_product_ad'));card.append(link);
    grid.append(card);
