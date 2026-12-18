@@ -23,6 +23,7 @@ function unwrapCampaignList(payload){
  }
  return null;
 }
+let cachedAjioCampaign=null;
 function findAjioCampaign(payload){
  const campaigns=unwrapCampaignList(payload);
  if(!Array.isArray(campaigns))throw new Error("Trackier campaign response did not contain a campaigns array.");
@@ -36,11 +37,14 @@ function findAjioCampaign(payload){
  return {id:String(campaign.id).trim(),title:campaign.title,landingPageIds:Array.isArray(campaign.landing_pages)?campaign.landing_pages.map(page=>page&&page.id!==undefined?String(page.id):null).filter(Boolean):[]};
 }
 async function resolveCampaign(apiKey,signal){
+ if(cachedAjioCampaign&&cachedAjioCampaign.key===apiKey&&cachedAjioCampaign.expires>Date.now())return cachedAjioCampaign.value;
  const url=new URL("https://api.trackier.com/v2/publisher/campaigns");url.searchParams.set("apiKey",apiKey);url.searchParams.set("limit","1000");url.searchParams.set("page","1");
  const response=await fetch(url.toString(),{headers:{"Accept":"application/json","X-Api-Key":apiKey},signal});
  const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{data={message:raw.slice(0,300)};}
  if(!response.ok){const error=new Error("Trackier campaign lookup failed.");error.providerStatus=response.status;error.providerDetails=typeof data?.message==="string"?data.message.slice(0,400):typeof data?.error==="string"?data.error.slice(0,400):"Trackier returned an unsuccessful campaign-list response.";throw error;}
- return findAjioCampaign(data);
+ const campaign=findAjioCampaign(data);
+ cachedAjioCampaign={key:apiKey,value:campaign,expires:Date.now()+15*60*1000};
+ return campaign;
 }
 export async function onRequestPost({request,env}){
  const apiKey=env.AJIO_TRACKIER_API_KEY;
