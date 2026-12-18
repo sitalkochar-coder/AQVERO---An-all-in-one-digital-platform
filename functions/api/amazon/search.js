@@ -81,14 +81,24 @@ function mapItem(item, domain, currency, tag) {
   } catch {}
   if (!url) url = "https://" + domain + "/dp/" + encodeURIComponent(asin) + "?tag=" + encodeURIComponent(tag);
   const amount = Number(money?.amount);
-  const hasPrice = money?.amount !== undefined && Number.isFinite(amount);
+  const providerCurrency = str(money?.currency, 3).toUpperCase();
+  const hasPrice = money?.amount !== undefined && Number.isFinite(amount) && amount > 0 &&
+    (!providerCurrency || providerCurrency === currency);
+  let imageUrl = null;
+  try {
+    const image = new URL(rawImage);
+    if (image.protocol === "https:" &&
+        (image.hostname === "media-amazon.com" || image.hostname.endsWith(".media-amazon.com"))) {
+      imageUrl = image.href;
+    }
+  } catch {}
   return {
     asin,
     title,
-    imageUrl: typeof rawImage === "string" && rawImage.startsWith("https://") && rawImage.includes("media-amazon.com/") ? rawImage : null,
+    imageUrl,
     price: hasPrice ? amount : null,
-    currency: str(money?.currency, 3) || currency,
-    displayPrice: str(money?.displayAmount, 40) || null,
+    currency: currency,
+    displayPrice: hasPrice ? str(money?.displayAmount, 40) || null : null,
     availability: str(listing?.availability?.type, 40) || null,
     seller: str(listing?.merchantInfo?.name, 100) || null,
     url,
