@@ -38,3 +38,13 @@ The reporting proxy allowlists query parameters and never sends the Cuelinks API
 - Do not count reversals or rejected transactions as earnings.
 - Preserve source currency and provider timestamps; only convert currency with an explicit exchange-rate source and timestamp.
 - Make sync idempotent using the provider's stable transaction identifier once confirmed by the provider schema.
+
+
+## Live response observations (operator test, 2026-12-18)
+The following fields were observed in successful HTTP 200 responses from this publisher account. They are observations, not a complete provider schema guarantee:
+- Performance report: `data[]` rows with `date`, `clicks`, `transactions`, `commission`, `sale_amount`, `cr`, `epc`, `currency`; `totals`; and pagination `meta`.
+- Campaign report: `data[]` rows with `campaign_id`, `campaign_name`, `campaign_type`, `channel_id`, `channel_name`, `clicks`, `transactions`, `commission`, `sale_amount`, `cr`, `epc`, `currency`; `totals`; and pagination `meta`.
+- Observed campaign report channel: publisher channel ID `342510`, name `Free Online Tools, Calculators & Games | AQVERO`.
+- Observed report currency: `INR`. Preserve the provider currency; do not assume all future rows or invoices use INR.
+- Transactions endpoint returned an empty `data[]` with pagination metadata in the test. No transaction identifier or status field has yet been observed; do not build status reconciliation until actual transaction records or current provider documentation confirms the schema.
+- Campaign report totals are attribution aggregates, not a substitute for transaction-level approved/paid commission or invoice settlement.
