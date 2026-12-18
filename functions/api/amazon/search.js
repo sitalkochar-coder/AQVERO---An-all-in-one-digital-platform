@@ -189,6 +189,7 @@ export async function onRequestPost({ request, env }) {
       marketplace: market,
       totalResultCount: Number(data?.searchResult?.totalResultCount) || items.length,
       items,
+      checkedAt: new Date().toISOString(),
       disclosure: "Amazon-provided product information. Prices and availability can change; confirm on Amazon. As an Amazon Associate AQVERO earns from qualifying purchases."
     });
   } catch (error) {
