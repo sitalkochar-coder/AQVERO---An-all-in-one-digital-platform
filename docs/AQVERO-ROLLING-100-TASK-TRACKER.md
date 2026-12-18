@@ -29,9 +29,9 @@ Last updated: 2026-12-18
 
 1. Audit and document current product-name and product-URL search behaviour. — Audited and documented; production behaviour verification pending
 2. Improve product identity extraction from retailer URLs and product names. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
-3. Separate exact product matches from similar alternatives in results.
-4. Display the retailer, seller and source for every returned price.
-5. Display the source timestamp and freshness state for every price.
+3. Separate exact product matches from similar alternatives in results. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
+4. Display the retailer, seller and source for every returned price. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
+5. Display the source timestamp and freshness state for every price. — Implemented, validated and deployed to Pages preview; provider price-update timestamp unavailable, production behaviour verification pending
 6. Integrate Amazon product lookup where API access and terms permit.
 7. Verify Amazon marketplace/country handling and currency display.
 8. Integrate AJIO product data only through an authorised, verified source.
@@ -163,6 +163,12 @@ Last updated: 2026-12-18
 - Validation run `50334654455`: success (JavaScript, inline scripts, JSON/XML/SQL delimiters, local links and Python sync checks all passed).
 - Cloudflare Pages deployment run `50334655008`: success; preview deployment `https://bfae0910.aqvero---an-all-in-one-digital-platform.pages.dev`. This confirms Pages deployment, not independent browser verification on `aqvero.in` or the preview.
 - Tasks 1–2 remain active until the live search behaviour is checked in a browser; no completed count has been incremented.
+
+
+- Exact-title/ASIN result grouping: commit `46c11b0a`; exact title/ASIN results are separated from other Amazon search candidates. Non-exact results are explicitly labelled as unconfirmed alternatives; title matches still require variant checks. Validation `50336002359` passed; Pages deployment `50336002342` succeeded at `https://c3ab6dfb.aqvero---an-all-in-one-digital-platform.pages.dev`.
+- Price source attribution: commit `5e21f844`; each catalogue card explicitly identifies Amazon marketplace as retailer/price source and states when seller data was not supplied. Validation `50336185078` passed; Pages deployment `50336185276` succeeded.
+- Price freshness disclosure: commit `c3e47e40`; each card displays the source-response fetch time from `payload.checkedAt` and states that Amazon did not supply a separate underlying price-update timestamp. This deliberately avoids claiming the retailer last changed the price at fetch time. Validation `50336358894` and deployment `50336358542` passed; preview `https://2d1057e1.aqvero---an-all-in-one-digital-platform.pages.dev`.
+- Tasks 1–5 remain active and not counted complete until live behaviour is independently verified. Preview deployment is not custom-domain production verification.
 
 ## Permanent completed-task register
 
