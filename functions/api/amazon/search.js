@@ -22,7 +22,7 @@ const MARKETS = {
   AU: ["www.amazon.com.au", "AUD", "https://api.amazon.co.jp/auth/o2/token"],
   AE: ["www.amazon.ae", "AED", "https://api.amazon.co.uk/auth/o2/token"]
 };
-let cachedToken = null;
+const tokenCache = new Map();
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: HEADERS });
 }
@@ -35,7 +35,8 @@ function partnerTagFor(env, market) {
   return market === "IN" ? str(env.AMAZON_PARTNER_TAG, 100) : "";
 }
 async function accessToken(env, tokenUrl) {
-  if (cachedToken && cachedToken.url === tokenUrl && cachedToken.expires > Date.now() + 60000) {
+  const cachedToken = tokenCache.get(tokenUrl);
+  if (cachedToken && cachedToken.expires > Date.now() + 60000) {
     return cachedToken.value;
   }
   const response = await fetch(tokenUrl, {
@@ -55,12 +56,12 @@ async function accessToken(env, tokenUrl) {
     error.status = response.status;
     throw error;
   }
-  cachedToken = {
+  const token = {
     value: data.access_token,
-    url: tokenUrl,
     expires: Date.now() + Math.max(60, Number(data.expires_in) || 3600) * 1000
   };
-  return cachedToken.value;
+  tokenCache.set(tokenUrl, token);
+  return token.value;
 }
 function mapItem(item, domain, currency, tag) {
   const asin = str(item?.asin, 20);
@@ -168,7 +169,7 @@ export async function onRequestPost({ request, env }) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      if (response.status === 401) cachedToken = null;
+      if (response.status === 401) tokenCache.delete(tokenUrl);
       return json({
         success: false,
         message: response.status === 403
