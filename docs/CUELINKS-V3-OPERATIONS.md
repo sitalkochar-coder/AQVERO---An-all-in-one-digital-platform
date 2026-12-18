@@ -32,6 +32,11 @@ The reporting proxy allowlists query parameters and never sends the Cuelinks API
 6. Validate date range, pagination/cursor behavior, transaction statuses, currency, commission values, and duplicate handling before storing or reporting revenue.
 7. Keep financial data private; expose only explicitly aggregated, access-controlled dashboard values.
 
+## Control Room export and public campaign fields
+- The private Control Room can export the currently returned page of transaction, performance, campaign, invoice, or channel rows as CSV. Export is limited to rows returned by the selected request; it does not silently fetch every page.
+- CSV values are quoted, UTF-8 encoded, and guarded against spreadsheet formula interpretation. Treat downloaded account reports as confidential financial data.
+- Public campaign discovery exposes a merchant hostname only; it does not return raw affiliate redirect URLs. A campaign's existence, open status, or historical EPC is not proof that this publisher may promote it or that a transaction will earn commission.
+
 ## Data integrity rules
 - Do not infer commissions from EPC or click counts.
 - Do not label pending transactions as approved/paid.
