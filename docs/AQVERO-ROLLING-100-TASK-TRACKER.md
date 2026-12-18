@@ -32,9 +32,9 @@ Last updated: 2026-12-18
 3. Separate exact product matches from similar alternatives in results. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
 4. Display the retailer, seller and source for every returned price. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
 5. Display the source timestamp and freshness state for every price. — Implemented, validated and deployed to Pages preview; provider price-update timestamp unavailable, production behaviour verification pending
-6. Integrate Amazon product lookup where API access and terms permit.
-7. Verify Amazon marketplace/country handling and currency display.
-8. Integrate AJIO product data only through an authorised, verified source.
+6. Integrate Amazon product lookup where API access and terms permit. — Server-side Creators API integration implemented; credentials, marketplace approval and production behaviour verification pending
+7. Verify Amazon marketplace/country handling and currency display. — Eight UI markets mapped to API currencies; strict provider-currency matching implemented, validated and deployed to Pages preview; production verification pending
+8. Integrate AJIO product data only through an authorised, verified source. — Awaiting confirmation of an authorised product catalogue feed; current Trackier routes expose campaigns and deeplinks, not a product catalogue
 9. Research and verify authorised Flipkart product-data access.
 10. Research and verify authorised Myntra product-data access.
 11. Research and verify authorised Tata CLiQ product-data access.
@@ -169,6 +169,11 @@ Last updated: 2026-12-18
 - Price source attribution: commit `5e21f844`; each catalogue card explicitly identifies Amazon marketplace as retailer/price source and states when seller data was not supplied. Validation `50336185078` passed; Pages deployment `50336185276` succeeded.
 - Price freshness disclosure: commit `c3e47e40`; each card displays the source-response fetch time from `payload.checkedAt` and states that Amazon did not supply a separate underlying price-update timestamp. This deliberately avoids claiming the retailer last changed the price at fetch time. Validation `50336358894` and deployment `50336358542` passed; preview `https://2d1057e1.aqvero---an-all-in-one-digital-platform.pages.dev`.
 - Tasks 1–5 remain active and not counted complete until live behaviour is independently verified. Preview deployment is not custom-domain production verification.
+
+
+- Amazon market/currency audit: the eight selectable markets map to configured API currencies (IN/INR, US/USD, GB/GBP, CA/CAD, AU/AUD, DE/EUR, SG/SGD, AE/AED). The API now displays a price only when the provider explicitly supplies the expected currency; missing or mismatched currency is rejected rather than guessed. Commit `e82df346`; validation `50336529596` passed; Pages deployment `50336529620` succeeded at `https://0a339d6a.aqvero---an-all-in-one-digital-platform.pages.dev`.
+- Amazon Creators API server proxy already exists in `functions/api/amazon/search.js`, but live credentials, Associates eligibility, marketplace tags and actual provider responses remain external/production verification dependencies.
+- AJIO source audit: `functions/api/ajio/campaigns.js` retrieves Trackier publisher campaigns and `functions/api/ajio/deeplink.js` converts AJIO product URLs into affiliate deeplinks. These are not a product catalogue or price feed. Do not use campaign metadata as product price evidence; wait for an authorised AJIO catalogue/feed source.
 
 ## Permanent completed-task register
 
