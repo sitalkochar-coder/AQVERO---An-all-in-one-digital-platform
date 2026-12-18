@@ -9,6 +9,9 @@
 - Product history records observation date, source and source-check timestamp. Manual observations are explicitly labelled.
 - Duplicate Amazon ASIN + marketplace selections merge into the existing watch entry rather than creating duplicate product cards.
 - CSV export includes source and check timestamp and neutralizes spreadsheet formula-leading values.
+- JSON backup and restore are available alongside CSV export. Backups are versioned, size-limited, validated before import, and can be explicitly merged or replace the current device watchlist. Restore never uploads the file to AQVERO.
+- Amazon catalogue thumbnails are restricted to HTTPS Amazon media hostnames. API prices must be positive and match the configured marketplace currency before being marked verified.
+- Smart Shop Price Intelligence and category pages remember a manually selected shopping market on the current device; automatic geo detection is used only when no saved/manual choice exists.
 - The tracker uses the visitor's local calendar date for observations.
 
 ## Important limitations
