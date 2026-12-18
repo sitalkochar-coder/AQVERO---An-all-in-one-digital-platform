@@ -27,8 +27,8 @@ Last updated: 2026-12-18
 
 ### Price Intelligence — tasks 1–25
 
-1. Audit and document current product-name and product-URL search behaviour. — In progress
-2. Improve product identity extraction from retailer URLs and product names. — In progress
+1. Audit and document current product-name and product-URL search behaviour. — Audited and documented; production behaviour verification pending
+2. Improve product identity extraction from retailer URLs and product names. — Implemented, validated and deployed to Pages preview; production behaviour verification pending
 3. Separate exact product matches from similar alternatives in results.
 4. Display the retailer, seller and source for every returned price.
 5. Display the source timestamp and freshness state for every price.
@@ -156,6 +156,13 @@ Last updated: 2026-12-18
 - Cloudflare deployment for `68ce617f`: run `50334050547`; at the time of this ledger update it was still running. Do not mark related tasks deployed until it succeeds and production behaviour is checked.
 - Supabase SQL has not yet been applied in the project. Cross-device sync must remain marked awaiting external setup until schema, authentication and two-account RLS tests pass.
 - Scheduled checks and closed-page notifications are not implemented yet.
+
+
+- Price Intelligence search audit: `docs/PRICE-INTELLIGENCE-SEARCH-AUDIT.md` (2026-12-18).
+- Amazon product URL identity improvement: commit `4c10da49`; recognizes exact ASINs from supported Amazon marketplace hosts and common product URL paths/query parameters, then searches the matching marketplace.
+- Validation run `50334654455`: success (JavaScript, inline scripts, JSON/XML/SQL delimiters, local links and Python sync checks all passed).
+- Cloudflare Pages deployment run `50334655008`: success; preview deployment `https://bfae0910.aqvero---an-all-in-one-digital-platform.pages.dev`. This confirms Pages deployment, not independent browser verification on `aqvero.in` or the preview.
+- Tasks 1–2 remain active until the live search behaviour is checked in a browser; no completed count has been incremented.
 
 ## Permanent completed-task register
 
