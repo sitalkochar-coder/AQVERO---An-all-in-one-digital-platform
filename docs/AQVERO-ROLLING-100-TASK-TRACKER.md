@@ -264,3 +264,5 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `9612ba30` — expanded SEO Toolkit source checks to detect multiple title/canonical tags, `noindex`, missing language and charset declarations in addition to the earlier metadata/accessibility checks. Validation run `50444883777` and Pages deployment run `50444883780` succeeded.
 
 - Deployment repair: correct the escaped newline in the CPC campaign function and rerun Cloudflare deployment. The latest successful production-branch Pages workflow remains `9612ba30`; the currency-safe CPC finder exists in that deployed commit, but the per-click label synonym refinement is awaiting a successful deploy.
+
+- Source review caught a temporal-dead-zone issue in the CPC label normaliser after the escaped-newline repair: the helper must be declared before the candidate filter uses it. The next patch moves the helper above the filter before allowing deployment.
