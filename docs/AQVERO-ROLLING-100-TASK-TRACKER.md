@@ -294,3 +294,10 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `7b152c83` — retired the obsolete post-2010 individual eligibility migration. The complete Supabase bootstrap explicitly preserves the full player directory and does not apply a post-2010 gate; the standalone dated migration is a no-op marked DO NOT APPLY. ODI/Test individual eligibility restrictions remain on hold. No player-selection rule was changed by this retirement commit.
 - Latest code validation run `50449683466` succeeded; latest Cloudflare Pages deployment run `50449683437` succeeded for commit `7b152c839c3e6ec4b7188f859b0bbe695300ecc2`.
 - Deployment workflow success is not a separate custom-domain browser verification. No Supabase SQL has been executed; all database installation and cross-device sync tasks remain pending external setup.
+
+
+## Price Tracker cloud-sync hardening — 19 December 2026
+- Added client-side normalization and validation of cloud watchlist records before merging: bounded fields/history, validated dates and positive prices, supported currency fallback, safe public product URLs, and rejection of invalid targets.
+- Clarified local-first storage and conditional private account sync in the tracker UI.
+- Commits: `b8cb80b04933b62fb7395afd9140636ec52fd8c8`, `8da50f5e72d328d78f72cb7ec292ef2b389fae57`.
+- CI and deployment status remain pending verification; do not count as completed/deployed yet.
