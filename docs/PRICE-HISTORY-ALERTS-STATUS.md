@@ -49,4 +49,4 @@
 - Cloud watchlist records are now normalized and validated before merging into the local watchlist: invalid product names/targets and invalid price observations/dates are discarded; strings, currency, URLs, IDs, and history size are bounded. This prevents malformed cloud payloads from being copied directly into the rendered watchlist.
 - Tracker introduction and disclaimer now accurately describe local-first storage and optional private account sync after sign-in and database setup. They no longer claim account sync is categorically unavailable.
 - Commits: `b8cb80b04933b62fb7395afd9140636ec52fd8c8` (cloud record validation), `8da50f5e72d328d78f72cb7ec292ef2b389fae57` (copy clarification).
-- Workflow status for these latest commits has not yet been returned by the GitHub Actions run lookup. Do not mark these changes as validation-passed or deployed until a successful run is observed.
+- Latest code validation run `50471193063` and Cloudflare Pages deployment run `50471193080` both completed successfully for main HEAD `1a4bb1a4122c3bcc2c65188e75d788d0381dc6d6`. Custom-domain browser verification on `aqvero.in` remains pending.
