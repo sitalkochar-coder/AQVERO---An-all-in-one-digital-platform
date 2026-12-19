@@ -271,3 +271,5 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - `8d0a0cd0` — clarified CPC versus EPC in the Control Room and operations guide. Validation run `50445270961` and Pages deployment run `50445270894` succeeded.
 - CPC scan completeness hardening: when Cuelinks omits pagination metadata but returns a full 500-row page, the endpoint will conservatively scan up to 10 pages and mark the result as potentially truncated rather than assuming the first 500 rows were the entire catalogue.
+
+- CPC lookup access note: the public CPC campaign-discovery request does not require the private Cuelinks reporting token. The private token remains required for transactions, performance, invoices, channels and campaign reports.
