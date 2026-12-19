@@ -1,6 +1,6 @@
 # AQVERO rolling 100-task delivery tracker
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## Rolling checklist rules
 
@@ -194,3 +194,14 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - Final Cloudflare Pages deployment run `50440636437`: success; preview `https://0a526b6b.aqvero---an-all-in-one-digital-platform.pages.dev`.
 - The preview was deployed, but this environment could not independently fetch the preview or custom domain. Do not mark the AdSense remediation complete or request review until the live custom domain is checked on mobile and desktop.
 - Remaining high-priority review work: inspect indexed tool pages for thin or non-functional experiences; check every canonical/robots directive and live HTTP response; test key workflows on a phone; verify privacy/consent and ad behaviour; confirm Search Console indexing and genuine user activity. Do not add filler pages or fabricate engagement.
+
+
+## AdSense readiness sprint log — 2026-12-19
+
+- `4c046e11` — expanded the Age Calculator with practical calculation guidance, examples, leap-year handling and limitations. Validation succeeded; its first Pages deployment was cancelled by the next commit, and the change was included in the later successful deployment.
+- `94574865` — expanded the Word Counter with metric definitions, counting behaviour, an example and limitations. Validation run `50440843848` succeeded; Pages deployment run `50440843865` succeeded. Preview: https://8e13f71e.aqvero---an-all-in-one-digital-platform.pages.dev
+- `29c1523f` — expanded BeforeYouShare with a privacy checklist, safer redaction workflow, manual-only detection limits and file-handling explanations. Validation run `50441014037` succeeded; Pages deployment run `50441014070` succeeded. Preview: https://d4e0fddb.aqvero---an-all-in-one-digital-platform.pages.dev
+- `a74833af` — added the Price Intelligence page and Price History & Alerts page to `sitemap.xml`. Validation run `50441080567` succeeded; Pages deployment run `50441080544` succeeded. Preview: https://7925d708.aqvero---an-all-in-one-digital-platform.pages.dev
+- Repository audit: 72 tool/game/deal directory index pages exist. Retired Instagram Downloader and Movie Finder pages are explicitly marked `noindex` and are absent from the sitemap. Several legacy calculator URLs are redirect stubs into Finance Master and are also absent from the sitemap. Price Intelligence and Price History & Alerts were public canonical pages missing from the sitemap; both are now included.
+- Verification limitation: the deployment workflows and previews are confirmed, but this environment cannot resolve external website DNS, so the custom domain `https://aqvero.in` and live page behaviour could not be independently verified. Do not mark these tasks production-complete or increment the cumulative completed counter until the custom domain is checked.
+- Current cumulative completed count remains **0** under the tracker's strict production-verification rule.
