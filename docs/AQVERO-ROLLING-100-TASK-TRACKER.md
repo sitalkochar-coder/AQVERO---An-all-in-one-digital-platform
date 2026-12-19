@@ -325,3 +325,130 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `a188da3f` — preserve valid alert deduplication state through backup restore and cloud-watchlist merge; validation `50478846564` and Pages deployment `50478846570` succeeded.
 - `25da40c5` — validate and normalize local browser-storage records before loading; validation `50481248578` and Pages deployment `50481248522` succeeded.
 - These are implementation and Pages workflow milestones, not independent custom-domain/browser verification. The strict production-verified task count remains unchanged. Background retailer checks, closed-browser notifications, and activated cross-device sync remain outstanding.
+
+
+## Next 100-task priority backlog — tasks 101–200
+
+These are the next delivery wave after the current active checklist. They are deliberately kept as a numbered backlog, not counted as active or completed tasks. Promote a task into the active 100 only when an active slot is freed; keep the existing rolling-checklist and production-verification rules. Order is priority-first: Price History & Alerts, trustworthy Price Intelligence, Smart Shopping, monetisation, growth, then platform/game reliability.
+
+### Price History & Alerts foundation and automation — tasks 101–130
+
+101. Confirm current Amazon Creators API rules for price refresh frequency, caching, historical retention, attribution and display before automated collection.
+102. Create a retailer-source capability matrix covering API access, price fields, currency, marketplace, rate limits and retention terms.
+103. Define a single normalized price-observation schema with product identity, seller, source, amount, currency, observation time and verification state.
+104. Define immutable observation rules so refreshes append valid observations without rewriting earlier history.
+105. Define stale, unavailable, rate-limited, mismatched-currency and provider-error states for every price source.
+106. Select and document a supported scheduled-execution architecture compatible with AQVERO's deployed Cloudflare stack.
+107. Define a persistent refresh-job schema with owner, product, retailer, marketplace, due time, attempts and status.
+108. Define queue deduplication keys so the same product/marketplace is not refreshed concurrently.
+109. Add safe job creation and cancellation paths with authentication and ownership checks.
+110. Add bounded batch sizes and per-retailer concurrency limits.
+111. Add retry with exponential backoff and jitter for transient provider failures.
+112. Add a maximum-attempt policy and dead-letter handling for permanently failing jobs.
+113. Add provider-specific rate-limit and cooldown handling.
+114. Add job leases or another concurrency-safe claim mechanism to prevent duplicate workers.
+115. Add idempotent observation writes so retrying a job cannot create duplicate history entries.
+116. Add a scheduler that queues only eligible products with supported, authorized price sources.
+117. Add a user-visible last-checked time and next-check estimate without promising exact execution times.
+118. Add stale-price warnings and suppress stale values from lowest-price claims.
+119. Add a pause/resume control for scheduled tracking per product.
+120. Add a global opt-out and account-level pause for automated price checks.
+121. Define notification event types for target reached, price drop, recovery and repeated unchanged price.
+122. Add per-product alert thresholds and a minimum meaningful price-change threshold.
+123. Add notification deduplication across devices and worker retries.
+124. Add user notification preferences, quiet hours and delivery-channel consent.
+125. Implement secure notification delivery that works when the browser is closed, with unsubscribe and token-revocation paths.
+126. Add notification delivery logs that exclude unnecessary product/account personal data.
+127. Add alert links that open the exact tracked product and market in AQVERO.
+128. Add a safe fallback when notification permission is denied or delivery fails.
+129. Test scheduler, queue, retry, idempotency and alert flows with mocked provider responses.
+130. Run end-to-end scheduled-price and closed-browser notification tests before enabling the feature for real users.
+
+### Price Intelligence trust and matching — tasks 131–145
+
+131. Build a test corpus of retailer product URLs, short links, ASINs, variants and malformed links.
+132. Add safe redirect resolution with strict timeout, redirect-count and destination-domain limits.
+133. Detect product identity conflicts between URL identifiers and provider search results.
+134. Normalize brand, model, size, colour, capacity and pack quantity as separate attributes.
+135. Add a match-confidence rubric with explainable exact, close and unrelated outcomes.
+136. Prevent similar products from appearing in exact-match price rankings.
+137. Show variant differences beside each alternative rather than hiding them in a tooltip.
+138. Add a product comparison test suite for same-model/different-size and same-name/different-generation cases.
+139. Add provider response schema validation and contract tests for Amazon catalogue changes.
+140. Add a source health monitor for retailer API errors, latency and empty-result rates.
+141. Add per-market product lookup tests for all currently configured markets.
+142. Add a clear unsupported-market response instead of silently falling back to another country's listing.
+143. Add a price-result evidence panel showing source, checked time, seller evidence and verification status.
+144. Add a comparison export that preserves currency, variant and source distinctions.
+145. Add regression tests ensuring affiliate redirects, search snippets and campaign metadata never become verified prices.
+
+### Smart Shopping and retailer onboarding — tasks 146–160
+
+146. Define a merchant onboarding checklist requiring authorized feed access, delivery coverage and product identifiers.
+147. Create a country-to-retailer availability registry with evidence and last-verified date.
+148. Add a manual country override test suite covering persistence and reset behaviour.
+149. Add delivery-country eligibility checks before showing international retailers.
+150. Add total-cost comparison rules for item price, shipping and mandatory fees when supplied by a trusted source.
+151. Add product listing pagination and stable sorting for multi-page category results.
+152. Add filters that distinguish verified stock from unknown availability.
+153. Add exact-product deduplication across merchant feeds while preserving separate seller offers.
+154. Add seller identity and returns evidence to product-offer cards where the source supplies it.
+155. Add a category-specific fashion variant model for size, colour, fit and gender-neutral product attributes where applicable.
+156. Add a catalogue freshness policy and remove expired offers from current-price rankings.
+157. Add graceful empty-category and unavailable-country states without fabricated products.
+158. Add a merchant feed QA dashboard for missing identifiers, currency errors and stale records.
+159. Add mobile performance tests for large product listings and image loading.
+160. Complete a user journey test from category discovery through exact comparison to retailer handoff.
+
+### Cuelinks, affiliate and revenue controls — tasks 161–170
+
+161. Re-audit current Cuelinks V3 scopes and publisher/channel status before relying on any endpoint.
+162. Build a scheduled campaign eligibility snapshot with timestamp and provider status evidence.
+163. Keep CPC campaigns, affiliate commissions and EPC metrics in separate data models and labels.
+164. Add currency-aware CPC ranking tests including missing and mixed-currency records.
+165. Add a merchant allowlist sourced only from current approved publisher status.
+166. Add affiliate-link conversion tests for every merchant before enabling its buy button.
+167. Add redirect safety checks to block unexpected domains and loops.
+168. Add click-to-transaction reconciliation with provider reporting windows and timezone notes.
+169. Add a revenue dashboard separating clicks, confirmed transactions, commission and pending attribution.
+170. Audit all sponsored placements and disclosures on mobile and desktop, with no forced redirects or unapproved merchants.
+
+### AdSense and site quality — tasks 171–180
+
+171. Complete a live custom-domain content and functionality audit before requesting another AdSense review.
+172. Review every indexed page for unique user value, working controls and accurate limitations.
+173. Remove, consolidate or noindex thin and duplicate pages where they add no distinct value.
+174. Verify live canonical, robots, sitemap and HTTP status for every important route.
+175. Verify About, Contact, Privacy, Terms, FAQ and affiliate disclosures on the live domain.
+176. Test consent, ad placement and tool usability at common Android viewport sizes.
+177. Check ad density and layout shift so ads do not cover navigation, controls or results.
+178. Verify ads.txt and publisher identity only against the actual AdSense account instructions.
+179. Record the outcome of a live AdSense policy preflight and fix evidence-backed issues only.
+180. Request AdSense review only after all live checks pass and record the review result without assuming approval.
+
+### SEO, analytics and growth — tasks 181–190
+
+181. Verify Google Search Console ownership and current sitemap processing status.
+182. Verify Bing Webmaster Tools ownership and current sitemap processing status.
+183. Audit index coverage, crawl errors and canonical-selected URLs from live search-console data.
+184. Add event definitions for product searches, exact matches, watchlist adds and retailer clicks with privacy safeguards.
+185. Establish a baseline for organic visits, engaged sessions and key tool completions.
+186. Add conversion funnels for Price Intelligence and Smart Shopping without collecting sensitive inputs.
+187. Improve internal links from relevant tools to genuinely useful shopping guides and vice versa.
+188. Publish only evidence-based buying guides with original comparisons and clear update dates.
+189. Test page titles and descriptions against actual search intent and avoid doorway-page patterns.
+190. Review traffic and conversion quality by country before expanding retailer or content coverage.
+
+### Platform reliability and Cricket Auction — tasks 191–200
+
+191. Add automated smoke tests for the homepage, search, Price Tracker and primary Smart Shop routes.
+192. Add production-domain checks for HTTPS, redirects, canonical host and critical route availability.
+193. Add API security tests for authentication, input validation, rate limits and secret exposure.
+194. Add monitoring for failed server functions and provider timeouts with privacy-safe logs.
+195. Add rollback and deployment verification steps to the release checklist.
+196. Run Android and desktop accessibility checks on core user journeys.
+197. Measure Core Web Vitals on live high-traffic pages and fix the largest verified regressions.
+198. Audit Cricket Auction public/private room permissions, host controls and chat defaults.
+199. Run end-to-end Cricket Auction tests for player selection, bidding, pass flow, result generation and room isolation.
+200. Verify master player directory and separate format catalogues without restoring the retired post-2010 individual eligibility rule.
+
