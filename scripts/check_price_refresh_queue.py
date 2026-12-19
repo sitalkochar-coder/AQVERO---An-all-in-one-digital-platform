@@ -47,9 +47,27 @@ for label, pattern in api_checks.items():
     if not re.search(pattern, api, re.I | re.S):
         failed.append("Amazon API: " + label)
 
+# Private cross-device watchlist: enforce per-user isolation and bounded payloads.
+watchlist_path = Path("database/aqvero-price-watchlist.sql")
+watchlist = watchlist_path.read_text(encoding="utf-8")
+watchlist_checks = {
+    "watchlist RLS enabled": r"alter table public\\.aqvero_price_watchlists enable row level security",
+    "watchlist select scoped to auth user": r"for select.*?using \\(auth\\.uid\\(\\) = user_id\\)",
+    "watchlist insert scoped to auth user": r"for insert.*?with check \\(auth\\.uid\\(\\) = user_id\\)",
+    "watchlist update scoped before and after": r"for update.*?using \\(auth\\.uid\\(\\) = user_id\\).*?with check \\(auth\\.uid\\(\\) = user_id\\)",
+    "watchlist delete scoped to auth user": r"for delete.*?using \\(auth\\.uid\\(\\) = user_id\\)",
+    "anonymous watchlist access revoked": r"revoke all on public\\.aqvero_price_watchlists from anon",
+    "watchlist maximum product count": r"jsonb_array_length\\(payload->'products'\\) <= 500",
+    "watchlist payload size bounded": r"octet_length\\(payload::text\\) <= 1000000",
+}
+for label, pattern in watchlist_checks.items():
+    if not re.search(pattern, watchlist, re.I | re.S):
+        failed.append("Watchlist SQL: " + label)
+
+
 if failed:
     print("Price refresh queue security checks failed:")
     for item in failed:
         print(" - " + item)
     sys.exit(1)
-print(f"Price refresh queue and Amazon proxy static checks passed ({len(checks) + len(api_checks)} assertions).")
+print(f"Price refresh queue and Amazon proxy static checks passed ({len(checks) + len(api_checks) + len(watchlist_checks)} assertions).")
