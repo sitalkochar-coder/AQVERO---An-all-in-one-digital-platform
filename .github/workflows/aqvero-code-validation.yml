@@ -121,5 +121,7 @@ jobs:
               raise SystemExit(1)
           print(f"Validated {len(sql_files)} SQL files, JSON files, sitemap/SVG XML and local HTML links.")
           PY
+      - name: Audit scheduled price queue security invariants
+        run: python scripts/check_price_refresh_queue.py
       - name: Check Python statistics sync script
         run: python -m py_compile scripts/cricket_stats_sync.py
