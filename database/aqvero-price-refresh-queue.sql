@@ -43,7 +43,7 @@ create unique index if not exists aqvero_price_refresh_one_active_job
   where status in ('queued', 'processing', 'retry_wait');
 
 alter table public.aqvero_price_refresh_jobs enable row level security;
-revoke all on public.aqvero_price_refresh_jobs from anon, authenticated;
+revoke all on public.aqvero_price_refresh_jobs from public, anon, authenticated;
 grant all on public.aqvero_price_refresh_jobs to service_role;
 
 create or replace function public.aqvero_claim_price_refresh_jobs(
