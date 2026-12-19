@@ -253,3 +253,5 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `b91faf71` — Image Toolkit now has a noindex/canonical redirect to Image Master; Universal Converter now gives separate links to PDF Master and Image Master instead of redirecting every visitor to PDF; retired Instagram Downloader and Movie Finder pages no longer load analytics or ad scripts. Validation run `50444315918` and Pages deployment run `50444315876` both succeeded.
 
 - New category-page audit: Fashion, Electronics, Beauty and Home category pages were structurally similar and had very little category-specific buying guidance. The next patch adds distinct, practical comparison checklists and FAQs for exact variants, compatibility, seller/returns and total cost without inventing live inventory or prices.
+
+- New content audit: Resume Builder and Social Media Manager had concise tool descriptions but limited practical guidance. The next patch adds truthful resume-writing/export checks and a social content-planning workflow, while preserving local-storage and no-auto-publishing limitations.
