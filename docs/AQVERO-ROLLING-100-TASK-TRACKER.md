@@ -259,3 +259,6 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `5a566b93` — added the Crypto Mining Profitability formula, consistent TH/s guidance, INR-only input caveat, fixed-assumption explanation and omitted-cost list. Validation run `50444623902` and Pages deployment run `50444623995` succeeded.
 
 - CPC finder safety improvement: added a payout-currency filter (default INR in the Control Room) and grouped results by currency when no filter is chosen. This prevents misleading comparisons of nominal payout amounts in different currencies. The Cuelinks operations guide now records the 2026-12-18 historical sample: high-EPC examples were CPS/Per Sale, not verified CPC.
+
+- `48556fe6` — fixed stale live exchange-rate request races and rejected provider base-currency mismatches in Global Money Toolkit. Validation run `50444880933` succeeded; its Pages deployment run `50444880964` was cancelled by the following commit and the change was included in the cumulative `9612ba30` deployment.
+- `9612ba30` — expanded SEO Toolkit source checks to detect multiple title/canonical tags, `noindex`, missing language and charset declarations in addition to the earlier metadata/accessibility checks. Validation run `50444883777` and Pages deployment run `50444883780` succeeded.
