@@ -266,3 +266,5 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `b3fe4df6` — added explicit payout-label normalisation for CPC/per-click variants; validation run `50444972202` passed, but deployment run `50444972170` failed due to a literal escaped newline in the function.
 - `bc567978` — repaired the newline; validation run `50445052899` passed, but its deployment run `50445052907` was cancelled by the next source-order correction.
 - `ea7dbe62` — moved the CPC payout normaliser before the campaign filter to avoid a temporal-dead-zone runtime error. Validation run `50445089120` and Pages deployment run `50445089141` both succeeded. The CPC finder now recognises explicit `CPC`, `Per Click` and `Cost Per Click` payout labels, filters by currency (INR by default), and does not compare different currencies.
+
+- `74d2aa81` — recorded the corrected CPC finder sequence and successful `ea7dbe62` deployment in the permanent project tracker; validation run `50445192784` and Pages deployment run `50445192816` succeeded. The Control Room now explicitly explains CPC vs EPC so historical EPC is not mistaken for fixed per-click payout.

@@ -63,8 +63,8 @@ The following fields were observed in successful HTTP 200 responses from this pu
 
 
 ## CPC campaign shortlist
-- `GET /api/cuelinks/v3/cpc-campaigns?country=IN&limit=20` scans up to 10 provider pages of 500 open campaigns each where Cuelinks explicitly reports a CPC / per-click payout type and a positive `payout`.
-- Rows are ranked by fixed CPC payout descending; provider-reported 7-day EPC is only a tie-breaker. EPC must never be described as a fixed CPC rate.
+- `GET /api/cuelinks/v3/cpc-campaigns?country=IN&currency=INR&limit=20` scans up to 10 provider pages of 500 open campaigns each where Cuelinks explicitly reports `CPC`, `Per Click` or `Cost Per Click` and a positive `payout`.
+- With a currency filter, rows are ranked by fixed CPC payout descending within that currency. Without a currency filter, results are grouped by currency; raw payout values are not compared across currencies. Provider-reported 7-day EPC is only a tie-breaker and must never be described as a fixed CPC rate.
 - Optional `currency=INR` filters to one payout currency. If omitted, results are grouped by currency and amounts are sorted only within each group; never compare raw payout amounts across currencies.
 - Verify payout currency, publisher-specific eligibility/approval, target-country delivery and current campaign terms in the Cuelinks account before promoting. The endpoint scans up to 10 provider pages of 500 campaigns. Check the returned `scan.truncated` flag; when true, the full catalogue was not scanned.
 
