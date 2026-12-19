@@ -26,9 +26,29 @@ if re.search(r"create policy .*aqvero_price_refresh_jobs", sql, re.I):
     failed.append("no client-facing queue policy")
 if sql.count("$$") % 2:
     failed.append("balanced function delimiters")
+
+# Amazon catalogue proxy: static request and price-evidence guardrails.
+api_path = Path("functions/api/amazon/search.js")
+api = api_path.read_text(encoding="utf-8")
+api_checks = {
+    "same-origin request validation": r"new URL\(origin\)\.origin !== new URL\(request\.url\)\.origin",
+    "cross-site fetch metadata rejected": r"sec-fetch-site.*?cross-site",
+    "JSON content type required": r"content-type.*?application/json",
+    "request body bounded": r"raw\.length > 4096",
+    "minimum keyword length": r"keywords\.length < 2",
+    "explicit marketplace allowlist": r"const MARKETS =",
+    "market-specific partner tag required": r"if \(!partnerTag\)",
+    "price currency must match marketplace": r"providerCurrency === currency",
+    "retailer product URL host constrained": r"candidate\.hostname === domain",
+    "provider timeout bounded": r"AbortSignal\.timeout\(18000\)",
+}
+for label, pattern in api_checks.items():
+    if not re.search(pattern, api, re.I | re.S):
+        failed.append("Amazon API: " + label)
+
 if failed:
     print("Price refresh queue security checks failed:")
     for item in failed:
         print(" - " + item)
     sys.exit(1)
-print(f"Price refresh queue static security checks passed ({len(checks)} assertions).")
+print(f"Price refresh queue and Amazon proxy static checks passed ({len(checks) + len(api_checks)} assertions).")
