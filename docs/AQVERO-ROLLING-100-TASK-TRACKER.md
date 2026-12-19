@@ -219,3 +219,14 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - The Finance Master now has additional educational content; no claims of guaranteed returns or personalised financial/tax advice were added.
 - All changes above are present on `main` and the final relevant Cloudflare deployment workflows succeeded. Custom-domain production behaviour and mobile/desktop rendering remain independently unverified in this environment.
 - Cumulative production-verified completed count remains **0**. Do not move tasks into the permanent completed register until `aqvero.in` is checked and the relevant user-facing behaviour is tested.
+
+
+## AdSense quality and calculator-correctness sprint — 2026-12-19 (continued)
+
+- `d0ba8521` — fixed Percentage, Discount and Tip calculators so blank/non-finite values and invalid ranges are rejected instead of displaying NaN. Validation run `50442824547` succeeded; Pages deployment run `50442824432` succeeded.
+- `d7bf253e` — added finite-number validation to GST, EMI, SIP, SWP, RD, lump sum, PPF, NPS, retirement, goal, CAGR and inflation calculations. Validation run `50442910980` succeeded; Pages deployment run `50442910941` succeeded.
+- `c7c2d7b1` — required whole-year PPF projection duration and clarified that the RD estimate models deposits at the beginning of each month. Validation run `50442983279` succeeded; Pages deployment run `50442983185` succeeded.
+- `8affeebe` — removed unsupported 85–90% accuracy language from Income Tax Calculator, changed the custom-country rate default to blank, added explicit validation/error handling, and made custom-rate changes recalculate. Validation run `50443117345` succeeded; Pages deployment run `50443117271` succeeded.
+- `de5b8628` — corrected India standard deduction to apply to salary income only and corrected the 2025 US single-filer second bracket threshold to $48,475. Validation run `50443183038` succeeded; Pages deployment run `50443183051` succeeded.
+- Additional audit finding: Text Case Converter had an `index.html` canonical while its sitemap URL uses a trailing slash. The next implementation corrects the canonical, documents transformation behaviour and improves Unicode letter handling/alternating case. Scientific Calculator had 35 keys but only six explicit grid rows, and its percent symbol actually invokes Math.js remainder; the next implementation labels this accurately, provides an on-page guide and fixes the seven-row key grid.
+- These changes remain subject to validation and Cloudflare deployment. Custom-domain production behaviour and real device rendering still require direct verification. Cumulative production-verified completed count remains **0**.
