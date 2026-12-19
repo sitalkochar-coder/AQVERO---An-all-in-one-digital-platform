@@ -231,3 +231,9 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `e3b2b724` — corrected Text Case Converter canonical metadata, added instructions/limitations, improved Unicode-aware title/sentence case and made alternating case skip punctuation/spacing. Scientific Calculator now has seven explicit key rows for 35 keys, labels `%` as `mod` to match Math.js remainder behaviour, and offers an expandable usage guide. Validation run `50443346470` succeeded; Pages deployment run `50443346482` succeeded.
 - New audit finding: Unit Converter accepted negative length/weight/area values and could show an infinite result for extreme inputs; the trapezoid area calculator also accepted a zero-length side. The next implementation rejects these cases and adds clear formulas, regional land-unit guidance and privacy/accuracy explanations.
 - The latest calculator changes are deployed to the Pages preview through successful workflows, but custom-domain production behaviour and real device rendering still require direct verification. Cumulative production-verified completed count remains **0**.
+
+
+## Input integrity sprint — 2026-12-19
+
+- New audit finding: Crypto Mining Profitability accepted a miner hash rate larger than the whole network and did not guard against arithmetic overflow. The live currency converter treated an empty amount as zero. The next patch adds explicit required-field checks, a physical hash-rate bound, finite-result protection and clear empty-amount feedback.
+- This batch is subject to automated validation and Pages deployment; it is not counted as production-verified until the custom domain is checked.
