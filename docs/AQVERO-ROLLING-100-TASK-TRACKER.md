@@ -452,3 +452,11 @@ These are the next delivery wave after the current active checklist. They are de
 199. Run end-to-end Cricket Auction tests for player selection, bidding, pass flow, result generation and room isolation.
 200. Verify master player directory and separate format catalogues without restoring the retired post-2010 individual eligibility rule.
 
+## Release and watchlist security audit — 19 December 2026
+
+- Commit `3dde34007ea5c1177c924f0d9cd06be4f5950ab7` adds eight static security assertions for the private cross-device watchlist SQL: RLS enabled, per-user SELECT/INSERT/UPDATE/DELETE policies, anonymous access revoked, maximum product count, and payload-size bound.
+- Independent inspection matched all eight assertions against `database/aqvero-price-watchlist.sql`.
+- Validation workflow `50488649967`: success, including JavaScript, inline HTML scripts, JSON/XML/SQL checks, the expanded security audit and Python sync checks.
+- Cloudflare Pages deployment workflow `50488649766`: success for the same commit.
+- This is not production behaviour verification. The Supabase watchlist SQL remains unapplied; authentication, two-account RLS isolation and cross-device sync remain unverified. No scheduled price worker or closed-page alert delivery is active.
+- The earlier validation/deployment attempts for `f470243a8a17dfc55a747d2be8deda7a3b867fb5` are superseded; final release commit is `3dde34007ea5c1177c924f0d9cd06be4f5950ab7`.
