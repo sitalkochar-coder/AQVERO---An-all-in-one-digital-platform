@@ -268,3 +268,6 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `ea7dbe62` — moved the CPC payout normaliser before the campaign filter to avoid a temporal-dead-zone runtime error. Validation run `50445089120` and Pages deployment run `50445089141` both succeeded. The CPC finder now recognises explicit `CPC`, `Per Click` and `Cost Per Click` payout labels, filters by currency (INR by default), and does not compare different currencies.
 
 - `74d2aa81` — recorded the corrected CPC finder sequence and successful `ea7dbe62` deployment in the permanent project tracker; validation run `50445192784` and Pages deployment run `50445192816` succeeded. The Control Room now explicitly explains CPC vs EPC so historical EPC is not mistaken for fixed per-click payout.
+
+- `8d0a0cd0` — clarified CPC versus EPC in the Control Room and operations guide. Validation run `50445270961` and Pages deployment run `50445270894` succeeded.
+- CPC scan completeness hardening: when Cuelinks omits pagination metadata but returns a full 500-row page, the endpoint will conservatively scan up to 10 pages and mark the result as potentially truncated rather than assuming the first 500 rows were the entire catalogue.
