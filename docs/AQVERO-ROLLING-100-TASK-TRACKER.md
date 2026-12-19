@@ -287,3 +287,10 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 ## Price Tracker reliability pass — 19 December 2026
 
 - `3d6107d4` — added a 15-second request timeout to both the Price Tracker's Amazon catalogue lookup and saved-product refresh. A slow or stalled provider request now rejects into the existing visible error path instead of leaving the lookup/refresh action waiting indefinitely. This does not add background price checks; refresh remains user-initiated while the page is open. Validation and Pages deployment pending.
+
+
+## Eligibility correction and latest deployment — 19 December 2026
+
+- `7b152c83` — retired the obsolete post-2010 individual eligibility migration. The complete Supabase bootstrap explicitly preserves the full player directory and does not apply a post-2010 gate; the standalone dated migration is a no-op marked DO NOT APPLY. ODI/Test individual eligibility restrictions remain on hold. No player-selection rule was changed by this retirement commit.
+- Latest code validation run `50449683466` succeeded; latest Cloudflare Pages deployment run `50449683437` succeeded for commit `7b152c839c3e6ec4b7188f859b0bbe695300ecc2`.
+- Deployment workflow success is not a separate custom-domain browser verification. No Supabase SQL has been executed; all database installation and cross-device sync tasks remain pending external setup.
