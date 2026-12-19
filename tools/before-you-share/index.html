@@ -23,6 +23,39 @@
 </section>
 <div class="steps"><div class="step"><b>01 · Select</b>Choose the screenshot you want to prepare.</div><div class="step"><b>02 · Cover</b>Drag over every private detail you want hidden.</div><div class="step"><b>03 · Check & export</b>Inspect the full image, then download the redacted copy.</div></div>
 <p class="hint" style="margin-top:22px">Important: this first version uses manual masking, not automatic detection. Carefully inspect the whole image before sharing. Keep your original private; the downloaded file is a separate copy.</p>
+
+<section class="panel" aria-labelledby="guide-title">
+<h2 id="guide-title">A safer screenshot-sharing checklist</h2>
+<p class="hint">A redaction tool can cover visible details, but it cannot decide what is private for you. Review the complete image before exporting.</p>
+<div class="steps">
+<div class="step"><b>Check identity details</b>Names, profile photos, usernames, email addresses, phone numbers, postal addresses and account handles.</div>
+<div class="step"><b>Check account and money details</b>Account numbers, payment references, QR codes, balances, order IDs, invoice details and visible one-time codes.</div>
+<div class="step"><b>Check the edges</b>Notifications, browser tabs, status bars, chat previews, map labels, background documents and reflections captured in the screenshot.</div>
+</div>
+<h3>How to get a clean redaction</h3>
+<ol class="hint" style="line-height:1.8;padding-left:22px">
+<li>Choose a copy of the screenshot. Keep the original unchanged in case you need it later.</li>
+<li>Drag a rectangle over each complete sensitive value. Include nearby labels when they reveal context.</li>
+<li>Use an opaque solid colour rather than blur or a translucent marker. Blur can leave details partly readable.</li>
+<li>Zoom in and inspect the whole image, including corners and small text. Add another mask wherever needed.</li>
+<li>Download the PNG and open that exported file to confirm the redactions are in place before sharing it.</li>
+</ol>
+<h3>What this tool does — and does not do</h3>
+<ul class="hint" style="line-height:1.8;padding-left:22px">
+<li>It lets you place manual, solid rectangular masks and exports a separate flattened PNG copy.</li>
+<li>It does not automatically detect faces, names, numbers or other sensitive information. You must find and cover them yourself.</li>
+<li>It does not edit or delete your original image. The exported copy contains the masks, so the covered pixels are not available as separate editable layers.</li>
+<li>It does not verify that a screenshot is safe to publish, remove information visible outside your masks, or protect details in other files you share.</li>
+<li>Large images may be resized to stay within the editor's processing limit. Check the exported dimensions if image resolution matters.</li>
+</ul>
+<h3>Privacy and file handling</h3>
+<p class="hint" style="line-height:1.8">Image selection, preview, masking and PNG export are performed in your browser using the page's image and canvas features. The image is not uploaded to an AQVERO image-processing endpoint. Your browser may keep normal temporary memory while the page is open; close the page when finished and manage the original file using your device's own file controls. Do not use a shared or untrusted device for sensitive screenshots.</p>
+<h3>Common questions</h3>
+<p class="hint"><strong>Can it automatically find private information?</strong><br>No. This version is manual by design. It does not run OCR or automatic face detection.</p>
+<p class="hint"><strong>Is a blur effect safer than a solid mask?</strong><br>No. Use an opaque solid mask for information you need to hide. Weak blur or pixelation can sometimes leave clues.</p>
+<p class="hint"><strong>Can I undo a mask?</strong><br>Yes, while editing, use Undo mask or Clear masks. Once you export the flattened PNG, the masks are part of that exported copy.</p>
+<p class="hint"><strong>Will the original screenshot be overwritten?</strong><br>No. The tool downloads a separate file named before-you-share-redacted.png.</p>
+</section>
 <footer>© <span id="year"></span> AQVERO · Useful tools. One place.</footer>
 </div>
 <script>
