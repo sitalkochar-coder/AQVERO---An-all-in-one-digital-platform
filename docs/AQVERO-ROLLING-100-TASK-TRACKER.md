@@ -310,3 +310,9 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - Cloudflare Pages deployment run `50471193080`: completed successfully.
 - The deployed Pages project includes the latest Price Tracker cloud-record validation and local-first/sync copy corrections.
 - Custom-domain verification on `https://aqvero.in/tools/price-tracker/` has not been independently completed. The cumulative production-verified task count remains **0** under the strict rules above.
+
+
+## Currency-safe watchlist sorting — 19 December 2026
+
+- `e47d05b7` — fixed the Price Tracker's latest-price ascending/descending sort so products are grouped by currency before numeric comparison. INR values are no longer misleadingly ranked against USD, GBP, EUR or other currencies. Added an explanatory note beside the sort controls.
+- This is an implementation change; validation and deployment are pending. No task counter changed.
