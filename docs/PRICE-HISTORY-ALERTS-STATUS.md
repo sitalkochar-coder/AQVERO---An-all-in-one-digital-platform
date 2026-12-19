@@ -43,3 +43,10 @@
 - Cloudflare Pages deployment run `50449683437`: success.
 - The deployment includes the 15-second Amazon catalogue lookup and saved-product refresh timeout. A separate live custom-domain/browser test has not been performed.
 - The retired post-2010 eligibility migration is unrelated to Price Tracker and must not be applied. Supabase cloud sync remains inactive until its schema is installed; local watchlists continue to work.
+
+
+## Additional local-first sync hardening — 19 December 2026
+- Cloud watchlist records are now normalized and validated before merging into the local watchlist: invalid product names/targets and invalid price observations/dates are discarded; strings, currency, URLs, IDs, and history size are bounded. This prevents malformed cloud payloads from being copied directly into the rendered watchlist.
+- Tracker introduction and disclaimer now accurately describe local-first storage and optional private account sync after sign-in and database setup. They no longer claim account sync is categorically unavailable.
+- Commits: `b8cb80b04933b62fb7395afd9140636ec52fd8c8` (cloud record validation), `8da50f5e72d328d78f72cb7ec292ef2b389fae57` (copy clarification).
+- Workflow status for these latest commits has not yet been returned by the GitHub Actions run lookup. Do not mark these changes as validation-passed or deployed until a successful run is observed.
