@@ -56,3 +56,13 @@
 
 - Commit `e47d05b78b510abd7353bb3a4709684666ade427` groups price-sorted watchlist entries by currency before comparing numeric amounts. This prevents invalid cross-currency rankings. The UI explains that separate currency groups are not comparable.
 - Validation and Pages deployment are pending; custom-domain behaviour remains unverified.
+
+
+## Watchlist reliability follow-up — 19 December 2026
+
+- `e47d05b78b510abd7353bb3a4709684666ade427` — latest-price sorting now groups records by currency before comparing amounts. Validation run `50475154279` and Cloudflare Pages deployment run `50475154323` succeeded.
+- `53e1c4d6bd79a38423502a0bed6c59da368f697e` — rejects whitespace-only product names and seller/store fields. Validation run `50478636379` and Pages deployment run `50478636415` succeeded.
+- `a188da3f48508b614620bd3ec3f480e7499a31be` — preserves a valid target-alert deduplication key when merging cloud watchlist records or restoring a backup. Validation run `50478846564` and Pages deployment run `50478846570` succeeded.
+- `25da40c527628a10c26730722de3b089caf091fb` — normalizes and validates records loaded from local browser storage before using them. Validation run `50481248578` and Pages deployment run `50481248522` succeeded.
+- These workflow results confirm repository checks and Cloudflare Pages project deployments. A separate browser test on `https://aqvero.in/tools/price-tracker/` is still outstanding; do not mark the custom-domain experience verified.
+- No background retailer polling or closed-browser notification delivery has been implemented. Cross-device sync remains conditional on database schema installation and user sign-in.
