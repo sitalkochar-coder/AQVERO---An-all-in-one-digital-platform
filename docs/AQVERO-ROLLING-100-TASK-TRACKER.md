@@ -236,4 +236,6 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 ## Input integrity sprint — 2026-12-19
 
 - New audit finding: Crypto Mining Profitability accepted a miner hash rate larger than the whole network and did not guard against arithmetic overflow. The live currency converter treated an empty amount as zero. The next patch adds explicit required-field checks, a physical hash-rate bound, finite-result protection and clear empty-amount feedback.
-- This batch is subject to automated validation and Pages deployment; it is not counted as production-verified until the custom domain is checked.
+- `42c1062c` — Crypto Mining Profitability now requires every input, rejects a miner hash rate above the network hash rate, and guards all derived values against overflow. The live currency converter now rejects a blank/negative amount and checks for overflow instead of formatting an infinite result as zero. Validation run `50443586956` succeeded; Pages deployment run `50443586949` succeeded. This is still preview/deployment workflow evidence, not a custom-domain production check.
+
+- Next batch: SEO Toolkit source audit expanded with practical title/description, heading hierarchy, image-alt and accessible-link checks, plus an explanatory on-page SEO guide. Global Money Toolkit live conversion now guards multiplication overflow. These edits are queued for validation/deployment.
