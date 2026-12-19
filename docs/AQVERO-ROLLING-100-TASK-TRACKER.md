@@ -316,3 +316,12 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - `e47d05b7` — fixed the Price Tracker's latest-price ascending/descending sort so products are grouped by currency before numeric comparison. INR values are no longer misleadingly ranked against USD, GBP, EUR or other currencies. Added an explanatory note beside the sort controls.
 - This is an implementation change; validation and deployment are pending. No task counter changed.
+
+
+## Price Tracker reliability follow-up — 19 December 2026
+
+- `e47d05b7` — currency-safe latest-price sorting; validation `50475154279` and Pages deployment `50475154323` succeeded.
+- `53e1c4d6` — reject whitespace-only product and seller fields; validation `50478636379` and Pages deployment `50478636415` succeeded.
+- `a188da3f` — preserve valid alert deduplication state through backup restore and cloud-watchlist merge; validation `50478846564` and Pages deployment `50478846570` succeeded.
+- `25da40c5` — validate and normalize local browser-storage records before loading; validation `50481248578` and Pages deployment `50481248522` succeeded.
+- These are implementation and Pages workflow milestones, not independent custom-domain/browser verification. The strict production-verified task count remains unchanged. Background retailer checks, closed-browser notifications, and activated cross-device sync remain outstanding.
