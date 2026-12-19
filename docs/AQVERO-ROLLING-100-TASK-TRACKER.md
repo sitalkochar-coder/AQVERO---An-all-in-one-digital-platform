@@ -273,3 +273,6 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - CPC scan completeness hardening: when Cuelinks omits pagination metadata but returns a full 500-row page, the endpoint will conservatively scan up to 10 pages and mark the result as potentially truncated rather than assuming the first 500 rows were the entire catalogue.
 
 - CPC lookup access note: the public CPC campaign-discovery request does not require the private Cuelinks reporting token. The private token remains required for transactions, performance, invoices, channels and campaign reports.
+
+- `9975b48f` — clarified the CPC API's explicit per-click labels, documented that campaign discovery does not need the private reporting token, and updated the Control Room explanation. Validation run `50445437358` and Pages deployment run `50445437099` succeeded.
+- Next small UI improvement: show both the total CPC count across currencies and the number matching the selected payout currency, so an empty INR list is not mistaken for no CPC campaigns anywhere.
