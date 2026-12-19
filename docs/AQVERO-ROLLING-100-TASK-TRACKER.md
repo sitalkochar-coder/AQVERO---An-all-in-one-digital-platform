@@ -276,3 +276,9 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - `9975b48f` — clarified the CPC API's explicit per-click labels, documented that campaign discovery does not need the private reporting token, and updated the Control Room explanation. Validation run `50445437358` and Pages deployment run `50445437099` succeeded.
 - Next small UI improvement: show both the total CPC count across currencies and the number matching the selected payout currency, so an empty INR list is not mistaken for no CPC campaigns anywhere.
+
+
+## Category buying-guide quality pass — 19 December 2026
+
+- Expanded Fashion, Electronics, Beauty and Home & Living category pages with additional category-specific expandable FAQs. Added practical checks for discounted-item conditions and sizing, refurbished-device status and regional warranty, ingredient/expiry verification and limits of personal suitability advice, plus furniture access measurements and bulky-item return costs.
+- Content is informational and does not imply live inventory, retailer verification or personalised medical advice. Validation and production deployment are pending; no checklist task or completed counter has been changed.
