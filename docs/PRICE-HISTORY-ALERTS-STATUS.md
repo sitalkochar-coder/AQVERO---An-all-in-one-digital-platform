@@ -18,7 +18,7 @@
 - Watchlists are always stored locally on the current device. An optional authenticated Supabase sync client is now implemented in the tracker; it becomes active only after the owner runs `database/aqvero-price-watchlist.sql` in the configured Supabase project and the user signs in. Until that schema is installed, the local watchlist remains the source of truth and cloud-sync errors do not erase local data.
 - Cloud sync stores one private JSON watchlist per authenticated user, is protected by row-level security (`auth.uid() = user_id`), and enforces a maximum of 500 products and a 1 MB payload. The browser never receives or uses a service-role key.
 - The cloud-sync migration is committed as `database/aqvero-price-watchlist.sql`; it is not automatically applied by a static Cloudflare Pages deployment. The SQL must be run in Supabase before cross-device sync can be considered active.
-- Amazon refresh is user-triggered while the page is open. There is no scheduled server-side retailer check.
+- Amazon refresh is user-triggered while the page is open. Both catalogue search and saved-product refresh use a 15-second request timeout and return through the visible error path if the provider stalls. This has passed the repository validation workflow and is included in the successful Pages deployment for commit `7b152c839c3e6ec4b7188f859b0bbe695300ecc2`. There is no scheduled server-side retailer check.
 - Browser target notifications are triggered by an observation or refresh while the page is open. There are no background checks or notifications after the browser is closed.
 - Other retailers are not live product feeds unless a trusted catalogue integration is implemented and verified. Search links and affiliate campaign listings must not be represented as verified product prices.
 - Amazon API access can be denied or rate-limited by Amazon. A successful search endpoint deployment does not guarantee the publisher account is eligible for every marketplace or that the API returns prices for every item.
@@ -35,3 +35,11 @@
 ## Verification
 - Repository-wide JavaScript and inline HTML validation runs in the `AQVERO site code validation` GitHub Actions workflow.
 - Cloudflare Pages deployment runs separately. A successful workflow confirms deployment to the Pages project, not an independent custom-domain browser test.
+
+
+## 19 December 2026 verification update
+- Latest main commit: `7b152c839c3e6ec4b7188f859b0bbe695300ecc2`.
+- Code validation run `50449683466`: success.
+- Cloudflare Pages deployment run `50449683437`: success.
+- The deployment includes the 15-second Amazon catalogue lookup and saved-product refresh timeout. A separate live custom-domain/browser test has not been performed.
+- The retired post-2010 eligibility migration is unrelated to Price Tracker and must not be applied. Supabase cloud sync remains inactive until its schema is installed; local watchlists continue to work.
