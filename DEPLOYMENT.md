@@ -16,10 +16,12 @@ Connect the GitHub repository `sitalkochar-coder/AQVERO---An-all-in-one-digital-
 
 - Production branch: `main`
 - Framework preset: None
-- Build command: leave blank
+- Build command: `tools/before-you-share` (the currently recorded production build command; do not replace it with a blank command without checking the live Pages project settings)
 - Build output directory: `/`
+- Production branch: `main`
+- GitHub Actions validation and Pages deployment workflows must both pass for the same commit.
 
-Cloudflare Pages serves the static files directly. Each tool is independently addressable by its folder route while remaining part of the parent AQVERO site.
+Cloudflare Pages serves the static files and the repository's Pages Functions under `/functions`. Each tool is independently addressable by its folder route while remaining part of the parent AQVERO site. API routes under `/api/` are handled by Pages Functions, not by the static-file build.
 
 The existing standalone BeforeYouShare project may remain active as a legacy deployment, but new tools should be added to the parent site and should not require separate projects.
 
@@ -35,3 +37,22 @@ The existing standalone BeforeYouShare project may remain active as a legacy dep
 ## Deployment checks
 
 After a commit, check the Cloudflare Pages deployment status. Test the homepage, every new tool route, mobile layout, and navigation back to AQVERO. A successful GitHub commit alone does not confirm that Cloudflare has deployed the change.
+
+
+## Price automation boundary
+
+The Price Tracker's current Pages deployment does **not** include an active scheduled price-refresh worker.
+
+- The private Supabase queue SQL is a separate database prerequisite and has not been applied.
+- A separate Cloudflare Worker with Cron Triggers is the proposed scheduler; it is not part of this Pages deployment and must not be described as active.
+- Do not enable scheduled Amazon price collection until current Amazon terms, caching/retention permissions, publisher eligibility and permitted refresh cadence have been verified.
+- Before activating a worker, provision its own server-side secrets, private database access, bounded provider-specific rate limits, retry/dead-letter handling and idempotent observation writes.
+- Pages workflow success confirms the deployment action completed. It does not prove custom-domain behaviour, provider credentials, Supabase setup or scheduled automation.
+
+## Release verification
+
+For every release, record separately:
+1. Commit SHA and code-validation result.
+2. Cloudflare Pages deployment result for that exact SHA.
+3. Live custom-domain smoke test for the changed route and relevant API.
+4. External prerequisites (provider credentials, approvals, database migrations and worker configuration), with unavailable items explicitly marked pending.
