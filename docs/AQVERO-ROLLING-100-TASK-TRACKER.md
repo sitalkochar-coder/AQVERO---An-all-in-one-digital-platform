@@ -104,7 +104,7 @@ Last updated: 2026-12-18
 
 ### Monetisation — tasks 66–75
 
-66. Review AdSense status and policy compliance.
+66. Review AdSense status and policy compliance. — In progress: December 19 low-value-content remediation; live production review pending
 67. Optimise approved Adsterra placements without obstructing the interface.
 68. Keep Monetag removed from aqvero.in.
 69. Keep AQVERO X monetisation changes isolated from the main experience unless explicitly approved.
@@ -178,3 +178,19 @@ Last updated: 2026-12-18
 ## Permanent completed-task register
 
 No tasks have yet been entered into this auditable register. Add a dated entry here for every task only after all completion criteria above are met. Keep the cumulative counter in sync.
+
+
+## AdSense readiness audit — 19 December 2026
+
+- Google AdSense reported a Low-value content policy issue. A new review must wait until the live site has been checked; no approval outcome is guaranteed.
+- Sitemap audit: all 52 sitemap URLs resolve to a corresponding repository file or directory index. This verifies repository path coverage only, not live HTTP status, indexability, page quality or user engagement.
+- Corrected the What's New page canonical URL to `https://aqvero.in/whats-new.html`; the prior canonical pointed to a different, nonexistent path.
+- Expanded About page with specific product areas, intended use, quality principles, feature limitations, privacy and affiliate transparency, and support email.
+- Rewrote What's New with dated, concrete product changes and limitations for Price Intelligence and Price Tracker.
+- Expanded FAQ with accurate answers about local file processing, browser storage, optional sync setup, retailer search vs verified prices, background alerts, advertising and support.
+- Confirmed Contact page lists `support.aqvero@gmail.com` with a mailto link and retains the GitHub issue tracker.
+- Commits: `92efc76c` (About), `5b7b8c93` (What's New), `8884dba3` (FAQ), `90f650ff` (What's New date metadata correction).
+- Final site validation run `50440636405`: success.
+- Final Cloudflare Pages deployment run `50440636437`: success; preview `https://0a526b6b.aqvero---an-all-in-one-digital-platform.pages.dev`.
+- The preview was deployed, but this environment could not independently fetch the preview or custom domain. Do not mark the AdSense remediation complete or request review until the live custom domain is checked on mobile and desktop.
+- Remaining high-priority review work: inspect indexed tool pages for thin or non-functional experiences; check every canonical/robots directive and live HTTP response; test key workflows on a phone; verify privacy/consent and ad behaviour; confirm Search Console indexing and genuine user activity. Do not add filler pages or fabricate engagement.
