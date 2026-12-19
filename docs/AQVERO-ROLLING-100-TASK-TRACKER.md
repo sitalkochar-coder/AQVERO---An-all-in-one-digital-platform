@@ -258,11 +258,11 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - `5a566b93` — added the Crypto Mining Profitability formula, consistent TH/s guidance, INR-only input caveat, fixed-assumption explanation and omitted-cost list. Validation run `50444623902` and Pages deployment run `50444623995` succeeded.
 
-- CPC finder safety improvement: added a payout-currency filter (default INR in the Control Room) and grouped results by currency when no filter is chosen. This prevents misleading comparisons of nominal payout amounts in different currencies. The Cuelinks operations guide now records the 2026-12-18 historical sample: high-EPC examples were CPS/Per Sale, not verified CPC.
+- `36eb89fb` — made CPC ranking currency-safe: the Control Room defaults to INR, accepts an optional three-letter payout currency, and groups unfiltered results by currency instead of comparing nominal values across currencies. Validation run `50444784598` and Pages deployment run `50444784549` succeeded.
 
 - `48556fe6` — fixed stale live exchange-rate request races and rejected provider base-currency mismatches in Global Money Toolkit. Validation run `50444880933` succeeded; its Pages deployment run `50444880964` was cancelled by the following commit and the change was included in the cumulative `9612ba30` deployment.
 - `9612ba30` — expanded SEO Toolkit source checks to detect multiple title/canonical tags, `noindex`, missing language and charset declarations in addition to the earlier metadata/accessibility checks. Validation run `50444883777` and Pages deployment run `50444883780` succeeded.
 
-- Deployment repair: correct the escaped newline in the CPC campaign function and rerun Cloudflare deployment. The latest successful production-branch Pages workflow remains `9612ba30`; the currency-safe CPC finder exists in that deployed commit, but the per-click label synonym refinement is awaiting a successful deploy.
-
-- Source review caught a temporal-dead-zone issue in the CPC label normaliser after the escaped-newline repair: the helper must be declared before the candidate filter uses it. The next patch moves the helper above the filter before allowing deployment.
+- `b3fe4df6` — added explicit payout-label normalisation for CPC/per-click variants; validation run `50444972202` passed, but deployment run `50444972170` failed due to a literal escaped newline in the function.
+- `bc567978` — repaired the newline; validation run `50445052899` passed, but its deployment run `50445052907` was cancelled by the next source-order correction.
+- `ea7dbe62` — moved the CPC payout normaliser before the campaign filter to avoid a temporal-dead-zone runtime error. Validation run `50445089120` and Pages deployment run `50445089141` both succeeded. The CPC finder now recognises explicit `CPC`, `Per Click` and `Cost Per Click` payout labels, filters by currency (INR by default), and does not compare different currencies.
