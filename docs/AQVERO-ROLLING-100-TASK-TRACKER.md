@@ -256,4 +256,6 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - `187e0748` — added a practical resume guide covering evidence-based summaries, truthful achievements, role tailoring, readable structure and PDF review; added a social media planning workflow covering audience, goals, platform fit, accessibility, rights and measurement. Both pages retain their local-storage and no-auto-publishing limitations. Validation run `50444502598` and Pages deployment run `50444502604` succeeded.
 
-- New audit: Crypto Mining Profitability exposes all model assumptions but had only a short caveat. The next patch explains the reward-share formula, same-unit hash-rate requirement, INR-only inputs, excluded costs and why results are not forecasts.
+- `5a566b93` — added the Crypto Mining Profitability formula, consistent TH/s guidance, INR-only input caveat, fixed-assumption explanation and omitted-cost list. Validation run `50444623902` and Pages deployment run `50444623995` succeeded.
+
+- CPC finder safety improvement: added a payout-currency filter (default INR in the Control Room) and grouped results by currency when no filter is chosen. This prevents misleading comparisons of nominal payout amounts in different currencies. The Cuelinks operations guide now records the 2026-12-18 historical sample: high-EPC examples were CPS/Per Sale, not verified CPC.

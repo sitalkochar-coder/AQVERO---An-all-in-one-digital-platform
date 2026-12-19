@@ -65,4 +65,11 @@ The following fields were observed in successful HTTP 200 responses from this pu
 ## CPC campaign shortlist
 - `GET /api/cuelinks/v3/cpc-campaigns?country=IN&limit=20` scans up to 10 provider pages of 500 open campaigns each where Cuelinks explicitly reports `payout_type: CPC` and a positive `payout`.
 - Rows are ranked by fixed CPC payout descending; provider-reported 7-day EPC is only a tie-breaker. EPC must never be described as a fixed CPC rate.
-- Verify payout currency, publisher-specific eligibility/approval, target-country delivery and current campaign terms in the Cuelinks account before promoting. The endpoint scans only the first returned page and does not guarantee the full campaign catalogue.
+- Optional `currency=INR` filters to one payout currency. If omitted, results are grouped by currency and amounts are sorted only within each group; never compare raw payout amounts across currencies.
+- Verify payout currency, publisher-specific eligibility/approval, target-country delivery and current campaign terms in the Cuelinks account before promoting. The endpoint scans up to 10 provider pages of 500 campaigns. Check the returned `scan.truncated` flag; when true, the full catalogue was not scanned.
+
+
+## Historical campaign sample (operator test, 2026-12-18)
+- Campaign discovery returned 1,453 campaigns. The highest EPC examples observed were Verpex (7-day 157.43; 90-day 7.75), Oppo India (91.87; 67.91), Baby Central HK (79.17; 13.14), TOMO Bottle (66.78; 61.47) and Airwallex (65.18; 40.80). The reported payout types in these high-EPC examples were Per Sale / Per Sale (%), not CPC.
+- Campaign-report rows for Oppo UK, Oppo India, Plum Goodness and Oppo MY on channel 342510 were CPS, with one click each and zero attributed transactions/commission in that report sample. This is not evidence of fixed CPC payout.
+- These are historical observations, not current campaign terms or a recommendation to promote. Campaign-specific eligibility, publisher approval and currency must be rechecked before targeting.
