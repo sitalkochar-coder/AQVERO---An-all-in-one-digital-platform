@@ -239,3 +239,10 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 - `42c1062c` — Crypto Mining Profitability now requires every input, rejects a miner hash rate above the network hash rate, and guards all derived values against overflow. The live currency converter now rejects a blank/negative amount and checks for overflow instead of formatting an infinite result as zero. Validation run `50443586956` succeeded; Pages deployment run `50443586949` succeeded. This is still preview/deployment workflow evidence, not a custom-domain production check.
 
 - Next batch: SEO Toolkit source audit expanded with practical title/description, heading hierarchy, image-alt and accessible-link checks, plus an explanatory on-page SEO guide. Global Money Toolkit live conversion now guards multiplication overflow. These edits are queued for validation/deployment.
+
+
+## Campaign intelligence and site-quality sprint — 2026-12-19
+
+- `d41f6d73` — Unit Converter now rejects negative/non-finite length, weight and area inputs, enforces absolute-zero temperature, rejects zero dimensions, and explains shape formulas, regional West Bengal land-unit assumptions and limitations. Validation run `50443434668` succeeded; Pages deployment run `50443434650` succeeded.
+- `698cd689` — SEO Toolkit now audits title/description length, H1/H2, image alt text, canonical URL, viewport, accessible link names and heading hierarchy, and explains the limits of source-level SEO checks. Global Money Toolkit rejects conversion overflow. Validation run `50443723863` succeeded; Pages deployment run `50443723878` succeeded.
+- Next: add a Cuelinks CPC-only shortlist endpoint that ranks campaigns by the provider's explicit positive CPC payout, not EPC. It must label publisher approval/currency as unverified until checked.

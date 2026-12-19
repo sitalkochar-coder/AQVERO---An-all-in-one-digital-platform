@@ -60,3 +60,9 @@ The following fields were observed in successful HTTP 200 responses from this pu
 - Channels endpoint returned one record: ID `342510`, name `Free Online Tools, Calculators & Games | AQVERO`, source URL `https://aqvero.in`, category `Website / Blog`, status `approved`, `is_default: true`, and `created_at: 2026-12-14T15:14:02Z`.
 - The observed channel creation timestamp is ISO 8601 UTC. Preserve the timezone when displaying or storing it.
 - Channel approval confirms the publisher channel record is approved; it does not prove individual campaigns are approved, clicks are valid, transactions are attributed, or commissions are payable.
+
+
+## CPC campaign shortlist
+- `GET /api/cuelinks/v3/cpc-campaigns?country=IN&limit=20` returns campaigns from the first provider page of up to 500 open campaigns where Cuelinks explicitly reports `payout_type: CPC` and a positive `payout`.
+- Rows are ranked by fixed CPC payout descending; provider-reported 7-day EPC is only a tie-breaker. EPC must never be described as a fixed CPC rate.
+- Verify payout currency, publisher-specific eligibility/approval, target-country delivery and current campaign terms in the Cuelinks account before promoting. The endpoint scans only the first returned page and does not guarantee the full campaign catalogue.
