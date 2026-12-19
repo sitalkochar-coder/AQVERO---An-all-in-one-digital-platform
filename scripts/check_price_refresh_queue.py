@@ -32,6 +32,7 @@ api_path = Path("functions/api/amazon/search.js")
 api = api_path.read_text(encoding="utf-8")
 api_checks = {
     "same-origin request validation": r"new URL\(origin\)\.origin !== new URL\(request\.url\)\.origin",
+    "missing origin rejected": r"if \\(!origin\\)",
     "cross-site fetch metadata rejected": r"sec-fetch-site.*?cross-site",
     "JSON content type required": r"content-type.*?application/json",
     "request body bounded": r"raw\.length > 4096",

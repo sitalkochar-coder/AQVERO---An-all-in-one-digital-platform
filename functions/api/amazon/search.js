@@ -108,7 +108,10 @@ function mapItem(item, domain, currency, tag) {
 }
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("origin");
-  if (origin) {
+  if (!origin) {
+    return json({ success: false, message: "A same-origin browser request is required." }, 403);
+  }
+  {
     try {
       if (new URL(origin).origin !== new URL(request.url).origin) {
         return json({ success: false, message: "Cross-site requests are not accepted." }, 403);
