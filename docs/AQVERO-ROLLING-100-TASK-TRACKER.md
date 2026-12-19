@@ -282,3 +282,8 @@ No tasks have yet been entered into this auditable register. Add a dated entry h
 
 - Expanded Fashion, Electronics, Beauty and Home & Living category pages with additional category-specific expandable FAQs. Added practical checks for discounted-item conditions and sizing, refurbished-device status and regional warranty, ingredient/expiry verification and limits of personal suitability advice, plus furniture access measurements and bulky-item return costs.
 - Content is informational and does not imply live inventory, retailer verification or personalised medical advice. Validation and production deployment are pending; no checklist task or completed counter has been changed.
+
+
+## Price Tracker reliability pass — 19 December 2026
+
+- `3d6107d4` — added a 15-second request timeout to both the Price Tracker's Amazon catalogue lookup and saved-product refresh. A slow or stalled provider request now rejects into the existing visible error path instead of leaving the lookup/refresh action waiting indefinitely. This does not add background price checks; refresh remains user-initiated while the page is open. Validation and Pages deployment pending.
